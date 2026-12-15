@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom"
+import { CommandMenu } from "@/components/command-menu"
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -30,16 +31,7 @@ export function SiteHeader() {
           </Link>
           <div className="ml-auto flex items-center gap-2 md:flex-1 md:justify-end">
             <div className="hidden w-full flex-1 md:flex md:w-auto md:flex-none">
-              <Button
-                variant="outline"
-                className="relative h-8 w-full justify-start rounded-lg border-none bg-muted pl-3 text-foreground shadow-none transition-colors hover:bg-muted/50 md:w-48 lg:w-40 xl:w-64 dark:bg-card"
-              >
-                <span className="hidden xl:inline-flex">Search documentation...</span>
-                <span className="inline-flex xl:hidden">Search...</span>
-                <kbd className="pointer-events-none absolute right-2 hidden h-5 items-center justify-center gap-1 rounded border bg-background px-1 font-sans text-[0.7rem] font-medium text-muted-foreground select-none xl:flex">
-                  ⌘K
-                </kbd>
-              </Button>
+              <CommandMenu />
             </div>
             <Separator className="ml-2 hidden lg:block" />
             <Button variant="ghost" size="sm" className="h-8 shadow-none" asChild>
