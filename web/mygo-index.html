@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>shadcn-mygo preview</title>
+    <style>
+      :root { color-scheme: light dark; }
+      html, body { margin: 0; height: 100%; background: transparent; }
+      body {
+        display: flex; align-items: center; justify-content: center;
+        font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        color: #8e8e93;
+      }
+      /* MyGo embeds its canvas in #mygo when present, filling the frame. */
+      #mygo { position: absolute; inset: 0; }
+      .spinner {
+        width: 18px; height: 18px; border-radius: 50%;
+        border: 1.5px solid currentColor; border-top-color: transparent;
+        animation: spin 0.6s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .error { max-width: 80%; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <div id="mygo"></div>
+    <div class="spinner" role="progressbar" aria-label="Loading the preview"></div>
+    <script>
+      // A frame's prefers-color-scheme follows the browser, not the docs page, so the page's
+      // .dark class is mirrored into data-mygo-theme, which MyGo follows live.
+      try {
+        const page = parent !== window && parent.document.documentElement
+        if (page) {
+          const sync = () => (document.documentElement.dataset.mygoTheme = page.classList.contains("dark") ? "dark" : "light")
+          sync()
+          new MutationObserver(sync).observe(page, { attributes: true, attributeFilter: ["class"] })
+        }
+      } catch {}
+    </script>
+    <script src="/mygo/wasm_exec.js"></script>
+    <script>
+      const params = new URLSearchParams(location.search)
+      const demo = params.get("demo") || ""
+      // MyGo's canvas cancels every wheel event, which traps the docs page's scrolling over
+      // demos with nothing to scroll; stopping it before the canvas lets the browser chain the
+      // scroll to the page. scroll=1 keeps the wheel for demos with scrollable content.
+      if (params.get("scroll") !== "1") {
+        addEventListener("wheel", (e) => e.stopImmediatePropagation(), { capture: true, passive: true })
+      }
+      const go = new Go()
+      go.argv = ["catalog", demo]
+      const showError = (text) => {
+        const p = document.createElement("p")
+        p.className = "error"
+        p.textContent = text
+        document.body.replaceChildren(p)
+      }
+      // With #mygo present MyGo hides the body's other children once running;
+      // remove the spinner ourselves so it never sits over the canvas.
+      const observer = new MutationObserver(() => {
+        if (document.querySelector(".mygo-window canvas")) {
+          document.querySelector(".spinner")?.remove()
+          observer.disconnect()
+        }
+      })
+      observer.observe(document.body, { childList: true, subtree: true })
+      const url = "/mygo/catalog.wasm"
+      const host = (() => {
+        try {
+          return parent !== window && parent.location.origin === location.origin ? parent : null
+        } catch {
+          return null
+        }
+      })()
+      // Compiled in the docs page's realm so every demo frame, including those mounted after a
+      // client-side navigation, instantiates one shared module instead of compiling the wasm each;
+      // a fetch started in this frame would also be aborted when the frame unmounts mid-compile.
+      const shared = () => {
+        const cache = (host.__mygoModules ??= {})
+        cache[url] ??= host.WebAssembly.compileStreaming(host.fetch(url)).catch((e) => {
+          delete cache[url]
+          throw e
+        })
+        return cache[url].then((module) => WebAssembly.instantiate(module, go.importObject))
+      }
+      const local = () =>
+        WebAssembly.instantiateStreaming(fetch(url), go.importObject).then((r) => r.instance)
+      ;(host ? shared().catch(local) : local())
+        .then((instance) => go.run(instance))
+        .then(() => showError(`The demo "${demo}" stopped. The browser console has the reason.`))
+        .catch((e) => showError("The preview did not load: " + e))
+    </script>
+  </body>
+</html>

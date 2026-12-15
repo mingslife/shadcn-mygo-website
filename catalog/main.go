@@ -1,0 +1,114 @@
+// Catalog runs the component demos: natively with `go run ./catalog [demo]`,
+// or in the browser as WebAssembly (GOOS=js GOARCH=wasm), where the demo name
+// arrives through go.argv from the preview page's URL.
+package main
+
+import (
+	"log"
+	"os"
+	"strings"
+
+	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/ui"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/accordion"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/alert"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/alertdialog"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/aspectratio"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/attachment"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/avatar"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/badge"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/breadcrumb"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/bubble"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/button"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/buttongroup"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/calendar"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/card"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/carousel"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/chart"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/checkbox"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/codeblock"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/collapsible"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/combobox"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/command"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/contextmenu"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/datatable"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/datepicker"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/dialog"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/direction"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/dropdownmenu"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/empty"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/field"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/home"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/hovercard"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/input"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/inputgroup"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/inputotp"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/item"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/kbd"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/label"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/marker"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/menubar"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/message"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/messagescroller"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/nativeselect"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/navigationmenu"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/pagination"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/popover"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/progress"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/questionnaire"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/radiogroup"
+	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/resizable"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/scrollarea"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/selectui"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/separator"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/sheet"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/sidebar"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/skeleton"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/slider"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/spinner"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/switchui"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/table"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/tabs"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/textarea"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/toast"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/toggle"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/togglegroup"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/tooltip"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/trace"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/typography"
+	"github.com/mingslife/shadcn-mygo/theme"
+)
+
+func main() {
+	name := "button/demo"
+	if len(os.Args) > 1 && os.Args[1] != "" {
+		name = os.Args[1]
+	}
+	view, ok := registry.Get(name)
+	if !ok {
+		log.Fatalf("catalog: no demo named %q; have %v", name, registry.Names())
+	}
+	content := func(c *ui.Context) { preview(c, view) }
+	// The home showcase is a full-bleed wall: it draws its own surface and
+	// padding, so it skips the preview container's centering.
+	if strings.HasPrefix(name, "home/") {
+		content = func(c *ui.Context) {
+			theme.Apply(c)
+			ui.Column(c).Fill().Children(func() { view(c) })
+		}
+	}
+	mygo.App.WhenReady(func() {
+		mygo.NewWindow(mygo.WindowOptions{Title: "shadcn-mygo", Width: 720, Height: 300, Content: ui.View(content)})
+	})
+	if err := mygo.App.Run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func preview(c *ui.Context, view func(c *ui.Context)) {
+	theme.Apply(c)
+	ui.Column(c).Fill().Center().Gap(12).Padding(20).
+		Background(theme.TokensOf(c).Background).
+		Children(func() { view(c) })
+}

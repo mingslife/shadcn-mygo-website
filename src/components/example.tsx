@@ -1,0 +1,123 @@
+import * as React from "react"
+import { CodeBlock } from "@/components/code-block"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+
+// Whether the Go WASM build exists (pnpm build:wasm). Until it does, examples
+// show their React preview instead of a broken iframe.
+let wasmReady = false
+const waiters = new Set<() => void>()
+fetch("/mygo/catalog.wasm", { method: "HEAD" })
+  .then((r) => {
+    // The dev server's SPA fallback answers 200 with HTML for missing files;
+    // only a real wasm response counts.
+    const type = r.headers.get("content-type") ?? ""
+    wasmReady = r.ok && !type.includes("text/html")
+    waiters.forEach((f) => f())
+  })
+  .catch(() => {})
+
+export function useWasmReady() {
+  return React.useSyncExternalStore(
+    (cb) => {
+      waiters.add(cb)
+      return () => waiters.delete(cb)
+    },
+    () => wasmReady
+  )
+}
+
+// One documentation example as on ui.shadcn.com: a rounded-2xl card with the
+// live preview on top and a 3-line code teaser fading into a View Code button
+// below. `demo` names the Go WASM demo; `source` is its Go source; `preview`
+// renders the React fallback used before the WASM build exists.
+export function Example({
+  id,
+  demo,
+  source,
+  preview,
+  height = 288,
+  align = "center",
+  scroll = false,
+  className,
+}: {
+  id: string
+  demo?: string
+  source?: string
+  preview?: React.ReactNode
+  height?: number
+  align?: "center" | "start"
+  // scroll keeps the wheel inside the demo, for one whose content scrolls
+  // itself; otherwise the wheel goes on to the page.
+  scroll?: boolean
+  className?: string
+}) {
+  const [codeVisible, setCodeVisible] = React.useState(false)
+  const ready = useWasmReady()
+  const showWasm = ready && !!demo
+  const scrollFlag = scroll ? "&scroll=1" : ""
+  const teaser = (source ?? "").split("\n").slice(0, 3).join("\n")
+  return (
+    <div
+      id={id}
+      data-slot="component-preview"
+      data-not-typeset
+      className={cn(
+        "group relative mt-4 mb-12 flex scroll-mt-24 flex-col overflow-hidden rounded-2xl border",
+        className
+      )}
+    >
+      <div
+        data-slot="preview"
+        className={cn(
+          "relative flex w-full justify-center p-10",
+          align === "center" ? "items-center" : "items-start"
+        )}
+        style={{ height }}
+      >
+        {showWasm ? (
+          <iframe
+            src={`/mygo/index.html?demo=${encodeURIComponent(demo!)}${scrollFlag}`}
+            title={demo}
+            className="absolute inset-0 h-full w-full border-0"
+          />
+        ) : (
+          preview
+        )}
+      </div>
+      {source && (
+        <div
+          data-slot="code"
+          data-code-visible={codeVisible}
+          className="relative overflow-hidden [&_[data-rehype-pretty-code-figure]]:m-0! [&_[data-rehype-pretty-code-figure]]:rounded-t-none [&_[data-rehype-pretty-code-figure]]:border-t [&_[data-slot=copy-button]]:right-4 [&_pre]:max-h-72"
+        >
+          {codeVisible ? (
+            <CodeBlock code={source} lang="go" />
+          ) : (
+            <div className="relative">
+              <CodeBlock code={teaser} lang="go" className="[&_[data-slot=copy-button]]:hidden [&_pre]:overflow-hidden" />
+              <div className="absolute inset-0 flex items-center justify-center pb-4">
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(to top, var(--color-code), color-mix(in oklab, var(--color-code) 60%, transparent), transparent)",
+                  }}
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="relative z-10 rounded-lg bg-background text-foreground shadow-none hover:bg-muted dark:bg-background dark:text-foreground dark:hover:bg-muted"
+                  onClick={() => setCodeVisible(true)}
+                >
+                  View Code
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
