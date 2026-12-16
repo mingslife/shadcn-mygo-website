@@ -17,7 +17,8 @@ func body(c *ui.Context, text string) {
 
 func Demo(c *ui.Context) {
 	ui.Row(c).Padding(4).Children(func() {
-		components.Accordion(c, []components.AccordionItem{
+		// Single-open, as the docs demo: no `multiple` prop on shadcn's Accordion.
+		components.AccordionSingle(c, []components.AccordionItem{
 			{Title: "What are your shipping options?", Open: &shipping},
 			{Title: "What is your return policy?", Open: &returns},
 			{Title: "How can I contact customer support?", Open: &support},
