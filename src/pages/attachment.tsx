@@ -50,7 +50,7 @@ export function AttachmentPage() {
           <div className="flex w-96 flex-col gap-3">
             <div className="flex gap-3">
               {photos.map((p) => (
-                <PreviewCard key={p.name} vertical title={p.name} description={p.meta} media={<ImageIcon />} />
+                <PreviewCard key={p.name} vertical title={p.name} description={p.meta} media={<img src={p.src} alt="" className="aspect-square w-full object-cover" />} />
               ))}
             </div>
             <PreviewCard title="sales-dashboard.pdf" description="Uploading · 64%" media={<Spinner />} removable />
@@ -105,7 +105,8 @@ export function AttachmentPage() {
 
       <DocHeading id="image">Image</DocHeading>
       <p>
-        Set <code>Vertical: true</code> to stack the media above the content, as{" "}
+        Set <code>Image</code> to a decoded photo (as <code>variant=&quot;image&quot;</code>) and{" "}
+        <code>Vertical: true</code> to stack the media above the content, as{" "}
         <code>orientation=&quot;vertical&quot;</code> with image media.
       </p>
       <Example
@@ -117,7 +118,7 @@ export function AttachmentPage() {
         preview={
           <div className="flex w-96 gap-3">
             {photos.map((p) => (
-              <PreviewCard key={p.name} vertical title={p.name} description={p.meta} media={<ImageIcon />} removable />
+              <PreviewCard key={p.name} vertical title={p.name} description={p.meta} media={<img src={p.src} alt="" className="aspect-square w-full object-cover" />} removable />
             ))}
           </div>
         }
@@ -177,7 +178,8 @@ export function AttachmentPage() {
       <DocHeading id="group">Group</DocHeading>
       <p>
         Wrap attachments in <code>components.AttachmentGroup</code> to lay them out in a
-        horizontally scrollable row.
+        horizontally scrollable, snapping row with an edge fade. Pass a{" "}
+        <code>*ui.ScrollState</code> to keep the row's scroll place across frames.
       </p>
       <Example
         id="group-example"
@@ -187,11 +189,11 @@ export function AttachmentPage() {
         align="start"
         scroll
         preview={
-          <div className="flex w-96 gap-3 overflow-x-auto">
-            <PreviewCard className="w-64 shrink-0" title="briefing-notes.pdf" description="PDF · 1.4 MB" media={<FileText />} removable />
-            <PreviewCard className="w-64 shrink-0" title="workspace.png" description="PNG · 820 KB" media={<ImageIcon />} removable />
-            <PreviewCard className="w-64 shrink-0" title="customers.csv" description="CSV · 18 KB" media={<Table />} removable />
-            <PreviewCard className="w-64 shrink-0" title="renderer.tsx" description="TSX · 12 KB" media={<FileCode />} removable />
+          <div className="scroll-fade-x scrollbar-none flex w-96 snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-px-1 py-1">
+            <PreviewCard className="w-64 shrink-0 snap-start" title="briefing-notes.pdf" description="PDF · 1.4 MB" media={<FileText />} removable />
+            <PreviewCard className="w-64 shrink-0 snap-start" title="workspace.png" description="PNG · 820 KB" media={<ImageIcon />} removable />
+            <PreviewCard className="w-64 shrink-0 snap-start" title="customers.csv" description="CSV · 18 KB" media={<Table />} removable />
+            <PreviewCard className="w-64 shrink-0 snap-start" title="renderer.tsx" description="TSX · 12 KB" media={<FileCode />} removable />
           </div>
         }
       />
@@ -229,6 +231,7 @@ export function AttachmentPage() {
           ["Title", "string", "—"],
           ["Description", "string", '""'],
           ["Icon", "*ui.SVG", "nil (file glyph)"],
+          ["Image", "ui.ImageSource", "nil (icon media)"],
           ["State", "Done | Idle | Uploading | Processing | Error", "Done"],
           ["Size", "Default | SM | XS", "Default"],
           ["Vertical", "bool", "false"],
@@ -252,9 +255,21 @@ export function AttachmentPage() {
 }
 
 const photos = [
-  { name: "workspace.png", meta: "PNG · 820 KB" },
-  { name: "desk-reference.jpg", meta: "JPG · 1.1 MB" },
-  { name: "office-reference.jpg", meta: "JPG · 940 KB" },
+  {
+    name: "workspace.png",
+    meta: "PNG · 820 KB",
+    src: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=240&h=240&fit=crop&q=70&auto=format",
+  },
+  {
+    name: "desk-reference.jpg",
+    meta: "JPG · 1.1 MB",
+    src: "https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=240&h=240&fit=crop&q=70&auto=format",
+  },
+  {
+    name: "office-reference.jpg",
+    meta: "JPG · 940 KB",
+    src: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=240&h=240&fit=crop&q=70&auto=format",
+  },
 ]
 
 function Spinner() {
@@ -291,10 +306,10 @@ function PreviewCard({
   return (
     <div
       className={cn(
-        "group flex min-w-40 items-center gap-2 rounded-2xl border bg-background px-2.5 py-2 text-sm",
-        vertical && "w-30 min-w-0 flex-col items-start p-2",
-        small && "gap-2.5 px-2 py-1.5 text-xs",
-        xs && "gap-1.5 rounded-xl px-1.5 py-1 text-xs",
+        "group flex min-w-40 items-center gap-2 rounded-2xl border bg-background p-2 text-sm",
+        vertical && "relative w-30 min-w-0 flex-col items-start p-2",
+        small && "gap-2.5 p-1.5 text-xs",
+        xs && "gap-1.5 rounded-xl p-1 text-xs",
         dashed && "border-dashed",
         error && "border-destructive/30",
         className
@@ -303,7 +318,7 @@ function PreviewCard({
       {media && (
         <span
           className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted [&_svg]:size-4",
+            "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted [&_svg]:size-4",
             vertical && "aspect-square h-auto w-full [&_svg]:size-6",
             small && "size-8",
             xs && "size-7 rounded-md",
@@ -322,9 +337,13 @@ function PreviewCard({
         )}
       </span>
       {(removable || actions) && (
-        <span className="flex shrink-0 items-center gap-1 text-muted-foreground">
+        <span className={cn("flex shrink-0 items-center gap-1 text-muted-foreground", vertical && "absolute top-3 right-3")}>
           {actions}
-          {removable && <X className="size-3.5" />}
+          {removable && (
+            <span className="flex size-6 items-center justify-center rounded-full hover:bg-muted">
+              <X className="size-3" />
+            </span>
+          )}
         </span>
       )}
     </div>

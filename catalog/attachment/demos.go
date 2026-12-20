@@ -1,6 +1,8 @@
 package attachment
 
 import (
+	_ "embed"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 )
@@ -16,36 +18,55 @@ var (
 	table    = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>`))
 )
 
-// imageMedia stands in for the docs' photo thumbnail: the muted tile with an
-// image glyph. name keys the removed set.
-var removed = map[string]bool{}
+// The docs' Unsplash thumbnails, embedded so the WASM demo needs no network.
+//
+//go:embed photos/workspace.jpg
+var workspaceJPG []byte
 
-type photo struct{ name, meta string }
+//go:embed photos/desk.jpg
+var deskJPG []byte
+
+//go:embed photos/office.jpg
+var officeJPG []byte
+
+// groupScroll keeps the photo row's scroll place across frames.
+var groupScroll ui.ScrollState
+
+type photo struct {
+	name, meta string
+	img        ui.ImageSource
+}
 
 var photos = []photo{
-	{"workspace.png", "PNG · 820 KB"},
-	{"desk-reference.jpg", "JPG · 1.1 MB"},
-	{"office-reference.jpg", "JPG · 940 KB"},
+	{name: "workspace.png", meta: "PNG · 820 KB"},
+	{name: "desk-reference.jpg", meta: "JPG · 1.1 MB"},
+	{name: "office-reference.jpg", meta: "JPG · 940 KB"},
+}
+
+func init() {
+	for i, data := range [][]byte{workspaceJPG, deskJPG, officeJPG} {
+		bmp, err := ui.DecodeBitmap(data)
+		if err != nil {
+			panic(err)
+		}
+		photos[i].img = bmp
+	}
 }
 
 var imageGlyph = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>`))
 
 func photoCards(c *ui.Context, withActions bool) {
-	components.AttachmentGroup(c, func() {
+	components.AttachmentGroup(c, &groupScroll, func() {
 		for _, p := range photos {
-			p := p
-			if removed[p.name] {
-				continue
-			}
 			props := components.AttachmentProps{
-				Title: p.name, Description: p.meta, Icon: imageGlyph, Vertical: true,
+				Title: p.name, Description: p.meta, Image: p.img, Vertical: true,
 			}
 			if withActions {
 				props.Removable = true
 			}
-			if _, x := components.Attachment(c, props); x {
-				removed[p.name] = true
-			}
+			// As the docs: the × press is reported but left to the caller,
+			// so the demo keeps every card in place.
+			components.Attachment(c, props)
 		}
 	})
 }
@@ -111,7 +132,7 @@ func Sizes(c *ui.Context) {
 
 func GroupDemo(c *ui.Context) {
 	ui.Column(c).Width(384).Children(func() {
-		components.AttachmentGroup(c, func() {
+		components.AttachmentGroup(c, &groupScroll, func() {
 			components.Attachment(c, components.AttachmentProps{
 				Title: "briefing-notes.pdf", Description: "PDF · 1.4 MB", Removable: true,
 			})
