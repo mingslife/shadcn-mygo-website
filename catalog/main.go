@@ -90,9 +90,9 @@ func main() {
 		log.Fatalf("catalog: no demo named %q; have %v", name, registry.Names())
 	}
 	content := func(c *ui.Context) { preview(c, view) }
-	// The home showcase is a full-bleed wall: it draws its own surface and
-	// padding, so it skips the preview container's centering.
-	if strings.HasPrefix(name, "home/") {
+	// Full-bleed demos draw their own surface and padding, so they skip the
+	// preview container's centering: the home wall and the chart hero.
+	if strings.HasPrefix(name, "home/") || name == "chart/bar" {
 		content = func(c *ui.Context) {
 			theme.Apply(c)
 			ui.Column(c).Fill().Children(func() { view(c) })
