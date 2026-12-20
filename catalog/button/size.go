@@ -6,10 +6,22 @@ import (
 )
 
 func Size(c *ui.Context) {
-	ui.Row(c).Gap(16).Children(func() {
-		components.Button(c, "Extra Small", components.ButtonProps{Size: components.ButtonSizeXS})
-		components.Button(c, "Small", components.ButtonProps{Size: components.ButtonSizeSM})
-		components.Button(c, "Default", components.ButtonProps{})
-		components.Button(c, "Large", components.ButtonProps{Size: components.ButtonSizeLG})
+	ui.Row(c).Gap(32).Children(func() {
+		for _, s := range []struct {
+			label string
+			size  components.ButtonSize
+			icon  components.ButtonSize
+		}{
+			{"Extra Small", components.ButtonSizeXS, components.ButtonSizeIconXS},
+			{"Small", components.ButtonSizeSM, components.ButtonSizeIconSM},
+			{"Default", components.ButtonSizeDefault, components.ButtonSizeIcon},
+			{"Large", components.ButtonSizeLG, components.ButtonSizeIconLG},
+		} {
+			s := s
+			ui.Row(c).Gap(8).Children(func() {
+				components.Button(c, s.label, components.ButtonProps{Variant: components.ButtonOutline, Size: s.size})
+				components.Button(c, "", components.ButtonProps{Variant: components.ButtonOutline, Size: s.icon, Icon: arrowUpRight, Title: "Submit"})
+			})
+		}
 	})
 }

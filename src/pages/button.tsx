@@ -1,5 +1,16 @@
-import { ArrowUp, CircleFadingArrowUp, GitBranch, GitFork, Loader2 } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  CircleFadingArrowUp,
+  GitBranch,
+  GitFork,
+  Loader2,
+  MoreHorizontal,
+  Plus,
+} from "lucide-react"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { CodeBlock } from "@/components/code-block"
 import { Example } from "@/components/example"
 import { ApiTable } from "@/components/component-page"
@@ -15,11 +26,15 @@ import sizeSrc from "@catalog/button/size.go?raw"
 import iconSrc from "@catalog/button/icon.go?raw"
 import withIconSrc from "@catalog/button/withicon.go?raw"
 import roundedSrc from "@catalog/button/rounded.go?raw"
-import disabledSrc from "@catalog/button/disabled.go?raw"
+import spinnerSrc from "@catalog/button/spinner.go?raw"
+import groupSrc from "@catalog/buttongroup/demo.go?raw"
+import renderSrc from "@catalog/button/render.go?raw"
+import rtlSrc from "@catalog/button/rtl.go?raw"
 
 const toc: TocItem[] = [
   ["installation", "Installation"],
   ["usage", "Usage"],
+  ["cursor", "Cursor"],
   ["size", "Size"],
   ["default", "Default"],
   ["outline", "Outline"],
@@ -30,8 +45,10 @@ const toc: TocItem[] = [
   ["icon", "Icon"],
   ["with-icon", "With Icon"],
   ["rounded", "Rounded"],
-  ["disabled", "Disabled"],
+  ["spinner", "Spinner"],
   ["button-group", "Button Group"],
+  ["as-link", "As Link"],
+  ["rtl", "RTL"],
   ["api-reference", "API Reference"],
 ]
 
@@ -50,9 +67,12 @@ export function ButtonPage() {
         source={demoSrc}
         height={300}
         preview={
-          <Button>
-            Button <ArrowUp />
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline">Button</Button>
+            <Button variant="outline" size="icon" aria-label="Submit">
+              <ArrowUp />
+            </Button>
+          </div>
         }
       />
 
@@ -72,6 +92,26 @@ func view(c *ui.Context) {
 }`}
       />
 
+      <DocHeading id="cursor">Cursor</DocHeading>
+      <p>
+        Tailwind v4{" "}
+        <a href="https://tailwindcss.com/docs/upgrade-guide#buttons-use-the-default-cursor">
+          switched
+        </a>{" "}
+        from <code>cursor: pointer</code> to <code>cursor: default</code> for the button component.
+        The Go <code>Button</code> keeps the pointer cursor on its own; for web buttons, add the
+        following code to your CSS file:
+      </p>
+      <CodeBlock
+        lang="css"
+        code={`@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}`}
+      />
+
       <DocHeading id="size">Size</DocHeading>
       <p>
         Use the <code>Size</code> field to change the size of the button.
@@ -80,15 +120,30 @@ func view(c *ui.Context) {
         id="size-example"
         demo="button/size"
         source={sizeSrc}
+        height={220}
         preview={
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Button size="xs">Extra Small</Button>
-            <Button size="sm">Small</Button>
-            <Button>Default</Button>
-            <Button size="lg">Large</Button>
+          <div className="flex flex-col items-start gap-8 sm:flex-row">
+            {(
+              [
+                ["Extra Small", "xs", "icon-xs"],
+                ["Small", "sm", "icon-sm"],
+                ["Default", "default", "icon"],
+                ["Large", "lg", "icon-lg"],
+              ] as const
+            ).map(([label, size, iconSize]) => (
+              <div key={label} className="flex items-start gap-2">
+                <Button size={size} variant="outline">
+                  {label}
+                </Button>
+                <Button size={iconSize} aria-label="Submit" variant="outline">
+                  <ArrowUpRight />
+                </Button>
+              </div>
+            ))}
           </div>
         }
       />
+
       <DocHeading id="default">Default</DocHeading>
       <Example
         id="default-example"
@@ -96,6 +151,7 @@ func view(c *ui.Context) {
         source={defaultSrc}
         preview={<Button>Button</Button>}
       />
+
       <DocHeading id="outline">Outline</DocHeading>
       <Example
         id="outline-example"
@@ -103,6 +159,7 @@ func view(c *ui.Context) {
         source={outlineSrc}
         preview={<Button variant="outline">Outline</Button>}
       />
+
       <DocHeading id="secondary">Secondary</DocHeading>
       <Example
         id="secondary-example"
@@ -110,6 +167,7 @@ func view(c *ui.Context) {
         source={secondarySrc}
         preview={<Button variant="secondary">Secondary</Button>}
       />
+
       <DocHeading id="ghost">Ghost</DocHeading>
       <Example
         id="ghost-example"
@@ -117,6 +175,7 @@ func view(c *ui.Context) {
         source={ghostSrc}
         preview={<Button variant="ghost">Ghost</Button>}
       />
+
       <DocHeading id="destructive">Destructive</DocHeading>
       <Example
         id="destructive-example"
@@ -124,6 +183,7 @@ func view(c *ui.Context) {
         source={destructiveSrc}
         preview={<Button variant="destructive">Destructive</Button>}
       />
+
       <DocHeading id="link">Link</DocHeading>
       <Example
         id="link-example"
@@ -131,6 +191,7 @@ func view(c *ui.Context) {
         source={linkSrc}
         preview={<Button variant="link">Link</Button>}
       />
+
       <DocHeading id="icon">Icon</DocHeading>
       <Example
         id="icon-example"
@@ -142,43 +203,67 @@ func view(c *ui.Context) {
           </Button>
         }
       />
+
       <DocHeading id="with-icon">With Icon</DocHeading>
+      <p>
+        Set <code>IconEnd</code> to place the icon after the label; the padding on the icon&apos;s
+        side shrinks, as the <code>data-icon=&quot;inline-start&quot;</code> /{" "}
+        <code>data-icon=&quot;inline-end&quot;</code> attributes do.
+      </p>
       <Example
         id="with-icon-example"
         demo="button/with-icon"
         source={withIconSrc}
         preview={
-          <div className="flex items-center gap-4">
-            <Button variant="outline" size="sm">
+          <div className="flex gap-2">
+            <Button variant="outline">
               <GitBranch /> New Branch
             </Button>
-            <Button variant="outline" size="sm">
+            <Button variant="outline">
               Fork <GitFork />
             </Button>
           </div>
         }
       />
+
       <DocHeading id="rounded">Rounded</DocHeading>
-      <p>Use a full radius to make the button rounded.</p>
+      <p>
+        Chain a full radius on the returned element to make the button rounded, as the{" "}
+        <code>rounded-full</code> class does.
+      </p>
       <Example
         id="rounded-example"
         demo="button/rounded"
         source={roundedSrc}
         preview={
-          <Button className="rounded-full">
-            Get Started <ArrowUp />
-          </Button>
+          <div className="flex gap-2">
+            <Button className="rounded-full">Get Started</Button>
+            <Button variant="outline" size="icon" className="rounded-full" aria-label="Submit">
+              <ArrowUp />
+            </Button>
+          </div>
         }
       />
-      <DocHeading id="disabled">Disabled</DocHeading>
+
+      <DocHeading id="spinner">Spinner</DocHeading>
+      <p>
+        Set <code>Spinner</code> (or <code>SpinnerEnd</code>) to draw the rotating loading arc in
+        the button&apos;s text color, as rendering a <code>&lt;Spinner /&gt;</code> inside the
+        button does.
+      </p>
       <Example
-        id="disabled-example"
-        demo="button/disabled"
-        source={disabledSrc}
+        id="spinner-example"
+        demo="button/spinner"
+        source={spinnerSrc}
         preview={
-          <Button disabled>
-            <Loader2 className="animate-spin" /> Please wait
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" disabled>
+              <Loader2 className="animate-spin" /> Generating
+            </Button>
+            <Button variant="secondary" disabled>
+              Downloading <Loader2 className="animate-spin" />
+            </Button>
+          </div>
         }
       />
 
@@ -190,12 +275,77 @@ func view(c *ui.Context) {
       <Example
         id="button-group-example"
         demo="button-group/demo"
+        source={groupSrc}
+        height={500}
+        preview={
+          <div className="flex [&>div>button:first-child]:rounded-r-none [&>div>button:last-child]:rounded-l-none [&>div>button:last-child]:border-l-0">
+            <div className="flex">
+              <Button variant="outline" size="icon" aria-label="Go Back">
+                <ArrowLeft />
+              </Button>
+            </div>
+            <div className="flex">
+              <Button variant="outline">Archive</Button>
+              <Button variant="outline">Report</Button>
+            </div>
+            <div className="flex">
+              <Button variant="outline">Snooze</Button>
+              <Button variant="outline" size="icon" aria-label="More Options">
+                <MoreHorizontal />
+              </Button>
+            </div>
+          </div>
+        }
+      />
+
+      <DocHeading id="as-link">As Link</DocHeading>
+      <p>
+        Set <code>Href</code> to open a url on click, as the <code>buttonVariants</code> helper
+        makes a link look like a button. Keep real links semantic: style a plain anchor rather
+        than forcing a button role onto it.
+      </p>
+      <Example
+        id="as-link-example"
+        demo="button/render"
+        source={renderSrc}
+        preview={
+          <a href="#" className={buttonVariants({ variant: "secondary", size: "sm" })}>
+            Login
+          </a>
+        }
+      />
+      <CodeBlock
+        lang="go"
+        code={`components.Button(c, "Login", components.ButtonProps{
+	Variant: components.ButtonSecondary, Size: components.ButtonSizeSM,
+	Href: "https://example.com/login",
+})`}
+      />
+
+      <DocHeading id="rtl">RTL</DocHeading>
+      <p>
+        Wrap the row in <code>direction.Provider</code> with{" "}
+        <code>direction.RightToLeft</code>; the trailing icon points the way the reading goes, as{" "}
+        <code>rtl:rotate-180</code> does.
+      </p>
+      <Example
+        id="rtl-example"
+        demo="button/rtl"
+        source={rtlSrc}
         height={220}
         preview={
-          <div className="flex [&>button:first-child]:rounded-r-none [&>button:last-child]:rounded-l-none [&>button:last-child]:border-l-0">
-            <Button variant="outline" size="sm">Archive</Button>
-            <Button variant="outline" size="sm">Report</Button>
-            <Button variant="outline" size="sm">Snooze</Button>
+          <div className="flex flex-wrap items-center gap-2" dir="rtl">
+            <Button variant="outline">زر</Button>
+            <Button variant="destructive">حذف</Button>
+            <Button variant="outline">
+              إرسال <ArrowRight className="rtl:rotate-180" />
+            </Button>
+            <Button variant="outline" size="icon" aria-label="Add">
+              <Plus />
+            </Button>
+            <Button variant="secondary" disabled>
+              <Loader2 className="animate-spin" /> جاري التحميل
+            </Button>
           </div>
         }
       />
@@ -215,8 +365,12 @@ func view(c *ui.Context) {
             "SizeDefault",
           ],
           ["Icon", "*ui.SVG", "nil"],
+          ["IconEnd", "bool", "false"],
+          ["Spinner", "bool", "false"],
+          ["SpinnerEnd", "bool", "false"],
           ["Disabled", "bool", "false"],
           ["Title", "string", '""'],
+          ["Href", "string", '""'],
         ]}
       />
     </DocsPage>
