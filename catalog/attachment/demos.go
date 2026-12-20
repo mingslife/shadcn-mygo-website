@@ -5,36 +5,147 @@ import (
 	"github.com/mingslife/shadcn-mygo/components"
 )
 
-var image = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>`))
+var (
+	fileCode = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/></svg>`))
+	clock    = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`))
+	fileWarn = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`))
+	check    = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`))
+	retry    = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>`))
+	copyIcon = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`))
+	search   = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M4.268 21a2 2 0 0 0 1.727 1H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3"/><path d="m9 18-1.5-1.5"/><circle cx="5" cy="14" r="3"/></svg>`))
+	table    = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>`))
+)
 
+// imageMedia stands in for the docs' photo thumbnail: the muted tile with an
+// image glyph. name keys the removed set.
 var removed = map[string]bool{}
 
-// Demo is a row of file cards in their states.
-func Demo(c *ui.Context) {
-	ui.Column(c).Width(560).Children(func() {
-		components.AttachmentGroup(c, func() {
-			if !removed["report"] {
-				if _, x := components.Attachment(c, components.AttachmentProps{
-					Title: "report.pdf", Description: "2.4 MB · PDF", Removable: true,
-				}); x {
-					removed["report"] = true
-				}
+type photo struct{ name, meta string }
+
+var photos = []photo{
+	{"workspace.png", "PNG · 820 KB"},
+	{"desk-reference.jpg", "JPG · 1.1 MB"},
+	{"office-reference.jpg", "JPG · 940 KB"},
+}
+
+var imageGlyph = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>`))
+
+func photoCards(c *ui.Context, withActions bool) {
+	components.AttachmentGroup(c, func() {
+		for _, p := range photos {
+			p := p
+			if removed[p.name] {
+				continue
 			}
+			props := components.AttachmentProps{
+				Title: p.name, Description: p.meta, Icon: imageGlyph, Vertical: true,
+			}
+			if withActions {
+				props.Removable = true
+			}
+			if _, x := components.Attachment(c, props); x {
+				removed[p.name] = true
+			}
+		}
+	})
+}
+
+// Demo is the docs hero: the photo row above an uploading and a settled card.
+func Demo(c *ui.Context) {
+	ui.Column(c).Width(384).Gap(12).Children(func() {
+		photoCards(c, false)
+		components.Attachment(c, components.AttachmentProps{
+			Title: "sales-dashboard.pdf", Description: "Uploading · 64%",
+			State: components.AttachmentUploading, Removable: true,
+		})
+		components.Attachment(c, components.AttachmentProps{
+			Title: "message-renderer.tsx", Description: "TypeScript · 12 KB",
+			Icon: fileCode, Removable: true,
+		})
+	})
+}
+
+func Image(c *ui.Context) {
+	ui.Column(c).Width(384).Children(func() { photoCards(c, true) })
+}
+
+func States(c *ui.Context) {
+	ui.Column(c).Width(384).Gap(8).Children(func() {
+		components.Attachment(c, components.AttachmentProps{
+			Title: "selected-file.pdf", Description: "Ready to upload",
+			Icon: clock, State: components.AttachmentIdle, Removable: true,
+		})
+		components.Attachment(c, components.AttachmentProps{
+			Title: "design-system.zip", Description: "Uploading · 64%",
+			State: components.AttachmentUploading, Removable: true,
+		})
+		components.Attachment(c, components.AttachmentProps{
+			Title: "market-research.pdf", Description: "Processing document",
+			State: components.AttachmentProcessing, Removable: true,
+		})
+		components.Attachment(c, components.AttachmentProps{
+			Title: "financial-model.xlsx", Description: "Upload failed. Try again.",
+			Icon: fileWarn, State: components.AttachmentError, Removable: true,
+			Actions: func() { components.AttachmentAction(c, retry, "Retry upload") },
+		})
+		components.Attachment(c, components.AttachmentProps{
+			Title: "uploaded-report.pdf", Description: "Uploaded · 1.8 MB",
+			Icon: check, Removable: true,
+		})
+	})
+}
+
+func Sizes(c *ui.Context) {
+	ui.Column(c).Width(384).Gap(12).Children(func() {
+		components.Attachment(c, components.AttachmentProps{
+			Title: "Default attachment", Description: "PDF · 2.4 MB",
+		})
+		components.Attachment(c, components.AttachmentProps{
+			Title: "Small attachment", Description: "PDF · 2.4 MB", Size: components.AttachmentSizeSM,
+		})
+		components.Attachment(c, components.AttachmentProps{
+			Title: "Extra small attachment", Size: components.AttachmentSizeXS,
+		})
+	})
+}
+
+func GroupDemo(c *ui.Context) {
+	ui.Column(c).Width(384).Children(func() {
+		components.AttachmentGroup(c, func() {
 			components.Attachment(c, components.AttachmentProps{
-				Title: "photo.png", Description: "Uploading…", Icon: image,
-				State: components.AttachmentUploading,
+				Title: "briefing-notes.pdf", Description: "PDF · 1.4 MB", Removable: true,
 			})
 			components.Attachment(c, components.AttachmentProps{
-				Title: "data.csv", Description: "Upload failed", State: components.AttachmentError,
+				Title: "workspace.png", Description: "PNG · 820 KB", Icon: imageGlyph, Removable: true,
+			})
+			components.Attachment(c, components.AttachmentProps{
+				Title: "customers.csv", Description: "CSV · 18 KB", Icon: table, Removable: true,
+			})
+			components.Attachment(c, components.AttachmentProps{
+				Title: "renderer.tsx", Description: "TSX · 12 KB", Icon: fileCode, Removable: true,
 			})
 		})
 	})
 }
 
-// Small draws the compact cards.
-func Small(c *ui.Context) {
-	components.AttachmentGroup(c, func() {
-		components.Attachment(c, components.AttachmentProps{Title: "notes.txt", Description: "1 KB", Small: true})
-		components.Attachment(c, components.AttachmentProps{Title: "logo.svg", Description: "8 KB", Icon: image, Small: true})
+var previewOpen bool
+
+// Trigger makes the whole card open the preview dialog; the actions stay
+// clickable above it.
+func Trigger(c *ui.Context) {
+	ui.Column(c).Width(384).Children(func() {
+		e, _ := components.Attachment(c, components.AttachmentProps{
+			Title: "research-summary.pdf", Description: "Open preview dialog",
+			Icon: search, Removable: true,
+			Actions: func() { components.AttachmentAction(c, copyIcon, "Copy link") },
+		})
+		if e.Clicked() || e.Shortcut(0, ui.KeyEnter) {
+			previewOpen = true
+			c.Invalidate()
+		}
+		components.Dialog(c, &previewOpen, components.DialogProps{Title: "research-summary.pdf"}, func() {
+			components.DialogHeader(c, "research-summary.pdf",
+				"The attachment trigger fills the card and opens the dialog, while the actions stay independently clickable above it.")
+		})
 	})
 }
