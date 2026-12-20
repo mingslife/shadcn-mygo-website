@@ -91,8 +91,9 @@ func main() {
 	}
 	content := func(c *ui.Context) { preview(c, view) }
 	// Full-bleed demos draw their own surface and padding, so they skip the
-	// preview container's centering: the home wall and the chart hero.
-	if strings.HasPrefix(name, "home/") || name == "chart/bar" {
+	// preview container's centering: the home wall, the chart hero and the
+	// checkbox table (the docs' p-4 md:p-8).
+	if strings.HasPrefix(name, "home/") || name == "chart/bar" || name == "checkbox/table" {
 		content = func(c *ui.Context) {
 			theme.Apply(c)
 			ui.Column(c).Fill().Children(func() { view(c) })
