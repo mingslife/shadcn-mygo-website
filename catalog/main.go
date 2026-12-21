@@ -35,6 +35,7 @@ import (
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/datepicker"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/dialog"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/direction"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/drawer"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/dropdownmenu"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/empty"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/field"
@@ -91,16 +92,28 @@ func main() {
 	}
 	content := func(c *ui.Context) { preview(c, view) }
 	// Full-bleed demos draw their own surface and padding, so they skip the
-	// preview container's centering: the home wall, the chart hero and the
-	// checkbox table (the docs' p-4 md:p-8).
-	if strings.HasPrefix(name, "home/") || name == "chart/bar" || name == "checkbox/table" {
+	// preview container's centering: the home wall, chart hero, checkbox table
+	// and the Direction / Dropdown Menu language toolbars.
+	if strings.HasPrefix(name, "home/") || name == "chart/bar" || name == "checkbox/table" ||
+		name == "direction/demo" || name == "dropdown-menu/rtl" {
 		content = func(c *ui.Context) {
 			theme.Apply(c)
 			ui.Column(c).Fill().Children(func() { view(c) })
 		}
 	}
+	height := 300
+	if name == "direction/demo" {
+		height = 460
+	} else if name == "dropdown-menu/complex" || name == "dropdown-menu/rtl" {
+		height = 620
+	} else if strings.HasPrefix(name, "drawer/") {
+		height = 560
+		if name == "drawer/snap-points" {
+			height = 660
+		}
+	}
 	mygo.App.WhenReady(func() {
-		mygo.NewWindow(mygo.WindowOptions{Title: "shadcn-mygo", Width: 720, Height: 300, Content: ui.View(content)})
+		mygo.NewWindow(mygo.WindowOptions{Title: "shadcn-mygo", Width: 720, Height: height, Content: ui.View(content)})
 	})
 	if err := mygo.App.Run(); err != nil {
 		log.Fatal(err)

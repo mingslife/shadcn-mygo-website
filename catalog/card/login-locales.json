@@ -1,0 +1,38 @@
+{
+  "en": {
+    "label": "English",
+    "dir": "ltr",
+    "title": "Login to your account",
+    "description": "Enter your email below to login to your account",
+    "signUp": "Sign Up",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Forgot your password?",
+    "login": "Login",
+    "loginWithGoogle": "Login with Google"
+  },
+  "ar": {
+    "label": "Arabic (العربية)",
+    "dir": "rtl",
+    "title": "تسجيل الدخول إلى حسابك",
+    "description": "أدخل بريدك الإلكتروني أدناه لتسجيل الدخول إلى حسابك",
+    "signUp": "إنشاء حساب",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "login": "تسجيل الدخول",
+    "loginWithGoogle": "تسجيل الدخول باستخدام Google"
+  },
+  "he": {
+    "label": "Hebrew (עברית)",
+    "dir": "rtl",
+    "title": "התחבר לחשבון שלך",
+    "description": "הזן את האימייל שלך למטה כדי להתחבר לחשבון שלך",
+    "signUp": "הירשם",
+    "email": "אימייל",
+    "password": "סיסמה",
+    "forgotPassword": "שכחת את הסיסמה?",
+    "login": "התחבר",
+    "loginWithGoogle": "התחבר עם Google"
+  }
+}
