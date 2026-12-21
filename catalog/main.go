@@ -98,7 +98,7 @@ func main() {
 		name == "input/rtl" || name == "input-otp/rtl" || name == "input-group/rtl" || name == "item/rtl" || name == "kbd/rtl" || strings.HasPrefix(name, "empty/") {
 		content = func(c *ui.Context) {
 			theme.Apply(c)
-			ui.Column(c).Fill().Children(func() { view(c) })
+			ui.Column(c).Fill().Font("Geist Variable, system-ui").Children(func() { view(c) })
 		}
 	}
 	height := 300
@@ -136,9 +136,9 @@ func main() {
 func preview(c *ui.Context, view func(c *ui.Context), name string) {
 	theme.Apply(c)
 	container := ui.Column(c).Fill().Center().Gap(12).Padding(20).
-		Background(theme.TokensOf(c).Background)
-	if strings.HasPrefix(name, "field/") {
-		container.Font("Geist Variable, system-ui")
-	}
+		Background(theme.TokensOf(c).Background).
+		// The docs' typeface: the system font synthesizes weight 500 as bold,
+		// which reads heavier than the site's Geist medium.
+		Font("Geist Variable, system-ui")
 	container.Children(func() { view(c) })
 }

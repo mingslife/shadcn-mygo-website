@@ -93,9 +93,12 @@
       }
       const local = () =>
         WebAssembly.instantiateStreaming(fetch(url), go.importObject).then((r) => r.instance)
-      const fontsReady = demo.startsWith("field/")
-        ? Promise.all([document.fonts.load('400 14px "Geist Variable"'), document.fonts.load('500 16px "Geist Variable"')]).catch(() => {})
-        : Promise.resolve()
+      // Every demo draws in Geist: starting before the face loads would bake
+      // the fallback font's glyphs (and a synthesized bold at weight 500).
+      const fontsReady = Promise.all([
+        document.fonts.load('400 14px "Geist Variable"'),
+        document.fonts.load('500 16px "Geist Variable"'),
+      ]).catch(() => {})
       Promise.all([host ? shared().catch(local) : local(), fontsReady])
         .then(([instance]) => go.run(instance))
         .then(() => showError(`The demo "${demo}" stopped. The browser console has the reason.`))
