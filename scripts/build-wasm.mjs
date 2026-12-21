@@ -20,4 +20,8 @@ execFileSync("go", ["build", "-o", path.join(out, "catalog.wasm"), "."], {
 const goroot = execFileSync("go", ["env", "GOROOT"]).toString().trim()
 copyFileSync(path.join(goroot, "lib/wasm/wasm_exec.js"), path.join(out, "wasm_exec.js"))
 copyFileSync(path.join(root, "web/mygo-index.html"), path.join(out, "index.html"))
+copyFileSync(
+  path.join(root, "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2"),
+  path.join(out, "geist-latin.woff2")
+)
 console.log("done: public/mygo/{catalog.wasm,wasm_exec.js,index.html}")

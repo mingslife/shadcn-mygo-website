@@ -90,7 +90,7 @@ func main() {
 	if !ok {
 		log.Fatalf("catalog: no demo named %q; have %v", name, registry.Names())
 	}
-	content := func(c *ui.Context) { preview(c, view) }
+	content := func(c *ui.Context) { preview(c, view, name) }
 	// Full-bleed demos draw their own surface and padding, so they skip the
 	// preview container's centering.
 	if strings.HasPrefix(name, "home/") || name == "chart/bar" || name == "checkbox/table" ||
@@ -103,6 +103,12 @@ func main() {
 	height := 300
 	if name == "direction/demo" {
 		height = 460
+	} else if name == "field/demo" || name == "field/rtl" {
+		height = 880
+	} else if name == "field/checkbox" || name == "field/group" || name == "field/choice-card" {
+		height = 500
+	} else if name == "field/fieldset" || name == "field/responsive" || name == "field/input" || name == "field/radio" {
+		height = 380
 	} else if name == "dropdown-menu/complex" || name == "dropdown-menu/rtl" {
 		height = 620
 	} else if strings.HasPrefix(name, "empty/") {
@@ -124,9 +130,12 @@ func main() {
 	}
 }
 
-func preview(c *ui.Context, view func(c *ui.Context)) {
+func preview(c *ui.Context, view func(c *ui.Context), name string) {
 	theme.Apply(c)
-	ui.Column(c).Fill().Center().Gap(12).Padding(20).
-		Background(theme.TokensOf(c).Background).
-		Children(func() { view(c) })
+	container := ui.Column(c).Fill().Center().Gap(12).Padding(20).
+		Background(theme.TokensOf(c).Background)
+	if strings.HasPrefix(name, "field/") {
+		container.Font("Geist Variable, system-ui")
+	}
+	container.Children(func() { view(c) })
 }
