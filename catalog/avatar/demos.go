@@ -66,6 +66,11 @@ var (
 // ShadcnPortrait reuses the embedded portrait in other catalog examples.
 func ShadcnPortrait() ui.ImageSource { return shadcn }
 
+// TeamPortraits provides the three grayscale portraits used in group demos.
+func TeamPortraits() [3]ui.ImageSource {
+	return [3]ui.ImageSource{shadcnGray, maxleiter, evilGray}
+}
+
 var plusIcon = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`))
 
 // green is the docs' badge green-600, green-800 in dark.

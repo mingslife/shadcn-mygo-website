@@ -92,10 +92,9 @@ func main() {
 	}
 	content := func(c *ui.Context) { preview(c, view) }
 	// Full-bleed demos draw their own surface and padding, so they skip the
-	// preview container's centering: the home wall, chart hero, checkbox table
-	// and the Direction / Dropdown Menu language toolbars.
+	// preview container's centering.
 	if strings.HasPrefix(name, "home/") || name == "chart/bar" || name == "checkbox/table" ||
-		name == "direction/demo" || name == "dropdown-menu/rtl" {
+		name == "direction/demo" || name == "dropdown-menu/rtl" || strings.HasPrefix(name, "empty/") {
 		content = func(c *ui.Context) {
 			theme.Apply(c)
 			ui.Column(c).Fill().Children(func() { view(c) })
@@ -106,6 +105,11 @@ func main() {
 		height = 460
 	} else if name == "dropdown-menu/complex" || name == "dropdown-menu/rtl" {
 		height = 620
+	} else if strings.HasPrefix(name, "empty/") {
+		height = 384
+		if name == "empty/rtl" {
+			height = 440
+		}
 	} else if strings.HasPrefix(name, "drawer/") {
 		height = 560
 		if name == "drawer/snap-points" {
