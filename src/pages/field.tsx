@@ -156,7 +156,9 @@ function Input({ placeholder, type = "text" }: { placeholder: string; type?: str
   return <input className={inputClass} placeholder={placeholder} type={type} />
 }
 
-function PaymentPreview({ rtl = false }: { rtl?: boolean }) {
+// PaymentPreview is the field/demo React fallback, reused by the Label page's
+// "Label in Field" section, which shows the same official demo.
+export function PaymentPreview({ rtl = false }: { rtl?: boolean }) {
   const [language, setLanguage] = useState<"en" | "ar" | "he">(rtl ? "ar" : "en")
   const copy = {
     en: ["Payment Method", "All transactions are secure and encrypted", "Name on Card", "Card Number", "Enter your 16-digit card number", "Month", "Year", "Billing Address", "The billing address associated with your payment method", "Same as shipping address", "Comments", "Add any additional comments", "Submit", "Cancel"],
