@@ -95,7 +95,7 @@ func main() {
 	// preview container's centering.
 	if strings.HasPrefix(name, "home/") || name == "chart/bar" || name == "checkbox/table" ||
 		name == "direction/demo" || name == "dropdown-menu/rtl" || name == "hover-card/rtl" ||
-		name == "input/rtl" || name == "input-otp/rtl" || name == "input-group/rtl" || name == "item/rtl" || strings.HasPrefix(name, "empty/") {
+		name == "input/rtl" || name == "input-otp/rtl" || name == "input-group/rtl" || name == "item/rtl" || name == "kbd/rtl" || strings.HasPrefix(name, "empty/") {
 		content = func(c *ui.Context) {
 			theme.Apply(c)
 			ui.Column(c).Fill().Children(func() { view(c) })
