@@ -116,7 +116,7 @@ components.Item(c, components.ItemProps{Variant: components.ItemOutline, Group: 
           rows: [["text", "string", "—"]],
         },
       ]}
-      prev={{ title: "Input Group", to: "/docs/components/input-group" }}
+      prev={{ title: "Input OTP", to: "/docs/components/input-otp" }}
       next={{ title: "Kbd", to: "/docs/components/kbd" }}
     />
   )
