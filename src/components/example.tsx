@@ -76,7 +76,7 @@ export function Example({
   const [codeVisible, setCodeVisible] = React.useState(false)
   const ready = useWasmReady()
   const [previewRef, nearViewport] = useNearViewport<HTMLDivElement>()
-  usePreviewSlot(demo, scroll, source ? "15px 15px 0 0" : "15px", previewRef, ready && nearViewport)
+  usePreviewSlot(demo, scroll, !source, previewRef, ready && nearViewport)
   const teaser = (source ?? "").split("\n").slice(0, 3).join("\n")
   return (
     <div

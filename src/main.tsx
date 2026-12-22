@@ -161,7 +161,7 @@ function ComponentPage() {
 // Header-only shell for pages outside the docs sidebar.
 function SiteShell() {
   return (
-    <div data-slot="layout" className="relative z-10 flex min-h-svh flex-col bg-background">
+    <div data-slot="layout" className="relative flex min-h-svh flex-col bg-background">
       <SiteHeader />
       <main className="flex min-h-0 flex-1 flex-col">
         <div className="mx-auto w-full max-w-160 px-4">

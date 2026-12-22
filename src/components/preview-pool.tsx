@@ -26,6 +26,7 @@ export type SlotLayout = {
 type Slot = {
   demo: string
   scroll: boolean
+  roundBottom: boolean
   radius: string
   el: HTMLElement
   layout: SlotLayout | null
@@ -83,7 +84,8 @@ function sync(runner: Runner) {
   frame.title = slot.demo
   // The card clips its preview with rounded-2xl overflow-hidden; a fixed
   // frame is outside that clip, so match the card's inner corner radius.
-  frame.style.borderRadius = slot.radius
+  const radius = (slot.radius ||= slotRadius(slot))
+  frame.style.borderRadius = radius
   send(runner, slot)
   const ready = runner.built === slot.demo
   frame.style.opacity = ready ? "1" : "0"
@@ -103,6 +105,8 @@ function place() {
     const rect = slot.el.getBoundingClientRect()
     frame.style.left = `${rect.left}px`
     frame.style.top = `${rect.top}px`
+    const radius = slot.radius || (slot.radius = slotRadius(slot))
+    if (frame.style.borderRadius !== radius) frame.style.borderRadius = radius
     if (slot.layout) {
       const { width, height, scale } = slot.layout
       frame.style.width = `${width}px`
@@ -128,6 +132,24 @@ function ensureLoop() {
   if (!frameRequest) frameRequest = requestAnimationFrame(place)
 }
 
+// The preview slot sits inside the example card's 1px border; a fixed frame is
+// outside the card's overflow-hidden clip, so match the card's inner corner
+// radius exactly (not a hardcoded value: the site's rounded-2xl is 18px, and a
+// radius a few pixels off leaves a faint second arc at the corner).
+function cardInnerRadius(el: HTMLElement): number {
+  const card = el.closest('[data-slot="component-preview"]')
+  if (!card) return 0
+  const cs = getComputedStyle(card)
+  const outer = parseFloat(cs.borderTopLeftRadius) || 0
+  const border = parseFloat(cs.borderTopWidth) || 0
+  return Math.max(0, outer - border)
+}
+
+function slotRadius(slot: Slot): string {
+  const r = cardInnerRadius(slot.el)
+  return slot.roundBottom ? `${r}px` : `${r}px ${r}px 0 0`
+}
+
 function attach(slot: Slot, runner: Runner) {
   slot.runner = runner
   slot.waiting = false
@@ -148,11 +170,11 @@ function drain() {
 function addSlot(
   demo: string,
   scroll: boolean,
-  radius: string,
+  roundBottom: boolean,
   el: HTMLElement,
   layout: SlotLayout | null
 ) {
-  const slot: Slot = { demo, scroll, radius, el, layout, runner: null, waiting: false }
+  const slot: Slot = { demo, scroll, roundBottom, radius: "", el, layout, runner: null, waiting: false }
   const runner = runners.find((r) => !r.slot)
   if (runner) {
     attach(slot, runner)
@@ -187,7 +209,7 @@ function markReady(runner: Runner) {
 export function usePreviewSlot(
   demo: string | undefined,
   scroll: boolean,
-  radius: string,
+  roundBottom: boolean,
   elRef: React.RefObject<HTMLElement | null>,
   active: boolean,
   layout: SlotLayout | null = null
@@ -197,7 +219,7 @@ export function usePreviewSlot(
     if (!demo || !active) return
     const el = elRef.current
     if (!el) return
-    const slot = addSlot(demo, scroll, radius, el, layout)
+    const slot = addSlot(demo, scroll, roundBottom, el, layout)
     slotRef.current = slot
     return () => {
       slotRef.current = null
@@ -205,7 +227,7 @@ export function usePreviewSlot(
     }
     // `layout` is read when the slot attaches; changes update it below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demo, scroll, radius, elRef, active])
+  }, [demo, scroll, roundBottom, elRef, active])
   React.useEffect(() => {
     const slot = slotRef.current
     if (!slot || slot.layout === layout) return

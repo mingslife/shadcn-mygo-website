@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 
 export function HomePage() {
   return (
-    <div data-slot="layout" className="relative z-10 flex min-h-svh flex-col bg-background">
+    <div data-slot="layout" className="relative flex min-h-svh flex-col bg-background">
       <SiteHeader />
       <main className="flex min-h-0 flex-1 flex-col">
         <section>
@@ -124,7 +124,7 @@ function Showcase() {
   const logicalHeight =
     reported && Math.abs(reported.width - logicalWidth) < 1 ? reported.height : fallbackLogical
   const height = logicalHeight * scale
-  usePreviewSlot("home/showcase", false, "0", boxRef, ready, {
+  usePreviewSlot("home/showcase", false, false, boxRef, ready, {
     width: logicalWidth,
     height: logicalHeight,
     scale,
