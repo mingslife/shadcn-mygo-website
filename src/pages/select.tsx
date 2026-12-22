@@ -11,6 +11,8 @@ export function SelectPage() {
         demo: "select/demo",
         source: demoSrc,
         height: 280,
+        // The popup may need to scroll even in this short preview.
+        scroll: true,
         preview: (
           <button className="flex h-8 w-[200px] items-center justify-between rounded-lg border border-input px-2.5 text-sm text-muted-foreground">
             Select a fruit
