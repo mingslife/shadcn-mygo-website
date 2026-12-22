@@ -69,7 +69,7 @@ func Showcase(c *ui.Context) {
 		h := float32(math.Ceil(float64(2*l.pad + b.H)))
 		if h != showcaseHeight {
 			showcaseHeight = h
-			reportHeight(h)
+			reportHeight(width, h)
 		}
 	} else {
 		c.AnimationFrame()

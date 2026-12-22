@@ -70,15 +70,23 @@ export function HomePage() {
   )
 }
 
+// Below md the wall is not reflowed to one native-size column: as on
+// ui.shadcn.com's mobile home page it is the desktop wall (the 3 columns a
+// 1280 DIP viewport shows), scaled down to 140% of the page width and cropped
+// on the right.
+const MOBILE_BREAKPOINT = 768
+const MOBILE_LOGICAL_WIDTH = 1280
+const MOBILE_OVERFLOW = 1.4
+
 // The showcase is one full-bleed MyGo canvas (catalog home/showcase): the same
-// card wall as ui.shadcn.com. The canvas lays its cards out for the container
-// width like the site's responsive grid and reports its height, so it stays at
-// native scale on every screen instead of shrinking to fit.
+// card wall as ui.shadcn.com. The canvas lays its cards out for the width it is
+// given and reports its height; from md up it fills the container at native
+// scale, below md it is scaled down like the site's mobile image.
 function Showcase() {
   const ready = useWasmReady()
   const boxRef = React.useRef<HTMLDivElement>(null)
-  const [boxWidth, setBoxWidth] = React.useState(0)
-  const [height, setHeight] = React.useState<number | null>(null)
+  const [boxWidth, setBoxWidth] = React.useState(() => document.documentElement.clientWidth)
+  const [reported, setReported] = React.useState<{ width: number; height: number } | null>(null)
 
   React.useEffect(() => {
     const box = boxRef.current
@@ -92,27 +100,38 @@ function Showcase() {
   React.useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return
-      const data = event.data as { source?: string; height?: number } | null
-      if (data?.source !== "mygo-home" || typeof data.height !== "number") return
-      setHeight(Math.ceil(data.height))
+      const data = event.data as { source?: string; width?: number; height?: number } | null
+      if (data?.source !== "mygo-home" || typeof data.width !== "number" || typeof data.height !== "number") return
+      setReported({ width: data.width, height: Math.ceil(data.height) })
     }
     window.addEventListener("message", onMessage)
     return () => window.removeEventListener("message", onMessage)
   }, [])
 
+  const mobile = boxWidth > 0 && boxWidth < MOBILE_BREAKPOINT
+  const logicalWidth = mobile ? MOBILE_LOGICAL_WIDTH : Math.max(boxWidth, 1)
+  const scale = mobile ? (boxWidth * MOBILE_OVERFLOW) / logicalWidth : 1
   // Roughly the wall's height at each breakpoint, so little shifts when the
   // canvas reports its measured height.
-  const fallback = boxWidth >= 1400 ? 1320 : boxWidth >= 1024 ? 1340 : boxWidth >= 768 ? 1390 : 1500
-  const iframeHeight = height ?? fallback
+  const fallbackLogical = logicalWidth >= 1400 ? 1320 : logicalWidth >= 1024 ? 1340 : logicalWidth >= 768 ? 1390 : 1500
+  const logicalHeight =
+    reported && Math.abs(reported.width - logicalWidth) < 1 ? reported.height : fallbackLogical
+  const height = logicalHeight * scale
   return (
     <div className="container-wrapper flex-1 p-0">
       <div className="relative overflow-hidden bg-muted dark:bg-background">
-        <div ref={boxRef} className="relative w-full overflow-hidden" style={{ height: iframeHeight }}>
+        <div ref={boxRef} className="relative w-full overflow-hidden" style={{ height }}>
           {ready ? (
             <iframe
               src="/mygo/index.html?demo=home%2Fshowcase"
               title="shadcn-mygo components"
-              className="absolute inset-0 h-full w-full border-0"
+              className="absolute top-0 left-0 border-0"
+              style={{
+                width: logicalWidth,
+                height: logicalHeight,
+                transform: scale !== 1 ? `scale(${scale})` : undefined,
+                transformOrigin: "top left",
+              }}
             />
           ) : (
             <div className="flex h-full items-center justify-center px-6 text-center text-sm text-muted-foreground">
