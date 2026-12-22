@@ -2,6 +2,7 @@ package bubble
 
 import (
 	"github.com/egoist/mygo/ui"
+	"github.com/mingslife/shadcn-mygo-website/catalog/internal/chattheme"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
 )
@@ -12,29 +13,10 @@ var (
 	infoIcon    = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`))
 )
 
-// blueTokens recolors the neutral tokens with the docs' theme-blue primary,
-// as the official bubble previews.
-func blueTokens(c *ui.Context) theme.Tokens {
-	t := theme.Light()
-	if c.Theme().Dark {
-		t = theme.Dark()
-	}
-	t.PrimaryForeground = theme.OKLCH(0.97, 0.014, 254.604)
-	if t.Dark {
-		t.Primary = theme.OKLCH(0.424, 0.199, 265.638)
-		t.Secondary = theme.OKLCH(0.274, 0.006, 286.033)
-	} else {
-		t.Primary = theme.OKLCH(0.488, 0.243, 264.376)
-		t.Secondary = theme.OKLCH(0.967, 0.001, 286.375)
-		t.SecondaryForeground = theme.OKLCH(0.21, 0.006, 285.885)
-	}
-	return t
-}
-
 // thread is the docs' conversation column: max-w-sm with roomy gaps, under
 // the blue theme.
 func thread(c *ui.Context, gap float32, content func()) {
-	e := theme.WithTokens(c, blueTokens(c), content)
+	e := chattheme.With(c, content)
 	e.Width(384).Gap(gap)
 }
 

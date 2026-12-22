@@ -114,6 +114,12 @@ func main() {
 		height = 620
 	} else if name == "item/dropdown" {
 		height = 280
+	} else if strings.HasPrefix(name, "message-scroller/") {
+		height = 680
+	} else if name == "message/attachment" {
+		height = 520
+	} else if strings.HasPrefix(name, "message/") {
+		height = 480
 	} else if strings.HasPrefix(name, "empty/") {
 		height = 384
 		if name == "empty/rtl" {
