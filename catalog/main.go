@@ -51,7 +51,6 @@ import (
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/menubar"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/message"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/messagescroller"
-	_ "github.com/mingslife/shadcn-mygo-website/catalog/nativeselect"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/navigationmenu"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/pagination"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/popover"

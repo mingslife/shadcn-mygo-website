@@ -70,7 +70,7 @@ components.Pagination(c, &page, 10, components.PaginationProps{})   // writes th
           ],
         },
       ]}
-      prev={{ title: "Native Select", to: "/docs/components/native-select" }}
+      prev={{ title: "Navigation Menu", to: "/docs/components/navigation-menu" }}
       next={{ title: "Popover", to: "/docs/components/popover" }}
     />
   )

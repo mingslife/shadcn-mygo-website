@@ -60,7 +60,7 @@ export function MessageScrollerPage() {
       description="A chat scroll container that anchors turns, opens saved transcripts, follows streamed responses, loads history without jumping, and jumps to any message."
       toc={toc}
       prev={{ title: "Message", to: "/docs/components/message" }}
-      next={{ title: "Native Select", to: "/docs/components/native-select" }}
+      next={{ title: "Navigation Menu", to: "/docs/components/navigation-menu" }}
     >
       <Example
         id="demo"

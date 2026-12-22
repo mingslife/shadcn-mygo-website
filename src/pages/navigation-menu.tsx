@@ -72,7 +72,7 @@ components.NavigationMenu(c, []components.NavigationMenuItem{
           ],
         },
       ]}
-      prev={{ title: "Native Select", to: "/docs/components/native-select" }}
+      prev={{ title: "Message Scroller", to: "/docs/components/message-scroller" }}
       next={{ title: "Pagination", to: "/docs/components/pagination" }}
     />
   )

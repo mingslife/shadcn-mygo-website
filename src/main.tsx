@@ -44,7 +44,6 @@ import { EmptyPage as EmptyStatePage } from "@/pages/empty"
 import { FieldPage } from "@/pages/field"
 import { HoverCardPage } from "@/pages/hover-card"
 import { InputGroupPage } from "@/pages/input-group"
-import { NativeSelectPage } from "@/pages/native-select"
 import { PopoverPage } from "@/pages/popover"
 import { ScrollAreaPage } from "@/pages/scroll-area"
 import { SheetPage } from "@/pages/sheet"
@@ -118,7 +117,6 @@ const pages: Record<string, () => React.ReactElement> = {
   field: FieldPage,
   "hover-card": HoverCardPage,
   "input-group": InputGroupPage,
-  "native-select": NativeSelectPage,
   popover: PopoverPage,
   "scroll-area": ScrollAreaPage,
   sheet: SheetPage,
