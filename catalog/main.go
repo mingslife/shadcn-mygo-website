@@ -93,8 +93,8 @@ func main() {
 	// Full-bleed demos draw their own surface and padding, so they skip the
 	// preview container's centering.
 	if strings.HasPrefix(name, "home/") || name == "chart/bar" || name == "checkbox/table" ||
-		name == "direction/demo" || name == "dropdown-menu/rtl" || name == "hover-card/rtl" ||
-		name == "input/rtl" || name == "input-otp/rtl" || name == "input-group/rtl" || name == "item/rtl" || name == "kbd/rtl" || strings.HasPrefix(name, "empty/") {
+		name == "direction/demo" || name == "dropdown-menu/rtl" || name == "hover-card/rtl" || name == "popover/rtl" ||
+		name == "input/rtl" || name == "input-otp/rtl" || name == "input-group/rtl" || name == "item/rtl" || name == "kbd/rtl" || name == "resizable/rtl" || name == "scroll-area/rtl" || name == "sheet/rtl" || strings.HasPrefix(name, "empty/") {
 		content = func(c *ui.Context) {
 			theme.Apply(c)
 			ui.Column(c).Fill().Font("Geist Variable, system-ui").Children(func() { view(c) })
@@ -124,6 +124,8 @@ func main() {
 		if name == "empty/rtl" {
 			height = 440
 		}
+	} else if strings.HasPrefix(name, "questionnaire/") {
+		height = 560
 	} else if strings.HasPrefix(name, "drawer/") {
 		height = 560
 		if name == "drawer/snap-points" {
