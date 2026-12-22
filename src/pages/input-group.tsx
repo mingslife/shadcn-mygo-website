@@ -79,16 +79,16 @@ export function InputGroupPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`var query string
-components.InputGroup(c, &query, components.InputGroupProps{
+        code={`query := ui.NewSignal("")
+components.InputGroup(query, components.InputGroupProps{
     Placeholder: "Search...",
-    Start:       func() { components.InputGroupIcon(c, searchIcon) },
+    Start:       func() { components.InputGroupIcon(searchIcon) },
 })`}
       />
       <p>To bind a <code>Field</code> label and description, return the actual control, not the group shell:</p>
-      <CodeBlock lang="go" code={`components.Field(c, components.FieldProps{Label: "Search"}, func() ui.Element {
+      <CodeBlock lang="go" code={`components.Field(components.FieldProps{Label: "Search"}, func() ui.Element {
     var control ui.Element
-    components.InputGroup(c, &query, components.InputGroupProps{
+    components.InputGroup(query, components.InputGroupProps{
         Control: &control, Placeholder: "Search...",
     })
     return control
@@ -408,12 +408,12 @@ components.InputGroup(c, &query, components.InputGroupProps{
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>InputGroup</h3>
       <p>
-        <code>InputGroup(c, value *string, p InputGroupProps) ui.Element</code> draws the bordered group around the
+        <code>InputGroup(value *ui.Signal[string], p InputGroupProps) ui.Element</code> draws the bordered group around the
         field; the focus ring wraps the whole group.
       </p>
       <ApiTable
         rows={[
-          ["value", "*string", "—"],
+          ["value", "*ui.Signal[string]", "—"],
           ["Width", "float32", "0 (fills)"],
           ["Placeholder", "string", `""`],
           ["Start, End", "func()", "nil"],
@@ -433,21 +433,21 @@ components.InputGroup(c, &query, components.InputGroupProps{
       <p>These are available from <code>github.com/mingslife/shadcn-mygo/components/inputgroup</code>.</p>
       <ApiTable
         rows={[
-          ["Custom(c, p, control)", "Props, func() ui.Element", "—"],
-          ["TimeInput(c, value, p)", "*time.Time, Props", "—"],
+          ["Custom(p, control)", "Props, func() ui.Element", "—"],
+          ["InputGroupTime(tm, p)", "*ui.Signal[time.Time], Props", "—"],
         ]}
       />
       <p>
         <code>Custom</code> uses the layout, disabled and invalid props; configure the supplied control itself
-        for placeholder and other field-specific behavior. <code>TimeInput</code> edits hours and minutes,
+        for placeholder and other field-specific behavior. <code>InputGroupTime</code> edits hours and minutes,
         retaining the original seconds.
       </p>
       <h3>InputGroupText / InputGroupIcon</h3>
       <p>Muted addon content: 14px text or a 16px glyph.</p>
       <ApiTable
         rows={[
-          ["InputGroupText(c, text)", "string", "—"],
-          ["InputGroupIcon(c, svg)", "*ui.SVG", "—"],
+          ["InputGroupText(text)", "string", "—"],
+          ["InputGroupIcon(svg)", "*ui.SVG", "—"],
         ]}
       />
     </DocsPage>

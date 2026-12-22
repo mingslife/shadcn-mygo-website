@@ -69,7 +69,7 @@ export function BadgePage() {
       }}
       usage={`import "github.com/mingslife/shadcn-mygo/components"
 
-components.Badge(c, "Badge", components.BadgeProps{})
+components.Badge("Badge", components.BadgeProps{})
 // Variant: BadgeDefault | BadgeSecondary | BadgeDestructive | BadgeOutline | BadgeGhost | BadgeLink`}
       sections={[
         {
@@ -216,8 +216,8 @@ components.Badge(c, "Badge", components.BadgeProps{})
             ["IconEnd", "bool", "false"],
             ["Spinner", "bool", "false"],
             ["SpinnerEnd", "bool", "false"],
-            ["Color", "ui.Color", "variant surface"],
-            ["TextColor", "ui.Color", "variant text"],
+            ["Color", "s.Color", "variant surface"],
+            ["TextColor", "s.Color", "variant text"],
             ["Href", "string", '""'],
           ],
         },

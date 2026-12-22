@@ -97,11 +97,11 @@ export function ButtonGroupPage() {
     "github.com/mingslife/shadcn-mygo/components"
 )
 
-func view(c *ui.Context) {
+func view() {
     items := []components.ButtonGroupItem{components.ButtonGroupButton(true), components.ButtonGroupButton(true)} // true = Outline
-    components.ButtonGroup(c, components.ButtonGroupProps{Items: items}, func() {
-        components.ButtonGroupStyleItem(c, components.Button(c, "Button 1", components.ButtonProps{Variant: components.ButtonOutline}), 0, components.ButtonGroupHorizontal, items)
-        components.ButtonGroupStyleItem(c, components.Button(c, "Button 2", components.ButtonProps{Variant: components.ButtonOutline}), 1, components.ButtonGroupHorizontal, items)
+    components.ButtonGroup(components.ButtonGroupProps{Items: items}, func() {
+        components.ButtonGroupStyleItem(components.Button("Button 1", components.ButtonProps{Variant: components.ButtonOutline}), 0, components.ButtonGroupHorizontal, items)
+        components.ButtonGroupStyleItem(components.Button("Button 2", components.ButtonProps{Variant: components.ButtonOutline}), 1, components.ButtonGroupHorizontal, items)
     })
 }`}
       />
@@ -130,7 +130,7 @@ func view(c *ui.Context) {
       </ul>
       <CodeBlock
         lang="go"
-        code={`components.ButtonGroup(c, components.ButtonGroupProps{
+        code={`components.ButtonGroup(components.ButtonGroupProps{
 	Items: items, Title: "Button group",
 }, func() { /* ... */ })`}
       />
@@ -417,15 +417,15 @@ func view(c *ui.Context) {
       />
       <CodeBlock
         lang="go"
-        code={`components.ButtonGroup(c, components.ButtonGroupProps{Items: items}, func() {
-	components.ButtonGroupStyleItem(c, components.Button(c, "Button 1", components.ButtonProps{}), 0, components.ButtonGroupHorizontal, items)
-	components.ButtonGroupStyleItem(c, components.Button(c, "Button 2", components.ButtonProps{}), 1, components.ButtonGroupHorizontal, items)
+        code={`components.ButtonGroup(components.ButtonGroupProps{Items: items}, func() {
+	components.ButtonGroupStyleItem(components.Button("Button 1", components.ButtonProps{}), 0, components.ButtonGroupHorizontal, items)
+	components.ButtonGroupStyleItem(components.Button("Button 2", components.ButtonProps{}), 1, components.ButtonGroupHorizontal, items)
 })`}
       />
       <p>Nest multiple groups to create complex layouts with spacing:</p>
       <CodeBlock
         lang="go"
-        code={`components.ButtonGroup(c, components.ButtonGroupProps{
+        code={`components.ButtonGroup(components.ButtonGroupProps{
 	Items: []components.ButtonGroupItem{
 		{Kind: components.ButtonGroupGroupItem},
 		{Kind: components.ButtonGroupGroupItem},
@@ -439,13 +439,13 @@ func view(c *ui.Context) {
       />
       <CodeBlock
         lang="go"
-        code={`components.ButtonGroupSeparator(c, components.ButtonGroupVertical)`}
+        code={`components.ButtonGroupSeparator(components.ButtonGroupVertical)`}
       />
       <h3>ButtonGroupText</h3>
       <p>A muted, bordered box displaying text within a button group.</p>
       <CodeBlock
         lang="go"
-        code={`components.ButtonGroupStyleItem(c, components.ButtonGroupText(c, "https://"), 0, components.ButtonGroupHorizontal, items)`}
+        code={`components.ButtonGroupStyleItem(components.ButtonGroupText("https://"), 0, components.ButtonGroupHorizontal, items)`}
       />
     </DocsPage>
   )

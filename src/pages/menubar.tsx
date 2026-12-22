@@ -53,17 +53,17 @@ export function MenubarPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`var file, edit bool
-components.Menubar(c, []components.MenubarMenu{
-    {Title: "File", Open: &file, Content: func() {
-        components.MenubarItem(c, "New Tab", components.MenubarItemProps{Shortcut: "⌘T"})
-        components.MenubarItem(c, "New Window", components.MenubarItemProps{Shortcut: "⌘N"})
-        components.MenubarSeparator(c)
-        components.MenubarItem(c, "Share", components.MenubarItemProps{})
-        components.MenubarItem(c, "Print", components.MenubarItemProps{Shortcut: "⌘P"})
+        code={`file, edit := ui.NewSignal(false), ui.NewSignal(false)
+components.Menubar([]components.MenubarMenu{
+    {Title: "File", Open: file, Content: func() {
+        components.MenubarItem("New Tab", components.MenubarItemProps{Shortcut: "⌘T"})
+        components.MenubarItem("New Window", components.MenubarItemProps{Shortcut: "⌘N"})
+        components.MenubarSeparator()
+        components.MenubarItem("Share", components.MenubarItemProps{})
+        components.MenubarItem("Print", components.MenubarItemProps{Shortcut: "⌘P"})
     }},
-    {Title: "Edit", Open: &edit, Content: func() {
-        components.MenubarItem(c, "Undo", components.MenubarItemProps{Shortcut: "⌘Z"})
+    {Title: "Edit", Open: edit, Content: func() {
+        components.MenubarItem("Undo", components.MenubarItemProps{Shortcut: "⌘Z"})
     }},
 })`}
       />
@@ -164,21 +164,21 @@ components.Menubar(c, []components.MenubarMenu{
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Menubar</h3>
       <p>
-        <code>Menubar(c, menus []MenubarMenu) ui.Element</code> draws the bar; opening one menu closes the others, and
+        <code>Menubar(menus []MenubarMenu) ui.Element</code> draws the bar; opening one menu closes the others, and
         while one is open the pointer switches menus as it crosses the titles.
       </p>
       <ApiTable
         rows={[
           ["Menu.Title", "string", "—"],
-          ["Menu.Open", "*bool", "—"],
+          ["Menu.Open", "*ui.Signal[bool]", "—"],
           ["Menu.Content", "func()", "—"],
           ["Menu.Width", "float32", "0 (fits, min 144)"],
         ]}
       />
       <h3>MenubarItem</h3>
       <p>
-        <code>MenubarItem(c, label, MenubarItemProps) (ui.Element, bool)</code> draws an action row; the bool reports the
-        click.
+        <code>MenubarItem(label, MenubarItemProps) ui.Element</code> draws an action row; attach{" "}
+        <code>OnClick</code> to the returned element to handle the click.
       </p>
       <ApiTable
         rows={[
@@ -191,13 +191,13 @@ components.Menubar(c, []components.MenubarMenu{
       />
       <h3>MenubarCheckItem / MenubarRadioItem</h3>
       <p>
-        <code>MenubarCheckItem(c, label, checked)</code> toggles; <code>MenubarRadioItem(c, label, selected, props)</code>{" "}
+        <code>MenubarCheckItem(label, checked)</code> toggles; <code>MenubarRadioItem(label, selected, props)</code>{" "}
         picks exclusively. Their indicator sits before the label.
       </p>
       <h3>MenubarSubMenu / MenubarLabel / MenubarSeparator</h3>
       <p>
-        <code>MenubarSubMenu(c, label, open *bool, content)</code> opens a nested panel; <code>MenubarLabel(c, text)</code>{" "}
-        heads a group; <code>MenubarSeparator(c)</code> rules between groups.
+        <code>MenubarSubMenu(label, open *ui.Signal[bool], content)</code> opens a nested panel; <code>MenubarLabel(text)</code>{" "}
+        heads a group; <code>MenubarSeparator()</code> rules between groups.
       </p>
     </DocsPage>
   )

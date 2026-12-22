@@ -72,8 +72,8 @@ export function SeparatorPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`components.Separator(c, components.SeparatorHorizontal)
-components.Separator(c, components.SeparatorVertical)`}
+        code={`components.Separator(components.SeparatorHorizontal)
+components.Separator(components.SeparatorVertical)`}
       />
 
       <DocHeading id="vertical">Vertical</DocHeading>
@@ -138,7 +138,7 @@ components.Separator(c, components.SeparatorVertical)`}
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Separator</h3>
       <p>
-        <code>Separator(c, orientation) ui.Element</code> draws a 1px border-colored rule: horizontal fills the width,
+        <code>Separator(orientation) ui.Element</code> draws a 1px border-colored rule: horizontal fills the width,
         vertical stretches to the row's height.
       </p>
       <ApiTable rows={[["orientation", "Horizontal | Vertical", "Horizontal"]]} />

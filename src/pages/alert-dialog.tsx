@@ -53,20 +53,20 @@ export function AlertDialogPage() {
       />
       <CodeBlock
         lang="go"
-        code={`var open bool
-if components.Button(c, "Show Dialog", components.ButtonProps{Variant: components.ButtonOutline}).Clicked() {
-    open = true
-}
-components.AlertDialog(c, &open,
+        code={`open := ui.NewSignal(false)
+components.Button("Show Dialog", components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
+    open.Set(true)
+})
+components.AlertDialog(open,
     "Are you absolutely sure?",
     "This action cannot be undone. This will permanently delete your account from our servers.",
     func() {
-        if components.Button(c, "Cancel", components.ButtonProps{Variant: components.ButtonOutline}).Clicked() {
-            open = false
-        }
-        if components.Button(c, "Continue", components.ButtonProps{}).Clicked() {
-            open = false
-        }
+        components.Button("Cancel", components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
+            open.Set(false)
+        })
+        components.Button("Continue", components.ButtonProps{}).OnClick(func() {
+            open.Set(false)
+        })
     })`}
       />
 
@@ -181,7 +181,7 @@ components.AlertDialog(c, &open,
       </p>
       <ApiTable
         rows={[
-          ["open", "*bool", "—"],
+          ["open", "*ui.Signal[bool]", "—"],
           ["title, description", "string", "—"],
           ["actions", "func()", "—"],
         ]}

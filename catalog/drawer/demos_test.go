@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -16,10 +17,10 @@ func preview(t *testing.T, name string, width, height int) *ui.Tester {
 	if !ok {
 		t.Fatalf("missing drawer/%s", name)
 	}
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { view(c) })
-	}, width, height)
+	return ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { view() })
+	}, float32(width), float32(height))
 }
 
 func click(t *testing.T, tt *ui.Tester, text string) {
@@ -62,7 +63,7 @@ func TestDeliveryScroll(t *testing.T) {
 	}
 	last := deliveryTimes[len(deliveryTimes)-1]
 	before, _ := tt.AccessByRole(ui.RoleRadio, last.label)
-	tt.Wheel(160, (title.Y+confirm.Y)/2, 0, 320)
+	tt.Scroll(ui.Point{X: 160, Y: (title.Y + confirm.Y) / 2}, 0, 320)
 	tt.Advance(600 * time.Millisecond)
 	after, ok := tt.AccessByRole(ui.RoleRadio, last.label)
 	if !ok || after.Offscreen || before.Bounds == after.Bounds {

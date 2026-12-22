@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -16,14 +17,14 @@ func preview(t *testing.T, name string, width int) *ui.Tester {
 	if !ok {
 		t.Fatalf("textarea/%s not registered", name)
 	}
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
+	return ui.NewTester(func() {
+		theme.Apply()
 		if name == "rtl" {
-			view(c)
+			view()
 		} else {
-			ui.Column(c).Fill().Center().Padding(20).Children(func() { view(c) })
+			ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { view() })
 		}
-	}, width, 320)
+	}, float32(width), float32(320))
 }
 
 func TestExamplesFitAndCenter(t *testing.T) {

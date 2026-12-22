@@ -1,6 +1,7 @@
 package marker
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 )
@@ -18,125 +19,125 @@ var (
 )
 
 // stack is the docs' column: max-w-sm with the demos' vertical rhythm.
-func stack(c *ui.Context, gap float32, content func()) {
-	ui.Column(c).Width(384).Gap(gap).PaddingY(48).Children(content)
+func stack(gap float32, content func()) {
+	ui.Column().Style(s.Width(384), s.Gap(gap), s.Padding(48, 0, 48, 0)).Children(content)
 }
 
-func Demo(c *ui.Context) {
-	stack(c, 32, func() {
-		components.Marker(c, components.MarkerDefault, func() {
-			components.MarkerIcon(c, gitBranch)
-			components.MarkerContent(c, "Switched to a new branch")
+func Demo() {
+	stack(32, func() {
+		components.Marker(components.MarkerDefault, func() {
+			components.MarkerIcon(gitBranch)
+			components.MarkerContent("Switched to a new branch")
 		})
-		components.MarkerWith(c, components.MarkerProps{Status: true}, func() {
-			components.Spinner(c)
-			components.MarkerContentWith(c, "Thinking...", components.MarkerContentProps{Shimmer: true})
+		components.MarkerWith(components.MarkerProps{Status: true}, func() {
+			components.Spinner()
+			components.MarkerContentWith("Thinking...", components.MarkerContentProps{Shimmer: true})
 		})
-		components.Marker(c, components.MarkerSeparator, func() {
-			components.MarkerContent(c, "Conversation compacted")
+		components.Marker(components.MarkerSeparator, func() {
+			components.MarkerContent("Conversation compacted")
 		})
-		components.Marker(c, components.MarkerDefault, func() {
-			components.MarkerIcon(c, search)
-			components.MarkerContent(c, "Explored 4 files")
+		components.Marker(components.MarkerDefault, func() {
+			components.MarkerIcon(search)
+			components.MarkerContent("Explored 4 files")
 		})
 	})
 }
 
-func Variants(c *ui.Context) {
-	stack(c, 32, func() {
-		components.Marker(c, components.MarkerDefault, func() {
-			components.MarkerContent(c, "A default marker for inline notes.")
+func Variants() {
+	stack(32, func() {
+		components.Marker(components.MarkerDefault, func() {
+			components.MarkerContent("A default marker for inline notes.")
 		})
-		components.Marker(c, components.MarkerSeparator, func() {
-			components.MarkerContent(c, "A separator marker")
+		components.Marker(components.MarkerSeparator, func() {
+			components.MarkerContent("A separator marker")
 		})
-		components.Marker(c, components.MarkerBorder, func() {
-			components.MarkerContent(c, "A border marker for row boundaries.")
-		})
-	})
-}
-
-func Status(c *ui.Context) {
-	stack(c, 32, func() {
-		components.MarkerWith(c, components.MarkerProps{Status: true}, func() {
-			components.Spinner(c)
-			components.MarkerContent(c, "Compacting conversation")
-		})
-		components.MarkerWith(c, components.MarkerProps{Variant: components.MarkerSeparator, Status: true}, func() {
-			components.Spinner(c)
-			components.MarkerContent(c, "Running tests")
+		components.Marker(components.MarkerBorder, func() {
+			components.MarkerContent("A border marker for row boundaries.")
 		})
 	})
 }
 
-func Shimmer(c *ui.Context) {
-	stack(c, 32, func() {
-		components.MarkerWith(c, components.MarkerProps{Status: true}, func() {
-			components.MarkerContentWith(c, "Thinking...", components.MarkerContentProps{Shimmer: true})
+func Status() {
+	stack(32, func() {
+		components.MarkerWith(components.MarkerProps{Status: true}, func() {
+			components.Spinner()
+			components.MarkerContent("Compacting conversation")
 		})
-		components.MarkerWith(c, components.MarkerProps{Variant: components.MarkerSeparator, Status: true}, func() {
-			components.MarkerContentWith(c, "Reading 4 files", components.MarkerContentProps{Shimmer: true})
+		components.MarkerWith(components.MarkerProps{Variant: components.MarkerSeparator, Status: true}, func() {
+			components.Spinner()
+			components.MarkerContent("Running tests")
 		})
 	})
 }
 
-func Separator(c *ui.Context) {
-	stack(c, 32, func() {
+func Shimmer() {
+	stack(32, func() {
+		components.MarkerWith(components.MarkerProps{Status: true}, func() {
+			components.MarkerContentWith("Thinking...", components.MarkerContentProps{Shimmer: true})
+		})
+		components.MarkerWith(components.MarkerProps{Variant: components.MarkerSeparator, Status: true}, func() {
+			components.MarkerContentWith("Reading 4 files", components.MarkerContentProps{Shimmer: true})
+		})
+	})
+}
+
+func Separator() {
+	stack(32, func() {
 		for _, t := range []string{"Today", "Worked for 42s", "Conversation compacted"} {
-			components.Marker(c, components.MarkerSeparator, func() {
-				components.MarkerContent(c, t)
+			components.Marker(components.MarkerSeparator, func() {
+				components.MarkerContent(t)
 			})
 		}
 	})
 }
 
-func Border(c *ui.Context) {
-	stack(c, 12, func() {
-		components.Marker(c, components.MarkerBorder, func() {
-			components.MarkerIcon(c, gitBranch)
-			components.MarkerContent(c, "Switched to release-candidate")
+func Border() {
+	stack(12, func() {
+		components.Marker(components.MarkerBorder, func() {
+			components.MarkerIcon(gitBranch)
+			components.MarkerContent("Switched to release-candidate")
 		})
-		components.Marker(c, components.MarkerBorder, func() {
-			components.MarkerIcon(c, search)
-			components.MarkerContent(c, "Reviewed 8 related files")
+		components.Marker(components.MarkerBorder, func() {
+			components.MarkerIcon(search)
+			components.MarkerContent("Reviewed 8 related files")
 		})
-		components.Marker(c, components.MarkerBorder, func() {
-			components.MarkerIcon(c, fileText)
-			components.MarkerContent(c, "Opened implementation notes")
-		})
-	})
-}
-
-func Icon(c *ui.Context) {
-	stack(c, 48, func() {
-		components.Marker(c, components.MarkerDefault, func() {
-			components.MarkerIcon(c, gitBranch)
-			components.MarkerContent(c, "Switched to a new branch")
-		})
-		components.Marker(c, components.MarkerSeparator, func() {
-			components.MarkerIcon(c, search)
-			components.MarkerContent(c, "Explored 4 files")
-		})
-		components.MarkerWith(c, components.MarkerProps{Column: true}, func() {
-			components.MarkerIcon(c, bookCheck)
-			components.MarkerContent(c, "Syncing completed")
+		components.Marker(components.MarkerBorder, func() {
+			components.MarkerIcon(fileText)
+			components.MarkerContent("Opened implementation notes")
 		})
 	})
 }
 
-func LinkButton(c *ui.Context) {
-	stack(c, 32, func() {
-		components.MarkerWith(c, components.MarkerProps{Href: "#links-and-buttons"}, func() {
-			components.MarkerIcon(c, gitBranch)
-			components.MarkerContent(c, "View the pull request")
+func Icon() {
+	stack(48, func() {
+		components.Marker(components.MarkerDefault, func() {
+			components.MarkerIcon(gitBranch)
+			components.MarkerContent("Switched to a new branch")
 		})
-		revert := components.MarkerWith(c, components.MarkerProps{Button: true}, func() {
-			components.MarkerIcon(c, rotateCcw)
-			components.MarkerContent(c, "Revert this change")
+		components.Marker(components.MarkerSeparator, func() {
+			components.MarkerIcon(search)
+			components.MarkerContent("Explored 4 files")
 		})
-		if revert.Clicked() {
-			components.ToastShow(c, "You clicked the revert button", "")
-		}
-		components.ToastHost(c)
+		components.MarkerWith(components.MarkerProps{Column: true}, func() {
+			components.MarkerIcon(bookCheck)
+			components.MarkerContent("Syncing completed")
+		})
+	})
+}
+
+func LinkButton() {
+	stack(32, func() {
+		components.MarkerWith(components.MarkerProps{Href: "#links-and-buttons"}, func() {
+			components.MarkerIcon(gitBranch)
+			components.MarkerContent("View the pull request")
+		})
+		revert := components.MarkerWith(components.MarkerProps{Button: true}, func() {
+			components.MarkerIcon(rotateCcw)
+			components.MarkerContent("Revert this change")
+		})
+		revert.OnClick(func() {
+			components.ToastShow("You clicked the revert button", "")
+		})
+		components.ToastHost()
 	})
 }

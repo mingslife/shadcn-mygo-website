@@ -1,78 +1,71 @@
 package buttongroup
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
 )
 
 var (
-	voice        bool
-	groupMessage string
+	voice        = ui.NewSignal(false)
+	groupMessage = ui.NewSignal("")
 )
 
 // InputGroup is the docs' pill composer: a round add button beside a
 // fully-rounded input group whose voice addon toggles recording mode.
-func InputGroup(c *ui.Context) {
-	tk := theme.TokensOf(c)
+func InputGroup() {
+	tk := theme.TokensOf()
 	items := []components.ButtonGroupItem{{Kind: components.ButtonGroupGroupItem}, {Kind: components.ButtonGroupGroupItem}}
-	components.ButtonGroup(c, components.ButtonGroupProps{Items: items}, func() {
-		components.ButtonGroup(c, components.ButtonGroupProps{Items: []components.ButtonGroupItem{components.ButtonGroupButton(true)}}, func() {
-			components.Button(c, "", components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeIcon, Icon: plus, Title: "Add"}).Radius(999)
+	components.ButtonGroup(components.ButtonGroupProps{Items: items}, func() {
+		components.ButtonGroup(components.ButtonGroupProps{Items: []components.ButtonGroupItem{components.ButtonGroupButton(true)}}, func() {
+			components.Button("", components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeIcon, Icon: plus, Title: "Add"}).Style(s.Radius(999))
 		})
-		components.ButtonGroup(c, components.ButtonGroupProps{Items: []components.ButtonGroupItem{components.ButtonGroupButton(true)}}, func() {
-			bg := ui.Transparent
+		components.ButtonGroup(components.ButtonGroupProps{Items: []components.ButtonGroupItem{components.ButtonGroupButton(true)}}, func() {
+			bg := s.Transparent
 			if tk.Dark {
 				bg = theme.Over(tk.Background, tk.Input.Alpha(0.3))
 			}
-			row := ui.Row(c).Height(36).Center().Width(260).
-				Radius(999).Border(1, tk.Input).Background(bg)
-			var focused bool
+			ring := s.FocusWithin(s.BorderColor(tk.Ring), s.Shadow(s.BoxShadow{Spread: 3, Color: tk.Ring.Alpha(0.5)}))
+			row := ui.Row().Style(s.Height(36), s.Align(s.Center), s.Justify(s.Center), s.Width(260), s.Radius(999), s.BorderWidth(1), s.BorderColor(tk.Input), s.Background(bg), ring)
 			row.Children(func() {
 				placeholder := "Send a message..."
-				if voice {
+				if voice.Peek() {
 					placeholder = "Record and send audio..."
 				}
-				field := ui.TextInputBase(c, &groupMessage).
-					Height(34).PaddingX(12).FontSize(14).
-					TextColor(tk.Foreground).Placeholder(placeholder).
-					FocusRing(false).Grow(1).Disabled(voice)
-				focused = field.Focused()
-				addon := ui.ButtonBase(c).Size(24, 24).Center().Radius(999).
-					Cursor(ui.CursorPointer).FocusRing(false).Background(ui.Transparent).
+				field := ui.TextInputBase(groupMessage).
+					Placeholder(placeholder).Style(s.Height(34), s.Padding(0, 12, 0, 12), s.FontSize(14), s.TextColor(tk.Foreground), s.Grow(1)).FocusRing(false)
+				_ = field
+				addon := ui.ButtonBase().Style(s.Width(24), s.Height(24), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Cursor(s.CursorPointer), s.Background(s.Transparent)).FocusRing(false).
 					Label("Voice Mode")
-				if voice {
-					if tk.Dark {
-						addon.Background(theme.OKLCH(0.47, 0.157, 37.304))
-					} else {
-						addon.Background(theme.OKLCH(0.954, 0.038, 75.164))
-					}
-				} else if addon.Hovered() {
-					addon.Background(tk.Muted)
-				}
-				addon.Children(func() {
-					fg := tk.MutedForeground
-					if voice {
+				addon.Style(s.Background(func() s.Color {
+					if voice.Get() {
 						if tk.Dark {
-							fg = theme.OKLCH(0.954, 0.038, 75.164)
-						} else {
-							fg = theme.OKLCH(0.553, 0.195, 38.402)
+							return theme.OKLCH(0.47, 0.157, 37.304)
 						}
+						return theme.OKLCH(0.954, 0.038, 75.164)
 					}
-					ui.Icon(c, audioLines).FontSize(14).TextColor(fg)
+					return s.Transparent
+				}), s.Hover(s.Background(tk.Muted)))
+				addon.Children(func() {
+					fg := func() s.Color {
+						if voice.Get() {
+							if tk.Dark {
+								return theme.OKLCH(0.954, 0.038, 75.164)
+							}
+							return theme.OKLCH(0.553, 0.195, 38.402)
+						}
+						return tk.MutedForeground
+					}
+					ui.Icon(audioLines).Style(s.FontSize(14), s.TextColor(fg))
 				})
-				if addon.Clicked() {
-					voice = !voice
-				}
-				ui.Row(c).PaddingX(6).Children(func() {
-					components.Tooltip(c, addon, "Voice Mode")
+				addon.OnClick(func() {
+					voice.Set(!voice.Peek())
+				})
+				ui.Row().Style(s.Padding(0, 6, 0, 6)).Children(func() {
+					components.Tooltip(addon, "Voice Mode")
 				})
 			})
-			if focused && !voice {
-				row.Border(1, tk.Ring).Shadow(0, 0, 0, 3, tk.Ring.Alpha(0.5))
-			}
-			// Nested groups keep their gap; the pill keeps its full radius.
-			row.Radius(999)
 		})
 	})
 }

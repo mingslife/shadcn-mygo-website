@@ -103,10 +103,10 @@ export function TooltipPage() {
 
       <DocHeading id="usage">Usage</DocHeading>
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
-      <CodeBlock lang="go" code={`anchor := components.Button(c, "Hover", components.ButtonProps{
+      <CodeBlock lang="go" code={`anchor := components.Button("Hover", components.ButtonProps{
     Variant: components.ButtonOutline,
 }).Description("Add to library")
-components.Tooltip(c, anchor, "Add to library")`} />
+components.Tooltip(anchor, "Add to library")`} />
 
       <DocHeading id="composition">Composition</DocHeading>
       <p>Attach the tooltip content to an anchor element. Use <code>TooltipWith</code> for custom content.</p>
@@ -118,7 +118,7 @@ components.Tooltip(c, anchor, "Add to library")`} />
       <p>Use <code>tooltip.TooltipSide</code> to choose a physical side: <code>SideTop</code>, <code>SideBottom</code>, <code>SideLeft</code>, or <code>SideRight</code>.</p>
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components/tooltip"
 
-tooltip.TooltipSide(c, anchor, "Add to library", tooltip.SideLeft)`} />
+tooltip.TooltipSide(anchor, "Add to library", tooltip.SideLeft)`} />
       <Example id="side-example" demo="tooltip/sides" source={exampleSource("Sides")} preview={
         <div className="flex flex-wrap justify-center gap-2">
           {(["left", "top", "bottom", "right"] as const).map((side) => <TooltipPreview key={side} label={side[0].toUpperCase() + side.slice(1)} side={side} />)}
@@ -152,9 +152,9 @@ tooltip.TooltipSide(c, anchor, "Add to library", tooltip.SideLeft)`} />
       <DocHeading id="api-reference">API Reference</DocHeading>
       <p>See the <a href="https://base-ui.com/react/components/tooltip#api-reference">Base UI Tooltip API reference</a> for the upstream component.</p>
       <h3>components.Tooltip and components.TooltipWith</h3>
-      <p><code>components.Tooltip(c, anchor, text)</code> attaches text to an anchor; <code>components.TooltipWith(c, anchor, content)</code> builds custom content. The default side is top, with a fallback below when needed. Give the anchor a description for assistive technology.</p>
+      <p><code>components.Tooltip(anchor, text)</code> attaches text to an anchor; <code>components.TooltipWith(anchor, content)</code> builds custom content. The default side is top, with a fallback below when needed. Give the anchor a description for assistive technology.</p>
       <h3>tooltip.TooltipSide and tooltip.TooltipWithSide</h3>
-      <p><code>tooltip.TooltipSide(c, anchor, text, side)</code> attaches text on a chosen side; <code>tooltip.TooltipWithSide(c, anchor, side, content)</code> accepts custom content.</p>
+      <p><code>tooltip.TooltipSide(anchor, text, side)</code> attaches text on a chosen side; <code>tooltip.TooltipWithSide(anchor, side, content)</code> accepts custom content.</p>
       <ApiTable rows={[
         ["anchor", "ui.Element", "—"],
         ["text", "string", "—"],

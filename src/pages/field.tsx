@@ -53,16 +53,17 @@ export function FieldPage() {
     "github.com/mingslife/shadcn-mygo/components"
 )
 
-components.FieldSetWith(c, components.FieldSetProps{
+name := ui.NewSignal("")
+components.FieldSetWith(components.FieldSetProps{
     Legend: "Profile",
     Description: "This appears on invoices and emails.",
 }, func() {
-    components.FieldGroup(c, func() {
-        components.Field(c, components.FieldProps{
+    components.FieldGroup(func() {
+        components.Field(components.FieldProps{
             Label: "Full name",
             Description: "This appears on invoices and emails.",
         }, func() ui.Element {
-            return components.Input(c, &name, components.InputProps{Placeholder: "Evil Rabbit"})
+            return components.Input(name, components.InputProps{Placeholder: "Evil Rabbit"})
         })
     })
 })`} />
@@ -89,17 +90,17 @@ components.FieldSetWith(c, components.FieldSetProps{
       ))}
       <DocHeading id="validation-and-errors">Validation and Errors</DocHeading>
       <p>Set <code>Error</code> to display a validation message in the destructive color. Validate the value in your application and update the control’s invalid state as appropriate.</p>
-      <CodeBlock lang="go" code={`components.Field(c, components.FieldProps{
+      <CodeBlock lang="go" code={`components.Field(components.FieldProps{
     Label: "Email",
     Error: "Enter a valid email address.",
 }, func() ui.Element {
-    return components.Input(c, &email, components.InputProps{Invalid: true})
+    return components.Input(email, components.InputProps{Invalid: true})
 })`} />
       <DocHeading id="accessibility">Accessibility</DocHeading>
       <p>Return the control from the field callback so its label is associated with it. Use clear legends, labels, and validation messages for related controls.</p>
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>FieldProps</h3>
-      <p>Options for <code>Field(c, props, control)</code>.</p>
+      <p>Options for <code>Field(props, control)</code>.</p>
       <ApiTable rows={[
         ["Label", "string", '""'],
         ["Description", "string", '""'],
@@ -110,36 +111,36 @@ components.FieldSetWith(c, components.FieldSetProps{
       ]} />
       <p><code>Required</code> adds a visual marker; validate the value separately. <code>Disabled</code> dims the label and description; disable the control itself as well.</p>
       <h3>FieldSet</h3>
-      <p><code>FieldSet(c, legend, content)</code> groups fields with a legend. Use <code>FieldSetWith</code> to associate a description and choose a label-sized legend.</p>
+      <p><code>FieldSet(legend, content)</code> groups fields with a legend. Use <code>FieldSetWith</code> to associate a description and choose a label-sized legend.</p>
       <ApiTable rows={[["legend", "string", "required"], ["content", "func()", "required"]]} />
-      <p><code>FieldSetProps</code> configures <code>FieldSetWith(c, props, content)</code>:</p>
+      <p><code>FieldSetProps</code> configures <code>FieldSetWith(props, content)</code>:</p>
       <ApiTable rows={[["Legend", "string", '""'], ["Description", "string", '""'], ["Label", "bool", "false"]]} />
       <h3>FieldGroup</h3>
-      <p><code>FieldGroup(c, content)</code> stacks related fields.</p>
+      <p><code>FieldGroup(content)</code> stacks related fields.</p>
       <ApiTable rows={[["content", "func()", "required"]]} />
       <h3>FieldRoot</h3>
-      <p>For custom compositions, <code>FieldRoot(c, orientation, content)</code> creates the wrapper. Use <code>FieldVertical</code> or <code>FieldHorizontal</code>; <code>FieldResponsive(width, breakpoint)</code> selects an orientation for the available width.</p>
+      <p>For custom compositions, <code>FieldRoot(orientation, content)</code> creates the wrapper. Use <code>FieldVertical</code> or <code>FieldHorizontal</code>; <code>FieldResponsive(width, breakpoint)</code> selects an orientation for the available width.</p>
       <ApiTable rows={[["orientation", "FieldOrientation", "required"], ["content", "func()", "required"]]} />
       <h3>FieldContent</h3>
-      <p><code>FieldContent(c, content)</code> groups labels and descriptions in a flexible column.</p>
+      <p><code>FieldContent(content)</code> groups labels and descriptions in a flexible column.</p>
       <ApiTable rows={[["content", "func()", "required"]]} />
       <h3>FieldLabel</h3>
-      <p><code>FieldLabel(c, text, disabled)</code> draws a label. For a custom composition, bind it to a control explicitly; the <code>Field</code> helper does this automatically.</p>
+      <p><code>FieldLabel(text, disabled)</code> draws a label. For a custom composition, bind it to a control explicitly; the <code>Field</code> helper does this automatically.</p>
       <ApiTable rows={[["text", "string", "required"], ["disabled", "bool", "required"]]} />
       <h3>FieldTitle</h3>
-      <p><code>FieldTitle(c, text)</code> draws a visual caption.</p>
+      <p><code>FieldTitle(text)</code> draws a visual caption.</p>
       <ApiTable rows={[["text", "string", "required"]]} />
       <h3>FieldDescription</h3>
-      <p><code>FieldDescription(c, text, disabled)</code> draws helper text.</p>
+      <p><code>FieldDescription(text, disabled)</code> draws helper text.</p>
       <ApiTable rows={[["text", "string", "required"], ["disabled", "bool", "required"]]} />
       <h3>FieldError</h3>
-      <p><code>FieldError(c, text)</code> draws an alert for a non-empty error message.</p>
+      <p><code>FieldError(text)</code> draws an alert for a non-empty error message.</p>
       <ApiTable rows={[["text", "string", "required"]]} />
       <h3>FieldLegend</h3>
-      <p><code>FieldLegend(c, text)</code> draws a group heading.</p>
+      <p><code>FieldLegend(text)</code> draws a group heading.</p>
       <ApiTable rows={[["text", "string", "required"]]} />
       <h3>FieldSeparator</h3>
-      <p><code>FieldSeparator(c, text)</code> draws a separator with an optional caption.</p>
+      <p><code>FieldSeparator(text)</code> draws a separator with an optional caption.</p>
       <ApiTable rows={[["text", "string", '"" (no caption)']]} />
     </DocsPage>
   )

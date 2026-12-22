@@ -1,37 +1,36 @@
 package dialog
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 )
 
-func StickyFooter(c *ui.Context) {
-	scrollDialog(c, "Sticky Footer", "This dialog has a sticky footer that stays visible while the content scrolls.", true)
+func StickyFooter() {
+	scrollDialog("Sticky Footer", "This dialog has a sticky footer that stays visible while the content scrolls.", true)
 }
 
-func ScrollableContent(c *ui.Context) {
-	scrollDialog(c, "Scrollable Content", "This is a dialog with scrollable content.", false)
+func ScrollableContent() {
+	scrollDialog("Scrollable Content", "This is a dialog with scrollable content.", false)
 }
 
-func scrollDialog(c *ui.Context, title, description string, footer bool) {
-	trigger := components.Button(c, title, components.ButtonProps{Variant: components.ButtonOutline})
-	open := ui.Local(trigger, "open", func() bool { return false })
-	if trigger.Clicked() {
-		*open = true
-	}
-	components.Dialog(c, open, components.DialogProps{Title: title}, func() {
-		components.DialogHeader(c, title, description)
-		_, height := c.Size()
-		ui.Scroll(c).FillWidth().Height(height / 2).Scrollbars(false).Gap(16).Children(func() {
+func scrollDialog(title, description string, footer bool) {
+	trigger := components.Button(title, components.ButtonProps{Variant: components.ButtonOutline})
+	open := ui.NewSignal(false)
+	trigger.OnClick(func() { open.Set(true) })
+	components.Dialog(open, components.DialogProps{Title: title}, func() {
+		components.DialogHeader(title, description)
+		height := ui.Current().Size().Get().Height
+		ui.ScrollView().Style(s.Width(s.Fill), s.Height(height/2), s.Gap(16)).Scrollbars(false).Children(func() {
 			for range 10 {
-				ui.Text(c, paragraph).FontSize(14).LineHeight(1.5).Shrink(0)
+				ui.Text(paragraph).Style(s.FontSize(14), s.LineHeight(1.5), s.NoShrink(true))
 			}
 		})
 		if footer {
-			components.DialogFooter(c, func() {
-				if components.Button(c, "Close", components.ButtonProps{Variant: components.ButtonOutline}).Clicked() {
-					*open = false
-				}
+			components.DialogFooter(func() {
+				components.Button("Close", components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
+					open.Set(false)
+				})
 			})
 		}
 	})

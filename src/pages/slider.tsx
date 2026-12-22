@@ -84,8 +84,8 @@ export function SliderPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`var value = 33.0
-components.Slider(c, &value, 0, 100, components.SliderProps{Step: 1}).Width(320)`}
+        code={`value := ui.NewSignal(33.0)
+components.Slider(value, 0, 100, components.SliderProps{Step: 1}).Style(s.Width(320))`}
       />
 
       <DocHeading id="range">Range</DocHeading>
@@ -129,7 +129,7 @@ components.Slider(c, &value, 0, 100, components.SliderProps{Step: 1}).Width(320)
 
       <DocHeading id="controlled">Controlled</DocHeading>
       <p>
-        The values slice is the source of truth: read it back each frame, as the temperature readout beside the label.
+        The values signal is the source of truth: read it back, as the temperature readout beside the label.
       </p>
       <Example
         id="controlled-example"
@@ -178,12 +178,12 @@ components.Slider(c, &value, 0, 100, components.SliderProps{Step: 1}).Width(320)
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Slider</h3>
       <p>
-        <code>Slider(c, value *float64, lo, hi float64, SliderProps) ui.Element</code> draws one thumb; dragging and the
+        <code>Slider(value *ui.Signal[float64], lo, hi float64, SliderProps) ui.Element</code> draws one thumb; dragging and the
         arrows set the value and <code>Changed</code> reports it. Width (or Height when vertical) comes from the caller.
       </p>
       <h3>SliderMulti</h3>
       <p>
-        <code>SliderMulti(c, values *[]float64, lo, hi float64, SliderProps)</code> draws several thumbs, the indicator
+        <code>SliderMulti(values *[]float64, lo, hi float64, SliderProps)</code> draws several thumbs, the indicator
         spanning the outer ones. A press takes the nearest thumb; the arrows step it.
       </p>
       <ApiTable

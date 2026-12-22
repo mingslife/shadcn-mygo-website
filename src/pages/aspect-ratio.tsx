@@ -15,7 +15,7 @@ export function AspectRatioPage() {
       }}
       usage={`import "github.com/mingslife/shadcn-mygo/components"
 
-components.AspectRatio(c, 16.0/9.0, func() {
+components.AspectRatio(16.0/9.0, func() {
     // media: the height follows the width
 })`}
       sections={[

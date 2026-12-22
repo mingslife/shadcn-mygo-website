@@ -109,25 +109,25 @@ export function PaginationPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`components.PaginationRoot(c, func() {
-    components.PaginationContent(c, func() {
-        components.PaginationItem(c, func() {
-            components.PaginationPrevious(c, "Previous")
+        code={`components.PaginationRoot(func() {
+    components.PaginationContent(func() {
+        components.PaginationItem(func() {
+            components.PaginationPrevious("Previous")
         })
-        components.PaginationItem(c, func() {
-            components.PaginationLink(c, "1", components.PaginationLinkProps{})
+        components.PaginationItem(func() {
+            components.PaginationLink("1", components.PaginationLinkProps{})
         })
-        components.PaginationItem(c, func() {
-            components.PaginationLink(c, "2", components.PaginationLinkProps{Active: true})
+        components.PaginationItem(func() {
+            components.PaginationLink("2", components.PaginationLinkProps{Active: true})
         })
-        components.PaginationItem(c, func() {
-            components.PaginationLink(c, "3", components.PaginationLinkProps{})
+        components.PaginationItem(func() {
+            components.PaginationLink("3", components.PaginationLinkProps{})
         })
-        components.PaginationItem(c, func() {
-            components.PaginationEllipsis(c)
+        components.PaginationItem(func() {
+            components.PaginationEllipsis()
         })
-        components.PaginationItem(c, func() {
-            components.PaginationNext(c, "Next")
+        components.PaginationItem(func() {
+            components.PaginationNext("Next")
         })
     })
 })`}
@@ -205,7 +205,7 @@ export function PaginationPage() {
       </p>
       <CodeBlock
         lang="go"
-        code={`components.PaginationLink(c, "1", components.PaginationLinkProps{
+        code={`components.PaginationLink("1", components.PaginationLinkProps{
     Href: "/invoices?page=1",
 })`}
       />
@@ -237,12 +237,11 @@ export function PaginationPage() {
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>PaginationRoot / PaginationContent / PaginationItem</h3>
       <p>
-        <code>PaginationRoot(c, content func())</code> draws the centered navigation bar, <code>PaginationContent(c,
-        content func())</code> the row of items, and <code>PaginationItem(c, content func())</code> wraps one entry.
+        <code>PaginationRoot(content func())</code> draws the centered navigation bar, <code>PaginationContent(content func())</code> the row of items, and <code>PaginationItem(content func())</code> wraps one entry.
       </p>
       <h3>PaginationLink</h3>
       <p>
-        <code>PaginationLink(c, label string, PaginationLinkProps) ui.Element</code> draws one page link: a ghost icon
+        <code>PaginationLink(label string, PaginationLinkProps) ui.Element</code> draws one page link: a ghost icon
         button, outlined and marked current when <code>Active</code>.
       </p>
       <ApiTable
@@ -254,21 +253,21 @@ export function PaginationPage() {
       />
       <h3>PaginationPrevious / PaginationNext</h3>
       <p>
-        <code>PaginationPrevious(c, text string)</code> and <code>PaginationNext(c, text string)</code> draw the step
+        <code>PaginationPrevious(text string)</code> and <code>PaginationNext(text string)</code> draw the step
         controls with their chevrons. An empty text uses "Previous" and "Next"; the chevrons mirror in RTL.
       </p>
       <h3>PaginationEllipsis</h3>
       <p>
-        <code>PaginationEllipsis(c)</code> draws the dots between page links, hidden from assistive technology.
+        <code>PaginationEllipsis()</code> draws the dots between page links, hidden from assistive technology.
       </p>
       <h3>Pagination</h3>
       <p>
-        <code>Pagination(c, page *int, count int, PaginationProps)</code> composes the controls from a 1-based page
-        flag and page count, writing the page clicked back into <code>page</code>.
+        <code>Pagination(page *ui.Signal[int], count int, PaginationProps)</code> composes the controls from a 1-based page
+        signal and page count, writing the page clicked back into <code>page</code>.
       </p>
       <ApiTable
         rows={[
-          ["page", "*int", "—"],
+          ["page", "*ui.Signal[int]", "—"],
           ["count", "int", "—"],
           ["Siblings", "int", "1"],
         ]}
@@ -283,8 +282,8 @@ export function PaginationPage() {
       </p>
       <CodeBlock
         lang="go"
-        code={`components.PaginationPrevious(c, "السابق")
-components.PaginationNext(c, "التالي")`}
+        code={`components.PaginationPrevious("السابق")
+components.PaginationNext("التالي")`}
       />
     </DocsPage>
   )

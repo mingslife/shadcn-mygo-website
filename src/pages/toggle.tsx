@@ -97,8 +97,8 @@ export function TogglePage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`var on bool
-components.Toggle(c, &on, "Toggle", components.ToggleProps{})`}
+        code={`on := ui.NewSignal(false)
+components.Toggle(on, "Toggle", components.ToggleProps{})`}
       />
 
       <DocHeading id="outline">Outline</DocHeading>
@@ -178,8 +178,8 @@ components.Toggle(c, &on, "Toggle", components.ToggleProps{})`}
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Toggle</h3>
       <p>
-        <code>Toggle(c, on *bool, label string, ToggleProps) ui.Element</code> draws the button toggling{" "}
-        <code>*on</code>; <code>Changed</code> reports the flip.
+        <code>Toggle(on *ui.Signal[bool], label string, ToggleProps) ui.Element</code> draws the button toggling{" "}
+        <code>on</code>; read the signal to render the pressed state.
       </p>
       <ApiTable
         rows={[

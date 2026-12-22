@@ -69,12 +69,12 @@ export function CollapsiblePage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`var open bool
-p := components.CollapsibleNew(c, &open)
-components.StyleButton(c, p.Trigger(), "Can I use this in my project?",
+        code={`open := ui.NewSignal(false)
+p := components.CollapsibleNew(open)
+components.StyleButton(p.Trigger(), "Can I use this in my project?",
     components.ButtonProps{Variant: components.ButtonGhost})
 p.Content(func() {
-    ui.Text(c, "Yes. Free to use for personal and commercial projects.")
+    ui.Text("Yes. Free to use for personal and commercial projects.")
 })`}
       />
 
@@ -84,22 +84,22 @@ p.Content(func() {
       </p>
       <CodeBlock
         lang="text"
-        code={`components.CollapsibleNew(c, &open)
+        code={`components.CollapsibleNew(open)
 ├── p.Trigger()  (style with components.StyleButton, as render={<Button/>})
 └── p.Content(fn) (the panel, growing and clipping with p.Progress())`}
       />
 
       <DocHeading id="controlled-state">Controlled State</DocHeading>
       <p>
-        The collapsible binds to your <code>bool</code> — the pointer is the controlled
+        The collapsible binds to your <code>*ui.Signal[bool]</code> — the signal is the controlled
         state: the trigger flips it, and writing it opens or closes the panel.
       </p>
       <CodeBlock
         lang="go"
-        code={`var open bool
-p := components.CollapsibleNew(c, &open)
+        code={`open := ui.NewSignal(false)
+p := components.CollapsibleNew(open)
 // Write to control the state from elsewhere.
-open = true`}
+open.Set(true)`}
       />
 
       <DocHeading id="basic">Basic</DocHeading>
@@ -192,12 +192,12 @@ open = true`}
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>CollapsibleNew</h3>
       <p>
-        Creates the parts bound to your <code>*bool</code>; the trigger toggles it by
+        Creates the parts bound to your <code>*ui.Signal[bool]</code>; the trigger toggles it by
         click, Enter or Space.
       </p>
       <ApiTable
         rows={[
-          ["open", "*bool", "—"],
+          ["open", "*ui.Signal[bool]", "—"],
           ["p.Trigger()", "ui.Element", "—"],
           ["p.Content(fn)", "ui.Element", "—"],
           ["p.Progress()", "float32", "0–1"],
@@ -207,7 +207,7 @@ open = true`}
       <p>The simple disclosure: a label row with a turning chevron and the panel below.</p>
       <ApiTable
         rows={[
-          ["open", "*bool", "—"],
+          ["open", "*ui.Signal[bool]", "—"],
           ["label", "string", "—"],
           ["content", "func()", "—"],
         ]}

@@ -54,7 +54,8 @@ func Portrait(id string) ui.ImageSource {
 }
 
 // Tokens recolors the neutral tokens with the docs' theme-blue primary.
-func Tokens(c *ui.Context) theme.Tokens {
+func Tokens() theme.Tokens {
+	c := ui.Current()
 	t := theme.Light()
 	if c.Theme().Dark {
 		t = theme.Dark()
@@ -72,6 +73,6 @@ func Tokens(c *ui.Context) theme.Tokens {
 }
 
 // With builds content under the blue tokens.
-func With(c *ui.Context, content func()) ui.Element {
-	return theme.WithTokens(c, Tokens(c), content)
+func With(content func()) ui.Element {
+	return theme.WithTokens(Tokens(), content)
 }

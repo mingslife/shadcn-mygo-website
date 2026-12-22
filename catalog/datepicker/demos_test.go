@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -16,10 +17,10 @@ func preview(t *testing.T, name string, width, height int) *ui.Tester {
 	if !ok {
 		t.Fatalf("missing demo %s", name)
 	}
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { view(c) })
-	}, width, height)
+	return ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { view() })
+	}, float32(width), float32(height))
 }
 
 func click(t *testing.T, tt *ui.Tester, label string) {
@@ -96,7 +97,7 @@ func TestDateInput(t *testing.T) {
 	tt := preview(t, "input", 638, 440)
 	click(t, tt, "Select date")
 	click(t, tt, "15")
-	tt.ClickAt(260, 72)
+	tt.ClickAt(ui.Point{X: 260, Y: 72})
 	tt.Key(ui.Cmd, ui.KeyA)
 	tt.Key(ui.Cmd, ui.KeyC)
 	if tt.Clipboard() != "June 15, 2025" {
@@ -125,7 +126,7 @@ func TestSchedule(t *testing.T) {
 		t.Fatal("accepted an invalid date")
 	}
 	tt := preview(t, "natural-language", 638, 460)
-	tt.ClickAt(200, 72)
+	tt.ClickAt(ui.Point{X: 200, Y: 72})
 	tt.Key(ui.Cmd, ui.KeyA)
 	tt.Type("tomorrow")
 	tt.Frame()

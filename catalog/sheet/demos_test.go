@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -15,14 +16,14 @@ func preview(t *testing.T, name string, width, height int) *ui.Tester {
 	if !ok {
 		t.Fatalf("missing sheet/%s", name)
 	}
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		container := ui.Column(c).Fill()
+	return ui.NewTester(func() {
+		theme.Apply()
+		container := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill))
 		if name != "rtl" {
-			container.Center().Padding(20)
+			container.Style(s.Align(s.Center), s.Justify(s.Center)).Style(s.Padding(20))
 		}
-		container.Children(func() { view(c) })
-	}, width, height)
+		container.Children(func() { view() })
+	}, float32(width), float32(height))
 }
 
 func click(t *testing.T, tt *ui.Tester, text string) {
@@ -47,7 +48,7 @@ func TestProfile(t *testing.T) {
 	edit := func(value string) {
 		t.Helper()
 		field, _ := tt.AccessByRole(ui.RoleTextField, "Name")
-		tt.ClickAt(field.Bounds.X+12, field.Bounds.Y+12)
+		tt.ClickAt(ui.Point{X: field.Bounds.X + 12, Y: field.Bounds.Y + 12})
 		tt.Key(ui.Cmd, ui.KeyA)
 		tt.Type(value)
 	}
@@ -100,7 +101,7 @@ func TestSides(t *testing.T) {
 			if !ok || !found || cancel.Y+cancel.H > 600 || cancel.Y < b.Y {
 				t.Fatalf("body or footer not visible: body=%v cancel=%v panel=%v", body, cancel, b)
 			}
-			tt.Wheel(b.X+b.W/2, body.Y+10, 0, 100)
+			tt.Scroll(ui.Point{X: b.X + b.W/2, Y: body.Y + 10}, 0, 100)
 			tt.Advance(500 * time.Millisecond)
 			if after, _ := tt.Find(paragraph); after == body {
 				t.Fatal("body did not scroll")
@@ -125,7 +126,7 @@ func TestNoCloseButton(t *testing.T) {
 	if _, ok := tt.AccessByRole(ui.RoleButton, "Close"); ok {
 		t.Fatal("unexpected close button")
 	}
-	tt.ClickAt(10, 10)
+	tt.ClickAt(ui.Point{X: 10, Y: 10})
 	tt.Advance(250 * time.Millisecond)
 	if _, ok := tt.AccessByRole(ui.RoleDialog, "No Close Button"); ok {
 		t.Fatal("backdrop did not dismiss sheet")
@@ -146,7 +147,7 @@ func TestShortSidePreview(t *testing.T) {
 			if !ok || body.Y+10 >= cancel.Y {
 				t.Fatalf("body has no visible scrolling area: body=%+v cancel=%+v", body, cancel)
 			}
-			tt.Wheel(319, body.Y+5, 0, 100)
+			tt.Scroll(ui.Point{X: 319, Y: body.Y + 5}, 0, 100)
 			tt.Advance(300 * time.Millisecond)
 			if after, _ := tt.Find(paragraph); after == body {
 				t.Fatal("body did not scroll in short preview")

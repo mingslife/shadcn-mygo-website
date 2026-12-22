@@ -69,13 +69,14 @@ export function AttachmentPage() {
       />
       <CodeBlock
         lang="go"
-        code={`if _, removed := components.Attachment(c, components.AttachmentProps{
+        code={`components.Attachment(components.AttachmentProps{
     Title:       "sales-dashboard.pdf",
     Description: "PDF · 2.4 MB",
     Removable:   true,
-}); removed {
-    // drop the file from the app's list
-}`}
+    OnRemove: func() {
+        // drop the file from the app's list
+    },
+})`}
       />
 
       <DocHeading id="composition">Composition</DocHeading>
@@ -90,7 +91,7 @@ export function AttachmentPage() {
 │   ├── Title (Props.Title)
 │   └── Description (Props.Description)
 ├── Actions (Props.Actions → AttachmentAction; Props.Removable adds the ×)
-└── Trigger (the returned element's Clicked)`}
+└── Trigger (the returned element's OnClick)`}
       />
       <p>
         Use <code>components.AttachmentGroup</code> to lay out multiple attachments in a
@@ -200,7 +201,7 @@ export function AttachmentPage() {
 
       <DocHeading id="trigger">Trigger</DocHeading>
       <p>
-        The returned element&apos;s <code>Clicked()</code> is the full-card trigger: it opens
+        The returned element&apos;s <code>OnClick</code> is the full-card trigger: it opens
         a link or dialog while the actions stay independently clickable.
       </p>
       <Example
@@ -223,8 +224,8 @@ export function AttachmentPage() {
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Attachment</h3>
       <p>
-        The file card; the second result reports the × click, and the returned element&apos;s{" "}
-        <code>Clicked()</code> is the full-card trigger.
+        The file card; the × button calls <code>OnRemove</code> and the returned element&apos;s{" "}
+        <code>OnClick</code> is the full-card trigger.
       </p>
       <ApiTable
         rows={[

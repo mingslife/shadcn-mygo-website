@@ -104,7 +104,8 @@ export function SwitchPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"
 
 // Keep airplane in application state.
-components.Switch(c, &airplane, components.SwitchProps{Title: "Airplane Mode"})`} />
+airplane := ui.NewSignal(false)
+components.Switch(airplane, components.SwitchProps{Title: "Airplane Mode"})`} />
 
       <DocHeading id="description">Description</DocHeading>
       <Example id="description-example" demo="switch/description" source={demoSrc} preview={<DescriptionPreview />} />

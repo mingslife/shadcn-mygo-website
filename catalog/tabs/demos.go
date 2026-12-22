@@ -1,6 +1,7 @@
 package tabs
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	tabsui "github.com/mingslife/shadcn-mygo/components/tabs"
@@ -37,98 +38,99 @@ var (
 	codeIcon    = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>`))
 )
 
-func previewWidth(c *ui.Context, maxWidth float32) float32 {
-	w, _ := c.Size()
+func previewWidth(maxWidth float32) float32 {
+	w := ui.Current().Size().Get().Width
 	return min(maxWidth, max(1, w-40))
 }
 
-func overview(c *ui.Context, selected *int, panels []panel, width float32) {
-	ui.Column(c).Width(width).Gap(8).Children(func() {
+func overview(selected *ui.Signal[int], panels []panel, width float32) {
+	ui.Column().Style(s.Width(width), s.Gap(8)).Children(func() {
 		items := make([]tabsui.Item, len(panels))
 		for i, p := range panels {
 			items[i].Label = p.label
 		}
-		tabsui.WithProps(c, selected, items, tabsui.Props{})
-		p := panels[*selected]
-		components.Card(c, func() {
-			components.CardHeader(c, p.label, p.description)
-			components.CardContent(c, func() {
-				ui.Text(c, p.content).FontSize(14).TextColor(theme.TokensOf(c).MutedForeground)
-			})
-		}).FillWidth().Role(ui.RoleTabPanel).Label(p.label)
+		tabsui.WithProps(selected, items, tabsui.Props{})
+		ui.Dynamic(func() {
+			idx := selected.Get()
+			if idx < 0 || idx >= len(panels) {
+				idx = 0
+			}
+			p := panels[idx]
+			components.Card(func() {
+				components.CardHeader(p.label, p.description)
+				components.CardContent(func() {
+					ui.Text(p.content).Style(s.FontSize(14), s.TextColor(theme.TokensOf().MutedForeground))
+				})
+			}).Style(s.Width(s.Fill)).Role(ui.RoleTabPanel).Label(p.label)
+		})
 	})
 }
 
-func Demo(c *ui.Context) {
-	root := ui.Column(c)
-	selected := ui.Local(root, "selected", func() int { return 0 })
-	root.Children(func() { overview(c, selected, english, previewWidth(c, 400)) })
+func Demo() {
+	selected := ui.NewSignal(0)
+	ui.Column().Children(func() { overview(selected, english, previewWidth(400)) })
 }
 
-func Line(c *ui.Context) {
-	root := ui.Column(c)
-	selected := ui.Local(root, "selected", func() int { return 0 })
-	root.Children(func() {
-		tabsui.WithProps(c, selected, []tabsui.Item{{Label: "Overview"}, {Label: "Analytics"}, {Label: "Reports"}}, tabsui.Props{Line: true})
+func Line() {
+	selected := ui.NewSignal(0)
+	ui.Column().Children(func() {
+		tabsui.WithProps(selected, []tabsui.Item{{Label: "Overview"}, {Label: "Analytics"}, {Label: "Reports"}}, tabsui.Props{Line: true})
 	})
 }
 
-func Vertical(c *ui.Context) {
-	root := ui.Column(c)
-	selected := ui.Local(root, "selected", func() int { return 0 })
-	root.Children(func() {
-		tabsui.WithProps(c, selected, []tabsui.Item{{Label: "Account"}, {Label: "Password"}, {Label: "Notifications"}}, tabsui.Props{Vertical: true})
+func Vertical() {
+	selected := ui.NewSignal(0)
+	ui.Column().Children(func() {
+		tabsui.WithProps(selected, []tabsui.Item{{Label: "Account"}, {Label: "Password"}, {Label: "Notifications"}}, tabsui.Props{Vertical: true})
 	})
 }
 
-func Disabled(c *ui.Context) {
-	root := ui.Column(c)
-	selected := ui.Local(root, "selected", func() int { return 0 })
-	root.Children(func() {
-		tabsui.WithProps(c, selected, []tabsui.Item{{Label: "Home"}, {Label: "Disabled", Disabled: true}}, tabsui.Props{})
+func Disabled() {
+	selected := ui.NewSignal(0)
+	ui.Column().Children(func() {
+		tabsui.WithProps(selected, []tabsui.Item{{Label: "Home"}, {Label: "Disabled", Disabled: true}}, tabsui.Props{})
 	})
 }
 
-func Icons(c *ui.Context) {
-	root := ui.Column(c)
-	selected := ui.Local(root, "selected", func() int { return 0 })
-	root.Children(func() {
-		tabsui.WithProps(c, selected, []tabsui.Item{{Label: "Preview", Icon: previewIcon}, {Label: "Code", Icon: codeIcon}}, tabsui.Props{})
+func Icons() {
+	selected := ui.NewSignal(0)
+	ui.Column().Children(func() {
+		tabsui.WithProps(selected, []tabsui.Item{{Label: "Preview", Icon: previewIcon}, {Label: "Code", Icon: codeIcon}}, tabsui.Props{})
 	})
 }
 
-func RTL(c *ui.Context) {
-	root := ui.Column(c).Fill()
-	state := ui.Local(root, "state", func() struct {
-		Language string
-		Selected int
-	} {
-		return struct {
-			Language string
-			Selected int
-		}{Language: "Arabic (العربية)"}
-	})
-	root.Children(func() {
-		tk := theme.TokensOf(c)
-		ui.Row(c).Direction(ui.LeftToRight).Height(64).Shrink(0).FillWidth().
-			PaddingX(16).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(tk.Border).
+func RTL() {
+	language := ui.NewSignal("Arabic (العربية)")
+	selected := ui.NewSignal(0)
+	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+		tk := theme.TokensOf()
+		ui.Row().Direction(ui.LeftToRight).Style(s.Height(64), s.NoShrink(true), s.Width(s.Fill), s.Padding(0, 16, 0, 16), s.Align(s.Center), s.BorderColor(tk.Border), s.BorderWidth(0, 0, 1, 0)).
 			Children(func() {
-				components.Select(c, &state.Language, components.SelectProps{
+				components.Select(language, components.SelectProps{
 					Options: []string{"English", "Arabic (العربية)", "Hebrew (עברית)"},
 					Width:   144, Title: "Language",
 				})
 			})
-		panels, dir := arabic, components.DirectionRightToLeft
-		switch state.Language {
-		case "English":
-			panels, dir = english, components.DirectionLeftToRight
-		case "Hebrew (עברית)":
-			panels = hebrew
-		}
-		components.DirectionProvider(c, dir, func() {
-			ui.Column(c).Fill().Center().Children(func() {
-				overview(c, &state.Selected, panels, previewWidth(c, 384))
-			})
-		}).FillWidth().Grow(1)
+		ui.Dynamic(func() {
+			panels, dir := arabic, components.DirectionRightToLeft
+			switch language.Get() {
+			case "English":
+				panels, dir = english, components.DirectionLeftToRight
+			case "Hebrew (עברית)":
+				panels = hebrew
+			}
+			if selected.Peek() >= len(panels) {
+				selected.Set(0)
+			}
+			// A nested Dynamic keeps the direction read out of this one: setting
+			// the direction wakes readers of c.Direction, which would rebuild it.
+			components.DirectionProvider(dir, func() {
+				ui.Dynamic(func() {
+					ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+						overview(selected, panels, previewWidth(384))
+					})
+				})
+			}).Style(s.Width(s.Fill)).Style(s.Grow(1))
+		})
 	})
 }

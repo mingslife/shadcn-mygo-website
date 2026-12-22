@@ -96,21 +96,21 @@ export function CommandPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`state := &components.CommandState{Highlighted: -1, Chosen: -1}
-components.Command(c, state, components.CommandProps{
+        code={`state := components.CommandNewState()
+components.Command(state, components.CommandProps{
     Placeholder: "Type a command or search...", Width: 384,
 }, func() {
-    components.CommandEmpty(c, "No results found.")
-    components.CommandGroup(c, "Suggestions", func() {
-        components.CommandItem(c, "Calendar", components.CommandItemProps{Icon: calendarIcon})
-        components.CommandItem(c, "Search Emoji", components.CommandItemProps{Icon: smileIcon})
-        components.CommandItem(c, "Calculator", components.CommandItemProps{Disabled: true})
+    components.CommandEmpty("No results found.")
+    components.CommandGroup("Suggestions", func() {
+        components.CommandItem("Calendar", components.CommandItemProps{Icon: calendarIcon})
+        components.CommandItem("Search Emoji", components.CommandItemProps{Icon: smileIcon})
+        components.CommandItem("Calculator", components.CommandItemProps{Disabled: true})
     })
-    components.CommandSeparator(c)
-    components.CommandGroup(c, "Settings", func() {
-        components.CommandItem(c, "Profile", components.CommandItemProps{Shortcut: "⌘P"})
-        components.CommandItem(c, "Billing", components.CommandItemProps{Shortcut: "⌘B"})
-        components.CommandItem(c, "Settings", components.CommandItemProps{Shortcut: "⌘S"})
+    components.CommandSeparator()
+    components.CommandGroup("Settings", func() {
+        components.CommandItem("Profile", components.CommandItemProps{Shortcut: "⌘P"})
+        components.CommandItem("Billing", components.CommandItemProps{Shortcut: "⌘B"})
+        components.CommandItem("Settings", components.CommandItemProps{Shortcut: "⌘S"})
     })
 })`}
       />

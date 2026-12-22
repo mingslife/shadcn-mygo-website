@@ -31,30 +31,40 @@ const tokenRows: [string, string, string][] = [
 
 const defaultThemeCode = `package theme
 
-import "github.com/egoist/mygo/ui"
+import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
 
 // Tokens are the shadcn semantic colors (neutral base color, new-york-v4),
 // converted from the theme's oklch CSS variables. Radius is --radius in px;
 // components use rounded-md = Radius-2.
+//
+// The colors of Light and Dark are concrete; those of TokensOf are pairs of
+// them that follow the window's light or dark appearance at paint time.
 type Tokens struct {
 	Dark                           bool
-	Background, Foreground         ui.Color
-	Primary, PrimaryForeground     ui.Color
-	Secondary, SecondaryForeground ui.Color
-	Muted, MutedForeground         ui.Color
-	Accent, AccentForeground       ui.Color
-	Destructive                    ui.Color
-	Border, Input, Ring            ui.Color
+	Background, Foreground         s.Color
+	Card                           s.Color
+	Popover                        s.Color
+	Primary, PrimaryForeground     s.Color
+	Secondary, SecondaryForeground s.Color
+	Muted, MutedForeground         s.Color
+	Accent, AccentForeground       s.Color
+	Destructive                    s.Color
+	Border, Input, Ring            s.Color
 	// Sidebar is --sidebar: the column's own surface, off the content's.
-	Sidebar ui.Color
+	Sidebar s.Color
 	// Chart holds --chart-1..5: the default series colors.
-	Chart  [5]ui.Color
+	Chart  [5]s.Color
 	Radius float32
 }
 
 var lightTokens = Tokens{
 	Background:          OKLCH(1, 0, 0),
 	Foreground:          OKLCH(0.145, 0, 0),
+	Card:                OKLCH(1, 0, 0),
+	Popover:             OKLCH(1, 0, 0),
 	Primary:             OKLCH(0.205, 0, 0),
 	PrimaryForeground:   OKLCH(0.985, 0, 0),
 	Secondary:           OKLCH(0.97, 0, 0),
@@ -68,7 +78,7 @@ var lightTokens = Tokens{
 	Input:               OKLCH(0.922, 0, 0),
 	Ring:                OKLCH(0.708, 0, 0),
 	Sidebar:             OKLCH(0.985, 0, 0),
-	Chart: [5]ui.Color{
+	Chart: [5]s.Color{
 		OKLCH(0.646, 0.222, 41.116),
 		OKLCH(0.6, 0.118, 184.704),
 		OKLCH(0.398, 0.07, 227.392),
@@ -80,6 +90,32 @@ var lightTokens = Tokens{
 
 var darkTokens = Tokens{
 	Dark:                true,
+	Background:          OKLCH(0.145, 0, 0),
+	Foreground:          OKLCH(0.985, 0, 0),
+	Card:                OKLCH(0.205, 0, 0),
+	Popover:             OKLCH(0.205, 0, 0),
+	Primary:             OKLCH(0.922, 0, 0),
+	PrimaryForeground:   OKLCH(0.205, 0, 0),
+	Secondary:           OKLCH(0.269, 0, 0),
+	SecondaryForeground: OKLCH(0.985, 0, 0),
+	Muted:               OKLCH(0.269, 0, 0),
+	MutedForeground:     OKLCH(0.708, 0, 0),
+	Accent:              OKLCH(0.269, 0, 0),
+	AccentForeground:    OKLCH(0.985, 0, 0),
+	Destructive:         OKLCH(0.704, 0.191, 22.216),
+	Border:              OKLCH(1, 0, 0).Alpha(0.10),
+	Input:               OKLCH(1, 0, 0).Alpha(0.15),
+	Ring:                OKLCH(0.556, 0, 0),
+	Sidebar:             OKLCH(0.205, 0, 0),
+	Chart: [5]s.Color{
+		OKLCH(0.488, 0.243, 264.376),
+		OKLCH(0.696, 0.17, 162.48),
+		OKLCH(0.769, 0.188, 70.08),
+		OKLCH(0.627, 0.265, 303.9),
+		OKLCH(0.645, 0.246, 16.439),
+	},
+	Radius: 10,
+}
 	Background:          OKLCH(0.145, 0, 0),
 	Foreground:          OKLCH(0.985, 0, 0),
 	Primary:             OKLCH(0.922, 0, 0),
@@ -95,7 +131,7 @@ var darkTokens = Tokens{
 	Input:               OKLCH(1, 0, 0).Alpha(0.15),
 	Ring:                OKLCH(0.556, 0, 0),
 	Sidebar:             OKLCH(0.205, 0, 0),
-	Chart: [5]ui.Color{
+	Chart: [5]s.Color{
 		OKLCH(0.488, 0.243, 264.376),
 		OKLCH(0.696, 0.17, 162.48),
 		OKLCH(0.769, 0.188, 70.08),
@@ -140,29 +176,21 @@ func themeOf(t *Tokens) *ui.Theme {
 	}
 }
 
-// Apply makes the frame use the shadcn light or dark theme, following the
-// system appearance. Call it at the top of each view.
-func Apply(c *ui.Context) {
-	if c.Theme().Dark {
-		c.SetTheme(darkTheme)
-	} else {
-		c.SetTheme(lightTheme)
-	}
+// Apply makes the window use the shadcn light or dark theme, following the
+// system appearance. Call it once at the top of the view.
+func Apply() {
+	ui.Current().SetThemes(lightTheme, darkTheme)
 }
 
-// TokensOf returns a copy of the tokens matching the frame's appearance.
-func TokensOf(c *ui.Context) *Tokens {
-	if c.Theme().Dark {
-		t := darkTokens
-		return &t
-	}
-	t := lightTokens
-	return &t
+// TokensOf returns the tokens matching the window's appearance, or the
+// WithTokens override the caller builds under.
+func TokensOf() *Tokens {
+	return &adaptiveTokens
 }
 
 // Over composites top onto opaque base, as CSS bg-color/alpha over the page.
-func Over(base, top ui.Color) ui.Color {
-	return base.Mix(ui.RGB(top.R, top.G, top.B), float32(top.A)/255)
+func Over(base, top s.Color) s.Color {
+	return top.Over(base)
 }`
 
 export function ThemingPage() {
@@ -192,14 +220,14 @@ export function ThemingPage() {
 
       <CodeBlock
         lang="go"
-        code={`ui.Column(c).Fill().Background(tk.Background).Children(func() {
-    ui.Text(c, "Hello").TextColor(tk.Foreground)
+        code={`ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(tk.Background)).Children(func() {
+    ui.Text("Hello").Style(s.TextColor(tk.Foreground))
 })`}
       />
 
       <p>
-        To read the tokens, call <code>theme.Apply(c)</code> once at the top of your view and{" "}
-        <code>theme.TokensOf(c)</code> wherever you draw. This is the default.
+        To read the tokens, call <code>theme.Apply()</code> once when the app starts and{" "}
+        <code>theme.TokensOf()</code> wherever you draw. This is the default.
       </p>
 
       <CodeBlock
@@ -207,24 +235,26 @@ export function ThemingPage() {
         title="view.go"
         lineNumbers
         code={`import (
+    s "github.com/egoist/mygo/style"
     "github.com/egoist/mygo/ui"
     "github.com/mingslife/shadcn-mygo/theme"
 )
 
-func view(c *ui.Context) {
-    theme.Apply(c)
-    tk := theme.TokensOf(c)
+func view() {
+    theme.Apply() // once, at startup or at the top of the view
+    tk := theme.TokensOf()
 
-    ui.Column(c).Fill().Background(tk.Background).Children(func() {
-        ui.Text(c, "Hello").TextColor(tk.Foreground)
+    ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(tk.Background)).Children(func() {
+        ui.Text("Hello").Style(s.TextColor(tk.Foreground))
     })
 }`}
       />
 
       <p>
-        Every component calls <code>theme.TokensOf(c)</code> itself, so the tokens apply
-        automatically. Dark mode works by selecting the dark token set when the frame&apos;s
-        appearance is dark. See the <Link to="/docs/dark-mode">dark mode docs</Link> for following
+        Every component calls <code>theme.TokensOf()</code> itself, so the tokens apply
+        automatically. Dark mode works because <code>theme.Apply()</code> registers both token sets
+        with the window and <code>theme.TokensOf()</code> returns colors that follow the window&apos;s
+        appearance at paint time. See the <Link to="/docs/dark-mode">dark mode docs</Link> for following
         the system appearance and forcing a theme.
       </p>
 
@@ -257,8 +287,8 @@ PrimaryForeground: theme.OKLCH(0.985, 0, 0),`}
 
       <CodeBlock
         lang="go"
-        code={`ui.Column(c).Background(tk.Primary).Children(func() {
-    ui.Text(c, "Hello").TextColor(tk.PrimaryForeground)
+        code={`ui.Column().Style(s.Background(tk.Primary)).Children(func() {
+    ui.Text("Hello").Style(s.TextColor(tk.PrimaryForeground))
 })`}
       />
 
@@ -343,7 +373,7 @@ tk.Radius + 4 // rounded-xl: cards`}
         lineNumbers
         code={`type Tokens struct {
     // ...
-    Warning, WarningForeground ui.Color
+    Warning, WarningForeground s.Color
 }
 
 var lightTokens = Tokens{
@@ -366,9 +396,9 @@ var darkTokens = Tokens{
 
       <CodeBlock
         lang="go"
-        code={`tk := theme.TokensOf(c)
-ui.Column(c).Background(tk.Warning).Children(func() {
-    ui.Text(c, "Check your input").TextColor(tk.WarningForeground)
+        code={`tk := theme.TokensOf()
+ui.Column().Style(s.Background(tk.Warning)).Children(func() {
+    ui.Text("Check your input").Style(s.TextColor(tk.WarningForeground))
 })`}
       />
 
@@ -400,8 +430,8 @@ ui.Column(c).Background(tk.Warning).Children(func() {
 
       <CodeBlock
         lang="go"
-        code={`ui.Column(c).Background(ui.RGB(9, 9, 11)).Children(func() {
-    ui.Text(c, "Hello").TextColor(ui.RGB(250, 250, 250))
+        code={`ui.Column().Style(s.Background(s.RGB(9, 9, 11))).Children(func() {
+    ui.Text("Hello").Style(s.TextColor(s.RGB(250, 250, 250)))
 })`}
       />
 

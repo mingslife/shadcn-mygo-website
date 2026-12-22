@@ -36,13 +36,12 @@ export function PopoverPage() {
     "github.com/mingslife/shadcn-mygo/components"
 )
 
-// Keep this state across frames.
-var open bool
+open := ui.NewSignal(false)
 
-trigger := components.Button(c, "Open Popover", components.ButtonProps{Variant: components.ButtonOutline})
-components.Popover(c, trigger, &open, components.PopoverProps{Width: 256}, func() {
-    ui.Text(c, "Dimensions")
-    ui.Text(c, "Set the dimensions for the layer.")
+trigger := components.Button("Open Popover", components.ButtonProps{Variant: components.ButtonOutline})
+components.Popover(trigger, open, components.PopoverProps{Width: 256}, func() {
+    ui.Text("Dimensions")
+    ui.Text("Set the dimensions for the layer.")
 })`} />
 
       <DocHeading id="composition">Composition</DocHeading>
@@ -68,7 +67,7 @@ components.Popover(c, trigger, &open, components.PopoverProps{Width: 256}, func(
       <Example id="rtl-example" demo="popover/rtl" source={demoSrc} height={360} scroll preview={<div dir="rtl" className="flex flex-wrap justify-center gap-2">{["يسار", "أعلى", "أسفل", "يمين", "بداية السطر", "نهاية السطر"].map((item) => <Button key={item} variant="outline">{item}</Button>)}</div>} />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
-      <p>Clicking the trigger toggles <code>open</code>; clicking outside or pressing Escape closes it.</p>
+      <p>Clicking the trigger toggles the <code>open</code> signal; clicking outside or pressing Escape closes it.</p>
       <p>Use <code>popover.Header</code>, <code>popover.Title</code>, and <code>popover.Description</code> to compose a header.</p>
       <ApiTable rows={[
         ["Width", "float32", "0 (fits content)"],

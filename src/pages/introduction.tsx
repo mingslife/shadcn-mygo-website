@@ -57,7 +57,7 @@ export function IntroductionPage() {
         </li>
         <li>
           <strong>Same semantics:</strong> colors come from shadcn&apos;s OKLCH CSS variables,
-          converted to <code>ui.Color</code> by the <code>theme</code> package. Light and dark
+          converted to <code>s.Color</code> by the <code>theme</code> package. Light and dark
           token sets follow the system appearance automatically.
         </li>
         <li>
@@ -65,10 +65,10 @@ export function IntroductionPage() {
           overlays, backdrop blur, animations — with no browser engine involved.
         </li>
         <li>
-          <strong>Immediate-mode API:</strong> a component is an ordinary Go function taking a{" "}
-          <code>*ui.Context</code>, a props struct and pointers to your state. Events are
-          per-frame queries on the returned element (<code>Clicked()</code>, <code>Hovered()</code>,{" "}
-          <code>Pressed()</code>, <code>Focused()</code>).
+          <strong>Signal-based API:</strong> a component is an ordinary Go function taking a props
+          struct and pointers to your state signals (<code>*ui.Signal[T]</code>). Events are hooks on
+          the returned element (<code>OnClick</code>), and views rebuild reactively with{" "}
+          <code>ui.Dynamic</code>, <code>ui.Show</code>, and <code>ui.For</code>.
         </li>
         <li>
           <strong>Everywhere MyGo runs:</strong> macOS, Linux, Windows, iOS, Android, and the
@@ -88,8 +88,9 @@ export function IntroductionPage() {
             </p>
             <p>
               What changes is how state and events work. There is no component state and no
-              callbacks: you keep state in your own variables and pass pointers to controls that
-              edit values, then query the returned element each frame for clicks and hovers.
+              callbacks: you keep state in your own <code>ui.Signal</code> values and pass pointers to
+              controls that edit them, attach <code>OnClick</code> handlers to elements, and wrap
+              signal readers in <code>ui.Dynamic</code> so they rebuild when a signal changes.
             </p>
           </AccordionContent>
         </AccordionItem>
@@ -129,7 +130,7 @@ export function IntroductionPage() {
       </p>
       <ul>
         <li>
-          <strong>Predictable APIs:</strong> props structs for configuration, pointers for bound
+          <strong>Predictable APIs:</strong> props structs for configuration, signals for bound
           state, closures for content — consistent across all components.
         </li>
         <li>
@@ -151,8 +152,8 @@ export function IntroductionPage() {
         <code>ring</code>, chart colors and the radius scale — as light and dark token sets.
       </p>
       <p>
-        Call <code>theme.Apply(c)</code> once at the top of your view and components pick up the
-        active tokens automatically. Read them anywhere with <code>theme.TokensOf(c)</code>, or
+        Call <code>theme.Apply()</code> once at the top of your view and components pick up the
+        active tokens automatically. Read them anywhere with <code>theme.TokensOf()</code>, or
         override individual tokens to match your design system. Until you change them, you get
         shadcn&apos;s carefully chosen defaults out of the box.
       </p>

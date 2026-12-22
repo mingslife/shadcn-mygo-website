@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/internal/chattheme"
 	"github.com/mingslife/shadcn-mygo/components"
@@ -53,7 +54,8 @@ func alignOf(own bool) components.BubbleAlign {
 
 // row draws one message: reader muted on the end, assistant ghost on the
 // start, splitting blank-line paragraphs as the docs' BubbleContent.
-func row(c *ui.Context, t turn) {
+func row(t turn) {
+	tk := theme.TokensOf()
 	a := components.MessageStart
 	variant := components.BubbleGhost
 	if t.own {
@@ -62,18 +64,18 @@ func row(c *ui.Context, t turn) {
 	if t.hasVar {
 		variant = t.variant
 	}
-	components.Message(c, a, nil, func() {
-		components.MessageContent(c, a, func() {
+	components.Message(a, nil, func() {
+		components.MessageContent(a, func() {
 			if t.sender != "" {
-				components.MessageHeader(c, t.sender)
+				components.MessageHeader(t.sender)
 			}
 			paras := strings.Split(t.text, "\n\n")
-			components.Bubble(c, components.BubbleProps{
+			components.Bubble(components.BubbleProps{
 				Variant: variant, Align: alignOf(t.own),
 				Content: func() {
-					ui.Column(c).Gap(8).FillWidth().Children(func() {
+					ui.Column().Style(style.Gap(8), style.Width(style.Fill)).Children(func() {
 						for _, p := range paras {
-							ui.Text(c, strings.TrimSpace(p)).FontSize(14).TextColor(theme.TokensOf(c).Foreground)
+							ui.Text(strings.TrimSpace(p)).Style(style.FontSize(14), style.TextColor(tk.Foreground))
 						}
 					})
 				},
@@ -83,118 +85,117 @@ func row(c *ui.Context, t turn) {
 }
 
 // transcript draws the rows, gap 32 / padding 20 as cn-message-scroller-content.
-func transcript(c *ui.Context, turns []turn, anchorUser bool) {
-	ui.Column(c).Gap(32).FillWidth().Padding(20).Children(func() {
+func transcript(turns []turn, anchorUser bool) {
+	ui.Column().Style(style.Gap(32), style.Width(style.Fill), style.Padding(20)).Children(func() {
 		for _, t := range turns {
 			t := t
-			components.MessageScrollerItem(c, t.id, anchorUser && t.own, func() { row(c, t) })
+			components.MessageScrollerItem(t.id, anchorUser && t.own, func() { row(t) })
 		}
 	})
 }
 
 // card is the docs' chat card: 384 wide, 560 tall, radius 24, spacing 20, a
 // border-b header with an optional reset action, a flex content and footer.
-func card(c *ui.Context, title, desc string, reset func(), body func(), footer func(), footerBorder bool) {
-	tk := theme.TokensOf(c)
-	ui.Column(c).FillWidth().MaxWidth(384).Height(560).Radius(24).Clip().
-		Border(1, tk.Foreground.Alpha(0.05)).Background(tk.Background).
-		Shadow(0, 1, 3, 0, ui.RGBA(0, 0, 0, 0.1)).Shadow(0, 1, 2, -1, ui.RGBA(0, 0, 0, 0.1)).
-		PaddingY(20).Gap(0).Children(func() {
-		ui.Column(c).Gap(4).PaddingX(20).PaddingBottom(20).FillWidth().
-			BorderWidth(0, 0, 1, 0).BorderColor(tk.Border).Children(func() {
-			ui.Row(c).AlignItems(ui.Center).FillWidth().Children(func() {
-				ui.Text(c, title).FontSize(16).FontWeight(500).TextColor(tk.Foreground)
+func card(title, desc string, reset func(), body func(), footer func(), footerBorder bool) {
+	tk := theme.TokensOf()
+	ui.Column().Style(style.Width(style.Fill), style.MaxWidth(384), style.Height(560), style.Radius(24), style.Overflow(style.Clip), style.BorderWidth(1), style.BorderColor(tk.Foreground.Alpha(0.05)), style.Background(tk.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.RGBA(0, 0, 0, 0.1)}, style.BoxShadow{X: 0, Y: 1, Blur: 2, Spread: -1, Color: style.RGBA(0, 0, 0, 0.1)}), style.Padding(20, 0, 20, 0), style.Gap(0)).Children(func() {
+		ui.Column().Style(style.Gap(4), style.Padding(0, 20, 20, 20), style.Width(style.Fill), style.BorderColor(tk.Border), style.BorderWidth(0, 0, 1, 0)).Children(func() {
+			ui.Row().Style(style.Align(style.Center), style.Width(style.Fill)).Children(func() {
+				ui.Text(title).Style(style.FontSize(16), style.FontWeight(500), style.TextColor(tk.Foreground))
 				if reset != nil {
-					ui.Row(c).Grow(1).Justify(ui.End).Children(reset)
+					ui.Row().Style(style.Grow(1), style.Justify(style.End)).Children(reset)
 				}
 			})
 			if desc != "" {
-				ui.Text(c, desc).FontSize(14).TextColor(tk.MutedForeground)
+				ui.Text(desc).Style(style.FontSize(14), style.TextColor(tk.MutedForeground))
 			}
 		})
-		ui.Column(c).Grow(1).FillWidth().MinHeight(0).Children(body)
+		ui.Column().Style(style.Grow(1), style.Width(style.Fill), style.MinHeight(0)).Children(body)
 		if footer != nil {
-			f := ui.Column(c).Gap(8).PaddingX(20).FillWidth()
+			f := ui.Column().Style(style.Gap(8), style.Padding(0, 20, 0, 20), style.Width(style.Fill))
 			if footerBorder {
-				f.PaddingTop(20).BorderWidth(1, 0, 0, 0).BorderColor(tk.Border)
+				f.Style(style.PaddingTop(20), style.BorderWidth(1, 0, 0, 0), style.BorderColor(tk.Border))
 			}
 			f.Children(footer)
 		}
 	})
 }
 
-func resetButton(c *ui.Context, disabled bool, onClick func()) {
-	if components.Button(c, "", components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeIcon, Icon: rotateCw, Title: "Reset", Disabled: disabled}).Radius(999).Clicked() {
-		onClick()
-	}
+func resetButton(disabled bool, onClick func()) {
+	components.Button("", components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeIcon, Icon: rotateCw, Title: "Reset", Disabled: disabled}).Style(style.Radius(999)).OnClick(onClick)
 }
 
 // roleToggle matches the Rhea toggle group's individual, separated pills.
-func roleToggle(c *ui.Context, on *bool, label string) ui.Element {
-	tk := theme.TokensOf(c)
-	e := ui.ToggleBase(c, on).Height(32).PaddingX(10).Radius(999).
-		Cursor(ui.CursorPointer).FocusRing(false).TextColor(tk.Foreground)
-	if *on {
-		e.Background(tk.Muted)
-	} else if e.Hovered() {
-		e.Background(tk.Muted.Alpha(0.5))
-	}
-	if e.FocusVisible() {
-		e.Border(1, tk.Ring).Shadow(0, 0, 0, 3, tk.Ring.Alpha(0.3))
-	}
-	e.Children(func() { ui.Text(c, label).FontSize(14).FontWeight(500) })
+func roleToggle(on *ui.Signal[bool], label string) ui.Element {
+	tk := theme.TokensOf()
+	e := ui.ToggleBase(on).Style(
+		style.Height(32), style.Padding(0, 10, 0, 10), style.Radius(999), style.Cursor(style.CursorPointer),
+		style.TextColor(tk.Foreground),
+		style.Background(func() style.Color {
+			if on.Get() {
+				return tk.Muted
+			}
+			return style.Transparent
+		}),
+		style.Hover(style.Background(tk.Muted.Alpha(0.5))),
+		style.FocusVisible(style.BorderWidth(1), style.BorderColor(tk.Ring), style.Shadow(style.BoxShadow{X: 0, Y: 0, Blur: 0, Spread: 3, Color: tk.Ring.Alpha(0.3)})),
+	).FocusRing(false)
+	e.Children(func() { ui.Text(label).Style(style.FontSize(14), style.FontWeight(500)) })
 	return e
 }
 
 // positionTabs fills the footer and gives every option an equal share.
-func positionTabs(c *ui.Context, selected *int) {
-	tk := theme.TokensOf(c)
+func positionTabs(selected *ui.Signal[int]) {
+	tk := theme.TokensOf()
 	labels := []string{"start", "end", "last-anchor"}
-	tabs := ui.TabsBase(c, selected, len(labels))
-	tabs.List.FillWidth().Height(32).Padding(3).Gap(2).Radius(999).Background(tk.Muted)
+	tabs := ui.TabsBase(selected)
+	tabs.List.Style(style.Width(style.Fill), style.Height(32), style.Padding(3), style.Gap(2), style.Radius(999), style.Background(tk.Muted))
 	tabs.List.Children(func() {
 		for i, label := range labels {
-			tab := tabs.Tab(i).Grow(1).Basis(0).MinWidth(0).Height(26).Center().Radius(999).Cursor(ui.CursorPointer)
+			i := i
+			tab := tabs.Tab().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Height(26), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.Cursor(style.CursorPointer))
 			fg := tk.MutedForeground
-			if i == *selected {
-				tab.Background(tk.Background).
-					Shadow(0, 1, 3, 0, ui.RGBA(0, 0, 0, 0.1))
+			if i == selected.Get() {
+				tab.Style(style.Background(tk.Background), style.Shadow(style.BoxShadow{Y: 1, Blur: 3, Color: style.RGBA(0, 0, 0, 0.1)}))
 				fg = tk.Foreground
 			}
-			tab.Children(func() { ui.Text(c, label).SingleLine().FontSize(14).FontWeight(500).TextColor(fg) })
+			tab.Children(func() {
+				ui.Text(label).Style(style.SingleLine(true), style.FontSize(14), style.FontWeight(500), style.TextColor(fg))
+			})
 		}
 	})
 }
 
 // animationSelect uses the Rhea select's pill trigger and rounded option list.
-func animationSelect(c *ui.Context, selected *string) {
-	tk := theme.TokensOf(c)
-	sel := ui.SelectBase(c, selected)
-	trigger := sel.Trigger.Height(32).PaddingX(12).Gap(6).Radius(999).
-		Border(1, ui.Transparent).Background(tk.Input.Alpha(0.5)).
-		Cursor(ui.CursorPointer).FocusRing(false).Label("Animation preset")
-	if trigger.FocusVisible() {
-		trigger.Border(1, tk.Ring).Shadow(0, 0, 0, 3, tk.Ring.Alpha(0.3))
-	}
+func animationSelect(selected *ui.Signal[string]) {
+	tk := theme.TokensOf()
+	sel := ui.SelectBase(selected)
+	trigger := sel.Trigger.Style(
+		style.Height(32), style.PaddingX(12), style.Gap(6), style.Radius(999),
+		style.BorderWidth(1), style.BorderColor(style.Transparent), style.Background(tk.Input.Alpha(0.5)),
+		style.Cursor(style.CursorPointer),
+		style.FocusVisible(style.BorderWidth(1), style.BorderColor(tk.Ring), style.Shadow(style.BoxShadow{X: 0, Y: 0, Blur: 0, Spread: 3, Color: tk.Ring.Alpha(0.3)})),
+	).FocusRing(false).Label("Animation preset")
 	trigger.Children(func() {
-		ui.Text(c, *selected).SingleLine().FontSize(14).TextColor(tk.Foreground)
-		ui.Icon(c, chevronDown).FontSize(16).TextColor(tk.MutedForeground)
+		ui.Text(selected.Get()).Style(style.SingleLine(true), style.FontSize(14), style.TextColor(tk.Foreground))
+		ui.Icon(chevronDown).Style(style.FontSize(16), style.TextColor(tk.MutedForeground))
 	})
 	sel.Popup(func(panel ui.Element) {
-		panel.Padding(4).Radius(16).Clip().Background(tk.Popover).
-			Border(1, tk.Foreground.Alpha(0.05)).
-			Shadow(0, 4, 6, -1, ui.RGBA(0, 0, 0, 0.1))
+		panel.Style(
+			style.Padding(4), style.Radius(16), style.Overflow(style.Clip),
+			style.Background(tk.Popover), style.BorderWidth(1), style.BorderColor(tk.Foreground.Alpha(0.05)),
+			style.Shadow(style.BoxShadow{Y: 4, Blur: 6, Spread: -1, Color: style.RGBA(0, 0, 0, 0.1)}),
+		)
 		panel.Children(func() {
-			ui.Column(c).MinWidth(136).Children(func() {
+			ui.Column().Style(style.MinWidth(136)).Children(func() {
 				for _, opt := range animPresets {
-					item := sel.Item(opt).Height(28).PaddingX(8).Gap(8).Radius(12).Cursor(ui.CursorPointer)
-					if item.Highlighted() {
-						item.Background(tk.Accent)
-					}
+					opt := opt
+					item := sel.Item(opt).Style(style.Height(28), style.PaddingX(8), style.Gap(8), style.Radius(12), style.Cursor(style.CursorPointer),
+						style.Hover(style.Background(tk.Accent)))
 					item.Children(func() {
-						ui.Text(c, opt).SingleLine().FontSize(14).TextColor(tk.Foreground).Grow(1)
-						if opt == *selected {
-							ui.Icon(c, checkIcon).FontSize(16).TextColor(tk.Foreground)
+						ui.Text(opt).Style(style.SingleLine(true), style.FontSize(14), style.TextColor(tk.Foreground), style.Grow(1))
+						if opt == selected.Get() {
+							ui.Icon(checkIcon).Style(style.FontSize(16), style.TextColor(tk.Foreground))
 						}
 					})
 				}
@@ -203,77 +204,75 @@ func animationSelect(c *ui.Context, selected *string) {
 	})
 }
 
-func caption(c *ui.Context, text string) {
-	ui.Row(c).FillWidth().Justify(ui.Center).Children(func() {
-		ui.Text(c, text).FontSize(12).TextColor(theme.TokensOf(c).MutedForeground).MaxLines(2)
+func caption(text string) {
+	ui.Row().Style(style.Width(style.Fill), style.Justify(style.Center)).Children(func() {
+		ui.Text(text).Style(style.FontSize(12), style.TextColor(theme.TokensOf().MutedForeground), style.MaxLines(2))
 	})
 }
 
-func emptyState(c *ui.Context, title, desc string) {
-	components.EmptyRoot(c, func() {
-		components.EmptyHeader(c, func() {
-			components.EmptyMedia(c, components.EmptyMediaIcon, func() {
-				ui.Icon(c, chatDashed).FontSize(20)
-			}).Size(40, 40).Radius(12)
-			components.EmptyTitle(c, title).FontSize(18)
-			components.EmptyDescription(c, desc)
+func emptyState(title, desc string) {
+	components.EmptyRoot(func() {
+		components.EmptyHeader(func() {
+			components.EmptyMedia(components.EmptyMediaIcon, func() {
+				ui.Icon(chatDashed).Style(style.FontSize(20))
+			}).Style(style.Width(40), style.Height(40), style.Radius(12))
+			components.EmptyTitle(title).Style(style.FontSize(18))
+			components.EmptyDescription(desc)
 		})
-	}).FillHeight().Padding(48)
+	}).Style(style.Height(style.Fill), style.Padding(48))
 }
 
 // composer is the read-only prompt preview + send row, as the docs' InputGroup
 // footer: a preview of the next scripted message and a block-end addon.
-func composer(c *ui.Context, next string, busy, canSend bool, onSend func(), extra func()) {
-	tk := theme.TokensOf(c)
-	bg := ui.Transparent
+func composer(next string, busy, canSend bool, onSend func(), extra func()) {
+	tk := theme.TokensOf()
+	bg := style.Transparent
 	if tk.Dark {
 		bg = theme.Over(tk.Background, tk.Input.Alpha(0.3))
 	}
-	ui.Column(c).FillWidth().Radius(tk.Radius).Border(1, tk.Input).Background(bg).Children(func() {
-		preview := ui.Column(c).FillWidth().Height(56).Padding(10, 12).Justify(ui.Center)
+	ui.Column().Style(style.Width(style.Fill), style.Radius(tk.Radius), style.BorderWidth(1), style.BorderColor(tk.Input), style.Background(bg)).Children(func() {
+		preview := ui.Column().Style(style.Width(style.Fill), style.Height(56), style.Padding(10, 12), style.Justify(style.Center))
 		label := next
 		if next == "" {
 			label = "No messages queued. Reset the conversation."
 		}
 		preview.Children(func() {
-			t := ui.Text(c, label).FontSize(14).MaxLines(2)
+			t := ui.Text(label).Style(style.FontSize(14), style.MaxLines(2))
 			if next == "" {
-				t.TextColor(tk.MutedForeground)
+				t.Style(style.TextColor(tk.MutedForeground))
 			} else if busy {
-				t.Opacity(0.6)
+				t.Style(ui.LiveOpacity(0.6))
 			}
 		})
-		ui.Row(c).AlignItems(ui.Center).Gap(8).Padding(8, 10).FillWidth().Children(func() {
-			plusMenu(c)
+		ui.Row().Style(style.Align(style.Center), style.Gap(8), style.Padding(8, 10), style.Width(style.Fill)).Children(func() {
+			plusMenu()
 			if extra != nil {
 				extra()
 			}
-			ui.Row(c).Grow(1).Justify(ui.End).Children(func() {
-				if components.Button(c, "", components.ButtonProps{Size: components.ButtonSizeIconSM, Icon: arrowUp, Title: "Send", Disabled: !canSend || busy}).Radius(999).Clicked() {
-					onSend()
-				}
+			ui.Row().Style(style.Grow(1), style.Justify(style.End)).Children(func() {
+				components.Button("", components.ButtonProps{Size: components.ButtonSizeIconSM, Icon: arrowUp, Title: "Send", Disabled: !canSend || busy}).Style(style.Radius(999)).OnClick(onSend)
 			})
 		})
 	})
 }
 
-func plusMenu(c *ui.Context) {
-	trigger := components.Button(c, "", components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeIconSM, Icon: plusIcon, Title: "Add files"}).Radius(999)
-	open := ui.Local(trigger, "open", func() bool { return false })
-	components.DropdownMenu(c, trigger, open, components.DropdownMenuProps{Width: 176}, func() {
-		if _, selected := components.DropdownMenuItem(c, "Add Photos & Files", components.DropdownMenuItemProps{Icon: paperclip}); selected {
-			*open = false
-		}
-		components.DropdownMenuSeparator(c)
-		if _, selected := components.DropdownMenuItem(c, "Create Image", components.DropdownMenuItemProps{Icon: imageIcon}); selected {
-			*open = false
-		}
-		if _, selected := components.DropdownMenuItem(c, "Deep Research", components.DropdownMenuItemProps{Icon: searchIcon}); selected {
-			*open = false
-		}
-		if _, selected := components.DropdownMenuItem(c, "Web Search", components.DropdownMenuItemProps{Icon: globeIcon}); selected {
-			*open = false
-		}
+func plusMenu() {
+	trigger := components.Button("", components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeIconSM, Icon: plusIcon, Title: "Add files"}).Style(style.Radius(999))
+	open := ui.NewSignal(false)
+	components.DropdownMenu(trigger, open, components.DropdownMenuProps{Width: 176}, func() {
+		components.DropdownMenuItem("Add Photos & Files", components.DropdownMenuItemProps{Icon: paperclip}).OnClick(func() {
+			open.Set(false)
+		})
+		components.DropdownMenuSeparator()
+		components.DropdownMenuItem("Create Image", components.DropdownMenuItemProps{Icon: imageIcon}).OnClick(func() {
+			open.Set(false)
+		})
+		components.DropdownMenuItem("Deep Research", components.DropdownMenuItemProps{Icon: searchIcon}).OnClick(func() {
+			open.Set(false)
+		})
+		components.DropdownMenuItem("Web Search", components.DropdownMenuItemProps{Icon: globeIcon}).OnClick(func() {
+			open.Set(false)
+		})
 	})
 }
 
@@ -284,6 +283,9 @@ type scriptMsg struct {
 	text string
 }
 
+// chatState is the scripted conversation. It keeps plain fields and reports
+// every change through rev: a count signal the scroller follows and the view
+// rebuilds from. gen changes when the feed itself is replaced.
 type chatState struct {
 	script  []scriptMsg
 	initial int
@@ -298,7 +300,9 @@ type chatState struct {
 	shown  int
 	timer  time.Time
 	seq    int
-	preset string
+	preset *ui.Signal[string]
+	rev    *ui.Signal[int]
+	loop   *ui.FrameLoop
 }
 
 func (st *chatState) append(m scriptMsg) {
@@ -307,14 +311,19 @@ func (st *chatState) append(m scriptMsg) {
 	t := agent(id, m.text)
 	if m.own {
 		t = user(id, m.text)
-		t.entrance = st.preset
+		t.entrance = st.preset.Get()
 	}
 	st.turns = append(st.turns, t)
 }
 
+func (st *chatState) bump() {
+	st.rev.Set(len(st.turns)*1000 + st.shown)
+}
+
 func (st *chatState) reset() {
+	components.MessageScrollerRelease(st.feed)
+	st.feed = ui.NewScrollState()
 	st.turns = nil
-	st.feed = resetFeed(st.feed)
 	st.next = 0
 	st.waiting, st.stream = false, false
 	st.shown = 0
@@ -322,12 +331,7 @@ func (st *chatState) reset() {
 		st.append(st.script[i])
 		st.next = i + 1
 	}
-}
-
-// resetFeed releases the old transcript's measurements before replacing it.
-func resetFeed(old *ui.ScrollState) *ui.ScrollState {
-	components.MessageScrollerRelease(old)
-	return &ui.ScrollState{}
+	st.bump()
 }
 
 func (st *chatState) busy() bool    { return st.waiting || st.stream }
@@ -351,17 +355,22 @@ func (st *chatState) send(now time.Time) {
 		st.waiting = true
 		st.timer = now.Add(350 * time.Millisecond)
 	}
+	st.bump()
+	if st.loop != nil {
+		st.loop.Start()
+	}
 }
 
-func (st *chatState) tick(c *ui.Context) {
-	now := c.Now()
+// step advances the scripted timers and reports any change to the view.
+func (st *chatState) step(now time.Time) {
+	changed := false
 	if st.waiting && now.After(st.timer) {
 		st.waiting = false
 		st.stream = true
 		st.shown = 0
 		st.append(scriptMsg{own: false, text: ""})
 		st.timer = now
-		c.Invalidate()
+		changed = true
 	}
 	if st.stream && now.After(st.timer) {
 		st.shown += 4
@@ -371,14 +380,20 @@ func (st *chatState) tick(c *ui.Context) {
 		}
 		st.turns[len(st.turns)-1].text = string(st.full[:st.shown])
 		st.timer = now.Add(20 * time.Millisecond)
-		c.Invalidate()
+		changed = true
 	}
-	if st.busy() {
-		c.After(20 * time.Millisecond)
+	if changed {
+		st.bump()
 	}
 }
 
-func (st *chatState) count() int { return len(st.turns)*1000 + st.shown }
+// tick starts the frame loop that drives the scripted timers while busy.
+func (st *chatState) tick() {
+	st.loop = ui.OnFrame(func(f ui.Frame) bool {
+		st.step(f.Now)
+		return st.busy()
+	})
+}
 
 var scrollScript = []scriptMsg{
 	{true, "I'm building a chat for our app and the scroll behavior is driving me nuts. Every time the AI streams a reply, the whole thread jumps around."},
@@ -392,32 +407,57 @@ var scrollScript = []scriptMsg{
 }
 
 func newChat(script []scriptMsg, initial int) *chatState {
-	st := &chatState{script: script, initial: initial}
+	st := &chatState{
+		script: script, initial: initial,
+		feed:   ui.NewScrollState(),
+		preset: ui.NewSignal(""),
+		rev:    ui.NewSignal(0),
+	}
 	st.reset()
 	return st
 }
 
 var demoChat = newChat(scrollScript, 0)
 
-func Demo(c *ui.Context) {
-	demoChat.tick(c)
-	chattheme.With(c, func() {
-		ui.Column(c).Gap(16).Children(func() {
-			card(c, "New Chat", "How can I help you today?",
-				func() { resetButton(c, demoChat.busy() || len(demoChat.turns) == 0, demoChat.reset) },
+// scroller draws the feed for st, following rev, or an empty state while no
+// turn has been sent.
+func scroller(st *chatState, props components.MessageScrollerProps, anchorUser bool, empty func()) {
+	ui.Show(func() bool {
+		_ = st.rev.Get()
+		return len(st.turns) > 0
+	}, func() {
+		components.MessageScrollerWith(st.feed, props, func() {
+			ui.Dynamic(func() {
+				_ = st.rev.Get()
+				transcript(st.turns, anchorUser)
+			})
+		})
+	}, empty)
+}
+
+func Demo() {
+	demoChat.tick()
+	chattheme.With(func() {
+		ui.Column().Style(style.Gap(16)).Children(func() {
+			card("New Chat", "How can I help you today?",
 				func() {
-					if len(demoChat.turns) == 0 {
-						emptyState(c, "Morning, shadcn!", "What are we working on today? Press send to start a new conversation")
-					} else {
-						components.MessageScrollerWith(c, demoChat.feed, components.MessageScrollerProps{
-							Count: demoChat.count(), PreserveOnPrepend: true,
-						}, func() { transcript(c, demoChat.turns, true) })
-					}
+					ui.Dynamic(func() {
+						_ = demoChat.rev.Get()
+						resetButton(demoChat.busy() || len(demoChat.turns) == 0, demoChat.reset)
+					})
 				},
 				func() {
-					composer(c, demoChat.nextText(), demoChat.busy(), demoChat.canSend(), func() { demoChat.send(c.Now()) }, nil)
+					scroller(demoChat, components.MessageScrollerProps{Count: demoChat.rev, PreserveOnPrepend: true}, true, func() {
+						emptyState("Morning, shadcn!", "What are we working on today? Press send to start a new conversation")
+					})
+				},
+				func() {
+					ui.Dynamic(func() {
+						_ = demoChat.rev.Get()
+						composer(demoChat.nextText(), demoChat.busy(), demoChat.canSend(), func() { demoChat.send(ui.Current().Now()) }, nil)
+					})
 				}, false)
-			caption(c, "Demo is read only. Press send to send messages.")
+			caption("Demo is read only. Press send to send messages.")
 		})
 	})
 }
@@ -433,64 +473,99 @@ var anchorScript = []scriptMsg{
 
 var (
 	anchorTurns  []turn
-	anchorFeed   = &ui.ScrollState{}
-	anchorOnUser = true
+	anchorFeed   = ui.NewScrollState()
+	anchorOnUser = ui.NewSignal(true)
 	anchorIdx    int
 	anchorSeq    int
+	anchorRev    = ui.NewSignal(0)
+	anchorGen    = ui.NewSignal(0)
 )
 
-func Anchoring(c *ui.Context) {
-	chattheme.With(c, func() {
-		ui.Column(c).Gap(16).AlignItems(ui.Center).Children(func() {
-			card(c, "Anchoring Turns", "Choose which role settles near the top edge.",
+func anchorReset() {
+	components.MessageScrollerRelease(anchorFeed)
+	anchorFeed = ui.NewScrollState()
+	anchorTurns, anchorIdx = nil, 0
+	anchorRev.Set(0)
+	anchorGen.Update(func(n int) int { return n + 1 })
+}
+
+func Anchoring() {
+	chattheme.With(func() {
+		ui.Column().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
+			card("Anchoring Turns", "Choose which role settles near the top edge.",
 				func() {
-					resetButton(c, len(anchorTurns) == 0, func() { anchorTurns = nil; anchorIdx = 0; anchorFeed = resetFeed(anchorFeed) })
+					ui.Dynamic(func() {
+						_ = anchorRev.Get()
+						resetButton(len(anchorTurns) == 0, anchorReset)
+					})
 				},
 				func() {
-					if len(anchorTurns) == 0 {
-						emptyState(c, "No anchored messages yet", "Send the first message to see the selected role anchor.")
-					} else {
-						components.MessageScrollerWith(c, anchorFeed, components.MessageScrollerProps{
-							Count: len(anchorTurns), Peek: 64,
+					ui.Dynamic(func() {
+						_ = anchorGen.Get()
+						ui.Show(func() bool {
+							_ = anchorRev.Get()
+							return len(anchorTurns) > 0
 						}, func() {
-							ui.Column(c).Gap(32).FillWidth().Padding(20).Children(func() {
-								for _, t := range anchorTurns {
-									t := t
-									components.MessageScrollerItem(c, t.id, t.own == anchorOnUser, func() { row(c, t) })
-								}
+							feed := anchorFeed
+							components.MessageScrollerWith(feed, components.MessageScrollerProps{Count: anchorRev, Peek: 64}, func() {
+								ui.Dynamic(func() {
+									_ = anchorRev.Get()
+									ui.Column().Style(style.Gap(32), style.Width(style.Fill), style.Padding(20)).Children(func() {
+										for _, t := range anchorTurns {
+											t := t
+											components.MessageScrollerItem(t.id, t.own == anchorOnUser.Get(), func() { row(t) })
+										}
+									})
+								})
 							})
+						}, func() {
+							emptyState("No anchored messages yet", "Send the first message to see the selected role anchor.")
 						})
-					}
+					})
 				},
 				func() {
-					ui.Row(c).AlignItems(ui.Center).FillWidth().Children(func() {
-						userOn, asstOn := anchorOnUser, !anchorOnUser
-						ui.Row(c).Gap(8).Children(func() {
-							if roleToggle(c, &userOn, "User").Clicked() && !anchorOnUser {
-								anchorOnUser = true
-								anchorTurns, anchorIdx, anchorFeed = nil, 0, resetFeed(anchorFeed)
-							}
-							if roleToggle(c, &asstOn, "Assistant").Clicked() && anchorOnUser {
-								anchorOnUser = false
-								anchorTurns, anchorIdx, anchorFeed = nil, 0, resetFeed(anchorFeed)
-							}
-						})
-						ui.Row(c).Grow(1).Justify(ui.End).Children(func() {
-							if components.Button(c, "", components.ButtonProps{Size: components.ButtonSizeIcon, Icon: arrowUp, Title: "Send Message", Disabled: anchorIdx >= len(anchorScript)}).Radius(999).Clicked() {
-								m := anchorScript[anchorIdx]
-								anchorIdx++
-								anchorSeq++
-								id := "a" + strconv.Itoa(anchorSeq)
-								t := agent(id, m.text)
-								if m.own {
-									t = user(id, m.text)
-								}
-								anchorTurns = append(anchorTurns, t)
-							}
+					ui.Dynamic(func() {
+						_ = anchorRev.Get()
+						anchorOn := anchorOnUser.Get()
+						ui.Row().Style(style.Align(style.Center), style.Width(style.Fill)).Children(func() {
+							ui.Row().Style(style.Gap(8)).Children(func() {
+								userOn := ui.NewSignal(anchorOn)
+								roleToggle(userOn, "User").OnClick(func() {
+									if !anchorOn {
+										anchorOnUser.Set(true)
+										anchorReset()
+									} else {
+										userOn.Set(true)
+									}
+								})
+								asstOn := ui.NewSignal(!anchorOn)
+								roleToggle(asstOn, "Assistant").OnClick(func() {
+									if anchorOn {
+										anchorOnUser.Set(false)
+										anchorReset()
+									} else {
+										asstOn.Set(true)
+									}
+								})
+							})
+							ui.Row().Style(style.Grow(1), style.Justify(style.End)).Children(func() {
+								components.Button("", components.ButtonProps{Size: components.ButtonSizeIcon, Icon: arrowUp, Title: "Send Message", Disabled: anchorIdx >= len(anchorScript)}).Style(style.Radius(999)).OnClick(func() {
+									m := anchorScript[anchorIdx]
+									anchorIdx++
+									anchorSeq++
+									id := "a" + strconv.Itoa(anchorSeq)
+									t := agent(id, m.text)
+									if m.own {
+										t = user(id, m.text)
+									}
+									anchorTurns = append(anchorTurns, t)
+									anchorRev.Update(func(n int) int { return n + 1 })
+								})
+							})
 						})
 					})
 				}, false)
-			caption(c, "Toggle the anchor role, then send messages to compare where turns settle.")
+			caption("Toggle the anchor role, then send messages to compare where turns settle.")
 		})
 	})
 }
@@ -501,110 +576,158 @@ var (
 		{id: "g2", sender: "Mary (Agent)", text: "Yes. Confirmed. The curve points to a microorganism harvesting stellar energy and breeding near carbon dioxide. If @rocky agrees, this is the clue we need."},
 		{id: "g3", own: true, text: "ping @rocky"},
 	}
-	groupFeed  = &ui.ScrollState{}
-	groupStage int
+	groupFeed  = ui.NewScrollState()
+	groupStage = ui.NewSignal(0)
+	groupRev   = ui.NewSignal(0)
+	groupGen   = ui.NewSignal(0)
 )
 
-func GroupChat(c *ui.Context) {
-	chattheme.With(c, func() {
-		ui.Column(c).Gap(16).AlignItems(ui.Center).Children(func() {
-			card(c, "Group Chat", "A group chat with several participants and an assistant. The Marker is marked as a turn.",
-				func() { resetButton(c, groupStage == 0, func() { groupStage = 0; groupFeed = resetFeed(groupFeed) }) },
+func groupReset() {
+	components.MessageScrollerRelease(groupFeed)
+	groupFeed = ui.NewScrollState()
+	groupStage.Set(0)
+	groupRev.Update(func(n int) int { return n + 1 })
+	groupGen.Update(func(n int) int { return n + 1 })
+}
+
+func GroupChat() {
+	chattheme.With(func() {
+		ui.Column().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
+			card("Group Chat", "A group chat with several participants and an assistant. The Marker is marked as a turn.",
 				func() {
-					components.MessageScrollerWith(c, groupFeed, components.MessageScrollerProps{
-						Count: len(groupTurns) + groupStage, Peek: 64,
-					}, func() {
-						ui.Column(c).Gap(32).FillWidth().Padding(20).Children(func() {
-							for _, t := range groupTurns {
-								t := t
-								components.MessageScrollerItem(c, t.id, t.id == "g3", func() { row(c, t) })
-							}
-							if groupStage >= 1 {
-								components.MessageScrollerItem(c, "rocky-joined", true, func() {
-									components.Marker(c, components.MarkerSeparator, func() {
-										components.MarkerContent(c, "Rocky has joined the chat")
-									})
+					ui.Dynamic(func() {
+						resetButton(groupStage.Get() == 0, groupReset)
+					})
+				},
+				func() {
+					ui.Dynamic(func() {
+						_ = groupGen.Get()
+						components.MessageScrollerWith(groupFeed, components.MessageScrollerProps{Count: groupRev, Peek: 64}, func() {
+							ui.Dynamic(func() {
+								_ = groupRev.Get()
+								stage := groupStage.Get()
+								ui.Column().Style(style.Gap(32), style.Width(style.Fill), style.Padding(20)).Children(func() {
+									for _, t := range groupTurns {
+										t := t
+										components.MessageScrollerItem(t.id, t.id == "g3", func() { row(t) })
+									}
+									if stage >= 1 {
+										components.MessageScrollerItem("rocky-joined", true, func() {
+											components.Marker(components.MarkerSeparator, func() {
+												components.MarkerContent("Rocky has joined the chat")
+											})
+										})
+									}
+									if stage >= 2 {
+										components.MessageScrollerItem("g5", false, func() {
+											row(turn{id: "g5", sender: "Rocky", text: "Amaze. Astrophage eats light, makes heat, goes to carbon dioxide. Rocky has fuel model. Grace is smart.", variant: components.BubbleTinted, hasVar: true})
+										})
+									}
 								})
-							}
-							if groupStage >= 2 {
-								components.MessageScrollerItem(c, "g5", false, func() {
-									row(c, turn{id: "g5", sender: "Rocky", text: "Amaze. Astrophage eats light, makes heat, goes to carbon dioxide. Rocky has fuel model. Grace is smart.", variant: components.BubbleTinted, hasVar: true})
-								})
-							}
+							})
 						})
 					})
 				},
 				func() {
-					label := "Add Rocky"
-					if groupStage == 1 {
-						label = "Send Message as Rocky"
-					}
-					if components.Button(c, label, components.ButtonProps{Variant: components.ButtonSecondary, Disabled: groupStage >= 2}).Radius(999).Clicked() {
-						groupStage++
-					}
-					note := "This will create a marker and make it the anchor"
-					if groupStage == 1 {
-						note = "Now send Rocky's reply into the conversation"
-					}
-					ui.Row(c).FillWidth().Justify(ui.Center).Children(func() {
-						ui.Text(c, note).FontSize(12).TextColor(theme.TokensOf(c).MutedForeground)
+					ui.Dynamic(func() {
+						_ = groupRev.Get()
+						stage := groupStage.Get()
+						label := "Add Rocky"
+						if stage == 1 {
+							label = "Send Message as Rocky"
+						}
+						components.Button(label, components.ButtonProps{Variant: components.ButtonSecondary, Disabled: stage >= 2}).Style(style.Radius(999)).OnClick(func() {
+							groupStage.Update(func(n int) int { return min(n+1, 2) })
+							groupRev.Update(func(n int) int { return n + 1 })
+						})
+						note := "This will create a marker and make it the anchor"
+						if stage == 1 {
+							note = "Now send Rocky's reply into the conversation"
+						}
+						ui.Row().Style(style.Width(style.Fill), style.Justify(style.Center)).Children(func() {
+							ui.Text(note).Style(style.FontSize(12), style.TextColor(theme.TokensOf().MutedForeground))
+						})
 					})
 				}, true)
-			caption(c, "When a user joins, a marker is created. scrollAnchor on the marker marks it as the next turn")
+			caption("When a user joins, a marker is created. scrollAnchor on the marker marks it as the next turn")
 		})
 	})
 }
 
 var (
 	peekChat = newChat(scrollScript, 2)
-	peekVal  = float64(64)
+	peekVal  = ui.NewSignal(64.0)
 )
 
-func PreviousContext(c *ui.Context) {
-	peekChat.tick(c)
-	chattheme.With(c, func() {
-		ui.Column(c).Gap(16).Children(func() {
-			card(c, "Keeping Context Visible", "New turns keep part of the previous reply in view.",
-				func() { resetButton(c, peekChat.busy(), func() { peekChat.reset(); peekVal = 64 }) },
+func PreviousContext() {
+	peekChat.tick()
+	chattheme.With(func() {
+		ui.Column().Style(style.Gap(16)).Children(func() {
+			card("Keeping Context Visible", "New turns keep part of the previous reply in view.",
 				func() {
-					components.MessageScrollerWith(c, peekChat.feed, components.MessageScrollerProps{
-						Count: peekChat.count(), Peek: float32(peekVal), PreserveOnPrepend: true,
-					}, func() { transcript(c, peekChat.turns, true) })
+					ui.Dynamic(func() {
+						_ = peekChat.rev.Get()
+						resetButton(peekChat.busy(), func() {
+							peekChat.reset()
+							peekVal.Set(64)
+						})
+					})
 				},
 				func() {
-					composer(c, peekChat.nextText(), peekChat.busy(), peekChat.canSend(), func() { peekChat.send(c.Now()) }, func() {
-						ui.Row(c).AlignItems(ui.Center).Gap(8).Width(112).Children(func() {
-							ui.Text(c, strconv.Itoa(int(peekVal))+"px").FontSize(12).TextColor(theme.TokensOf(c).MutedForeground)
-							components.Slider(c, &peekVal, 64, 128, components.SliderProps{Title: "Previous context peek", Disabled: peekChat.busy()}).Grow(1)
+					ui.Dynamic(func() {
+						peek := float32(peekVal.Get())
+						feed := peekChat.feed
+						components.MessageScrollerWith(feed, components.MessageScrollerProps{
+							Count: peekChat.rev, Peek: peek, PreserveOnPrepend: true,
+						}, func() {
+							ui.Dynamic(func() {
+								_ = peekChat.rev.Get()
+								transcript(peekChat.turns, true)
+							})
+						})
+					})
+				},
+				func() {
+					ui.Dynamic(func() {
+						_ = peekChat.rev.Get()
+						composer(peekChat.nextText(), peekChat.busy(), peekChat.canSend(), func() { peekChat.send(ui.Current().Now()) }, func() {
+							ui.Row().Style(style.Align(style.Center), style.Gap(8), style.Width(112)).Children(func() {
+								ui.Text(strconv.Itoa(int(peekVal.Get()))+"px").Style(style.FontSize(12), style.TextColor(theme.TokensOf().MutedForeground))
+								components.Slider(peekVal, 64, 128, components.SliderProps{Title: "Previous context peek", Disabled: peekChat.busy()}).Style(style.Grow(1))
+							})
 						})
 					})
 				}, false)
-			caption(c, "Adjust the slider and send. Observe the previous message peak")
+			caption("Adjust the slider and send. Observe the previous message peak")
 		})
 	})
 }
 
 var streamChat = newChat(scrollScript, 0)
 
-func Streaming(c *ui.Context) {
-	streamChat.tick(c)
-	chattheme.With(c, func() {
-		ui.Column(c).Gap(16).Children(func() {
-			card(c, "Streaming Messages", "Auto-scroll follows the live edge of the conversation.",
-				func() { resetButton(c, streamChat.busy() || len(streamChat.turns) == 0, streamChat.reset) },
+func Streaming() {
+	streamChat.tick()
+	chattheme.With(func() {
+		ui.Column().Style(style.Gap(16)).Children(func() {
+			card("Streaming Messages", "Auto-scroll follows the live edge of the conversation.",
 				func() {
-					if len(streamChat.turns) == 0 {
-						emptyState(c, "Ready to Stream", "Press send to stream a scripted launch summary.")
-					} else {
-						components.MessageScrollerWith(c, streamChat.feed, components.MessageScrollerProps{
-							Count: streamChat.count(), AutoScroll: true, PreserveOnPrepend: true,
-						}, func() { transcript(c, streamChat.turns, true) })
-					}
+					ui.Dynamic(func() {
+						_ = streamChat.rev.Get()
+						resetButton(streamChat.busy() || len(streamChat.turns) == 0, streamChat.reset)
+					})
 				},
 				func() {
-					composer(c, streamChat.nextText(), streamChat.busy(), streamChat.canSend(), func() { streamChat.send(c.Now()) }, nil)
+					scroller(streamChat, components.MessageScrollerProps{Count: streamChat.rev, AutoScroll: true, PreserveOnPrepend: true}, true, func() {
+						emptyState("Ready to Stream", "Press send to stream a scripted launch summary.")
+					})
+				},
+				func() {
+					ui.Dynamic(func() {
+						_ = streamChat.rev.Get()
+						composer(streamChat.nextText(), streamChat.busy(), streamChat.canSend(), func() { streamChat.send(ui.Current().Now()) }, nil)
+					})
 				}, false)
-			caption(c, "Streaming is simulated. `autoScroll` is enabled.")
+			caption("Streaming is simulated. `autoScroll` is enabled.")
 		})
 	})
 }
@@ -617,34 +740,58 @@ var openTurns = []turn{
 }
 
 var (
-	openFeed = &ui.ScrollState{}
-	openPos  = 2
+	openFeed = ui.NewScrollState()
+	openPos  = ui.NewSignal(2)
 )
 
-func OpeningPosition(c *ui.Context) {
-	chattheme.With(c, func() {
-		ui.Column(c).Gap(16).AlignItems(ui.Center).Children(func() {
-			card(c, "Opening Position", "Choose where a saved transcript opens.", nil,
+// openingSession names the latest OpeningPosition view, so watches left by
+// test windows that a later test replaced do not touch the shared state.
+var openingSession int
+
+func OpeningPosition() {
+	openingSession++
+	session := openingSession
+	gen := ui.NewSignal(0)
+	started := false
+	ui.Watch(func() int { return openPos.Get() }, func(pos, prev int) {
+		if session != openingSession {
+			return
+		}
+		if started && pos != prev {
+			components.MessageScrollerRelease(openFeed)
+			openFeed = ui.NewScrollState()
+			gen.Update(func(n int) int { return n + 1 })
+		}
+		started = true
+	})
+	chattheme.With(func() {
+		ui.Column().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
+			card("Opening Position", "Choose where a saved transcript opens.", nil,
 				func() {
-					pos := components.MessageScrollerLastAnchor
-					if openPos == 0 {
-						pos = components.MessageScrollerStart
-					} else if openPos == 1 {
-						pos = components.MessageScrollerEnd
-					}
-					components.MessageScrollerWith(c, openFeed, components.MessageScrollerProps{
-						Count: len(openTurns), Default: pos,
-					}, func() { transcript(c, openTurns, true) })
+					ui.Dynamic(func() {
+						if session != openingSession {
+							return
+						}
+						_ = gen.Get()
+						pos := components.MessageScrollerLastAnchor
+						switch openPos.Get() {
+						case 0:
+							pos = components.MessageScrollerStart
+						case 1:
+							pos = components.MessageScrollerEnd
+						}
+						feed := openFeed
+						components.MessageScrollerWith(feed, components.MessageScrollerProps{Count: ui.NewSignal(len(openTurns)), Default: pos}, func() {
+							transcript(openTurns, true)
+						})
+					})
 				},
 				func() {
-					sel := openPos
-					positionTabs(c, &sel)
-					if sel != openPos {
-						openPos = sel
-						openFeed = resetFeed(openFeed)
-					}
+					ui.Dynamic(func() {
+						positionTabs(openPos)
+					})
 				}, true)
-			caption(c, "Toggle the defaultScrollPosition to see where the transcript starts when you open the thread")
+			caption("Toggle the defaultScrollPosition to see where the transcript starts when you open the thread")
 		})
 	})
 }
@@ -664,8 +811,10 @@ var histScript = []scriptMsg{
 
 var (
 	histAll     []turn
-	histVisible = 5
-	histFeed    = &ui.ScrollState{}
+	histVisible = ui.NewSignal(5)
+	histFeed    = ui.NewScrollState()
+	histRev     = ui.NewSignal(0)
+	histGen     = ui.NewSignal(0)
 )
 
 func histInit() {
@@ -681,46 +830,67 @@ func histInit() {
 	}
 }
 
-func LoadHistory(c *ui.Context) {
+func LoadHistory() {
 	histInit()
-	chattheme.With(c, func() {
-		ui.Column(c).Gap(16).Children(func() {
-			card(c, "Load History", "Prepended messages keep your place.",
-				func() { resetButton(c, histVisible == 5, func() { histVisible = 5; histFeed = resetFeed(histFeed) }) },
+	chattheme.With(func() {
+		ui.Column().Style(style.Gap(16)).Children(func() {
+			card("Load History", "Prepended messages keep your place.",
 				func() {
-					visible := histAll[len(histAll)-histVisible:]
-					components.MessageScrollerWith(c, histFeed, components.MessageScrollerProps{
-						Count: len(visible), PreserveOnPrepend: true, Default: components.MessageScrollerEnd,
-					}, func() {
-						ui.Column(c).Gap(32).FillWidth().Padding(20).Children(func() {
-							for _, t := range visible {
-								t := t
-								components.MessageScrollerItem(c, t.id, false, func() { row(c, t) })
-							}
-							components.MessageScrollerItem(c, "end-marker", false, func() {
-								components.Marker(c, components.MarkerSeparator, func() {
-									components.MarkerContent(c, "End of Conversation")
+					ui.Dynamic(func() {
+						resetButton(histVisible.Get() == 5, func() {
+							components.MessageScrollerRelease(histFeed)
+							histFeed = ui.NewScrollState()
+							histVisible.Set(5)
+							histRev.Update(func(n int) int { return n + 1 })
+							histGen.Update(func(n int) int { return n + 1 })
+						})
+					})
+				},
+				func() {
+					ui.Dynamic(func() {
+						_ = histGen.Get()
+						feed := histFeed
+						components.MessageScrollerWith(feed, components.MessageScrollerProps{
+							Count: histRev, PreserveOnPrepend: true, Default: components.MessageScrollerEnd,
+						}, func() {
+							ui.Dynamic(func() {
+								_ = histRev.Get()
+								visible := histAll[max(0, len(histAll)-histVisible.Get()):]
+								ui.Column().Style(style.Gap(32), style.Width(style.Fill), style.Padding(20)).Children(func() {
+									for _, t := range visible {
+										t := t
+										components.MessageScrollerItem(t.id, false, func() { row(t) })
+									}
+									components.MessageScrollerItem("end-marker", false, func() {
+										components.Marker(components.MarkerSeparator, func() {
+											components.MarkerContent("End of Conversation")
+										})
+									})
 								})
 							})
 						})
 					})
 				},
 				func() {
-					canLoad := histVisible < len(histAll)
-					label := "Load History"
-					if !canLoad {
-						label = "History Loaded"
-					}
-					if components.Button(c, label, components.ButtonProps{Variant: components.ButtonSecondary, Disabled: !canLoad}).Radius(999).Clicked() {
-						histVisible = len(histAll)
-						components.ToastShow(c, "History loaded", "Scroll up to see earlier messages.")
-					}
-					ui.Row(c).FillWidth().Justify(ui.Center).Children(func() {
-						ui.Text(c, "Restore earlier messages while keeping your place.").FontSize(12).TextColor(theme.TokensOf(c).MutedForeground)
+					ui.Dynamic(func() {
+						_ = histRev.Get()
+						canLoad := histVisible.Get() < len(histAll)
+						label := "Load History"
+						if !canLoad {
+							label = "History Loaded"
+						}
+						components.Button(label, components.ButtonProps{Variant: components.ButtonSecondary, Disabled: !canLoad}).Style(style.Radius(999)).OnClick(func() {
+							histVisible.Set(len(histAll))
+							histRev.Update(func(n int) int { return n + 1 })
+							components.ToastShow("History loaded", "Scroll up to see earlier messages.")
+						})
+						ui.Row().Style(style.Width(style.Fill), style.Justify(style.Center)).Children(func() {
+							ui.Text("Restore earlier messages while keeping your place.").Style(style.FontSize(12), style.TextColor(theme.TokensOf().MutedForeground))
+						})
 					})
 				}, true)
-			caption(c, "Click Load History to load the entire conversation")
-			components.ToastHost(c)
+			caption("Click Load History to load the entire conversation")
+			components.ToastHost()
 		})
 	})
 }
@@ -738,10 +908,25 @@ var (
 	animPresets = []string{"Fade", "Slide Up", "Slide Side", "Pop", "Spring Bounce", "Blur Fade", "Scale Fade"}
 	animChat    = func() *chatState {
 		st := newChat(animScript, 0)
-		st.preset = "Fade"
+		st.preset.Set("Fade")
 		return st
 	}()
+	animProgress = map[string]*ui.Animated{}
 )
+
+// entranceProgress keeps one play per message, so rebuilding the transcript
+// while a reply streams never replays an entrance.
+func entranceProgress(id string) *ui.Animated {
+	if p, ok := animProgress[id]; ok {
+		return p
+	}
+	p := ui.Keyframes([]ui.Keyframe{
+		{At: 0, Value: 0},
+		{At: 260 * time.Millisecond, Value: 1, Ease: ui.EaseOut},
+	})
+	animProgress[id] = p
+	return p
+}
 
 // entranceTransform keeps row measurement stable while the message enters.
 func entranceTransform(preset string, progress float32) (x, y, scale float32) {
@@ -765,58 +950,70 @@ func entranceTransform(preset string, progress float32) (x, y, scale float32) {
 	return
 }
 
-func Animation(c *ui.Context) {
-	animChat.tick(c)
-	chattheme.With(c, func() {
-		ui.Column(c).Gap(16).Children(func() {
-			card(c, "Animation", "Choose how user messages are animated when they are added to the conversation.",
-				func() { resetButton(c, animChat.busy() || len(animChat.turns) == 0, animChat.reset) },
+func Animation() {
+	animChat.tick()
+	chattheme.With(func() {
+		ui.Column().Style(style.Gap(16)).Children(func() {
+			card("Animation", "Choose how user messages are animated when they are added to the conversation.",
 				func() {
-					if len(animChat.turns) == 0 {
-						emptyState(c, "No Messages Yet", "Click the button below to send the first message.")
-					} else {
-						components.MessageScrollerWith(c, animChat.feed, components.MessageScrollerProps{
-							Count: animChat.count(), PreserveOnPrepend: true,
-						}, func() {
-							ui.Column(c).Gap(32).FillWidth().Padding(20).Children(func() {
-								for _, t := range animChat.turns {
-									t := t
-									ctx := c.Key(t.id)
-									components.MessageScrollerItem(ctx, t.id, t.own, func() {
-										wrap := ui.Column(ctx).FillWidth()
-										if t.own && t.entrance != "" {
-											p := wrap.Keyframes("enter", []ui.Keyframe{
-												{At: 0, Value: 0},
-												{At: 260 * time.Millisecond, Value: 1, Ease: ui.EaseOut},
-											}, ui.KeyframeOptions{})
-											x, y, scale := entranceTransform(t.entrance, p)
-											wrap.Translate(x, y).Scale(scale, scale).Opacity(p)
-											if t.entrance == "Blur Fade" {
-												wrap.Blur(4 * (1 - p))
-											}
-										}
-										wrap.Children(func() { row(ctx, t) })
-									})
-								}
-							})
+					ui.Dynamic(func() {
+						_ = animChat.rev.Get()
+						resetButton(animChat.busy() || len(animChat.turns) == 0, func() {
+							animProgress = map[string]*ui.Animated{}
+							animChat.reset()
 						})
-					}
+					})
 				},
 				func() {
-					ui.Row(c).AlignItems(ui.Center).FillWidth().Children(func() {
-						sel := animChat.preset
-						animationSelect(c, &sel)
-						if sel != animChat.preset {
-							animChat.preset = sel
-						}
-						ui.Row(c).Grow(1).Justify(ui.End).Children(func() {
-							if components.Button(c, "", components.ButtonProps{Size: components.ButtonSizeIcon, Icon: arrowUp, Title: "Send Message", Disabled: !animChat.canSend()}).Radius(999).Clicked() {
-								animChat.send(c.Now())
-							}
+					ui.Show(func() bool {
+						_ = animChat.rev.Get()
+						return len(animChat.turns) > 0
+					}, func() {
+						components.MessageScrollerWith(animChat.feed, components.MessageScrollerProps{
+							Count: animChat.rev, PreserveOnPrepend: true,
+						}, func() {
+							ui.Column().Style(style.Gap(32), style.Width(style.Fill), style.Padding(20)).Children(func() {
+								ui.Dynamic(func() {
+									_ = animChat.rev.Get()
+									for _, t := range animChat.turns {
+										t := t
+										components.MessageScrollerItem(t.id, t.own, func() {
+											wrap := ui.Column().Style(style.Width(style.Fill))
+											if t.own && t.entrance != "" {
+												p := entranceProgress(t.id)
+												wrap.Style(
+													ui.LivePose(func() style.Transform {
+														x, y, scale := entranceTransform(t.entrance, p.Get())
+														return style.Transform{X: x, Y: y, Scale: scale}
+													}),
+													ui.LiveOpacity(p),
+												)
+												if t.entrance == "Blur Fade" {
+													wrap.Style(style.Blur(func() float32 { return 4 * (1 - p.Get()) }))
+												}
+											}
+											wrap.Children(func() { row(t) })
+										})
+									}
+								})
+							})
+						})
+					}, func() {
+						emptyState("No Messages Yet", "Click the button below to send the first message.")
+					})
+				},
+				func() {
+					ui.Dynamic(func() {
+						_ = animChat.rev.Get()
+						animationSelect(animChat.preset)
+						ui.Row().Style(style.Grow(1), style.Justify(style.End)).Children(func() {
+							components.Button("", components.ButtonProps{Size: components.ButtonSizeIcon, Icon: arrowUp, Title: "Send Message", Disabled: !animChat.canSend()}).Style(style.Radius(999)).OnClick(func() {
+								animChat.send(ui.Current().Now())
+							})
 						})
 					})
 				}, true)
-			caption(c, "Select an animation then click send to see it in action.")
+			caption("Select an animation then click send to see it in action.")
 		})
 	})
 }
@@ -831,7 +1028,8 @@ var cmdTurns = []turn{
 	user("command-risk", "What's the risk if we delay the invite prompt?"),
 	agent("cmd-a4", "The main risk is reducing team creation for accounts that already know who they want to invite.\n\nTo protect that path, keep the invite action visible in the header and only change the primary empty-state guidance. That gives confident teams a direct route without forcing uncertain users through the invite step too early."),
 }
-var cmdFeed ui.ScrollState
+
+var cmdFeed = ui.NewScrollState()
 
 func trim42(s string) string {
 	if len(s) > 42 {
@@ -840,33 +1038,33 @@ func trim42(s string) string {
 	return s
 }
 
-func Commands(c *ui.Context) {
-	chattheme.With(c, func() {
-		ui.Column(c).Gap(16).Children(func() {
-			card(c, "Commands", "Drive the transcript from outside.",
+func Commands() {
+	chattheme.With(func() {
+		ui.Column().Style(style.Gap(16)).Children(func() {
+			card("Commands", "Drive the transcript from outside.",
 				func() {
-					trigger := components.Button(c, "Jump to...", components.ButtonProps{Variant: components.ButtonSecondary, Size: components.ButtonSizeSM}).Radius(999)
-					open := ui.Local(trigger, "open", func() bool { return false })
-					components.DropdownMenu(c, trigger, open, components.DropdownMenuProps{Width: 256, AlignEnd: true}, func() {
-						components.DropdownMenuLabel(c, "Conversations")
+					trigger := components.Button("Jump to...", components.ButtonProps{Variant: components.ButtonSecondary, Size: components.ButtonSizeSM}).Style(style.Radius(999))
+					open := ui.NewSignal(false)
+					components.DropdownMenu(trigger, open, components.DropdownMenuProps{Width: 256, AlignEnd: true}, func() {
+						components.DropdownMenuLabel("Conversations")
 						for _, t := range cmdTurns {
 							if !t.own {
 								continue
 							}
 							t := t
-							if _, ok := components.DropdownMenuItem(c, trim42(t.text), components.DropdownMenuItemProps{}); ok {
-								components.MessageScrollerToMessage(&cmdFeed, t.id)
-								*open = false
-							}
+							components.DropdownMenuItem(trim42(t.text), components.DropdownMenuItemProps{}).OnClick(func() {
+								components.MessageScrollerToMessage(cmdFeed, t.id)
+								open.Set(false)
+							})
 						}
 					})
 				},
 				func() {
-					components.MessageScrollerWith(c, &cmdFeed, components.MessageScrollerProps{
-						Count: len(cmdTurns), Default: components.MessageScrollerEnd,
-					}, func() { transcript(c, cmdTurns, true) })
+					components.MessageScrollerWith(cmdFeed, components.MessageScrollerProps{
+						Count: ui.NewSignal(len(cmdTurns)), Default: components.MessageScrollerEnd,
+					}, func() { transcript(cmdTurns, true) })
 				}, nil, false)
-			caption(c, "Use the controls to jump to any message in the conversation.")
+			caption("Use the controls to jump to any message in the conversation.")
 		})
 	})
 }
@@ -883,59 +1081,65 @@ var visTurns = []turn{
 }
 
 var (
-	visFeed    ui.ScrollState
-	visOutline bool
+	visFeed    = ui.NewScrollState()
+	visOutline = ui.NewSignal(false)
 )
 
-func Visibility(c *ui.Context) {
-	chattheme.With(c, func() {
-		tk := theme.TokensOf(c)
-		ui.Column(c).Gap(16).AlignItems(ui.Center).Children(func() {
-			ui.Box(c).FillWidth().MaxWidth(384).Children(func() {
-				card(c, "Transcript Outline", "Track the current anchored turn.", nil,
+func Visibility() {
+	chattheme.With(func() {
+		tk := theme.TokensOf()
+		ui.Column().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
+			ui.Box().Style(style.Width(style.Fill), style.MaxWidth(384)).Children(func() {
+				card("Transcript Outline", "Track the current anchored turn.", nil,
 					func() {
-						components.MessageScrollerWith(c, &visFeed, components.MessageScrollerProps{
-							Count: len(visTurns),
-						}, func() { transcript(c, visTurns, true) })
+						components.MessageScrollerWith(visFeed, components.MessageScrollerProps{
+							Count: ui.NewSignal(len(visTurns)),
+						}, func() { transcript(visTurns, true) })
 					}, nil, false)
-				current := components.MessageScrollerAnchor(&visFeed)
-				ui.Column(c).Absolute().Right(-48).Top(0).Bottom(0).Width(36).Justify(ui.Center).Children(func() {
-					trigger := ui.Column(c).Gap(4).Center().Width(36).Height(36).Radius(6).Cursor(ui.CursorPointer)
+				ui.Column().Style(style.Position(style.Absolute), style.Right(-48), style.Top(0), style.Bottom(0), style.Width(36), style.Justify(style.Center)).Children(func() {
+					trigger := ui.Column().Style(style.Gap(4), style.Align(style.Center), style.Justify(style.Center), style.Width(36), style.Height(36), style.Radius(6), style.Cursor(style.CursorPointer))
 					trigger.Children(func() {
-						for _, t := range visTurns {
-							if !t.own {
-								continue
-							}
-							col := tk.MutedForeground.Alpha(0.4)
-							if t.id == current {
-								col = tk.Foreground
-							}
-							ui.Box(c).Width(16).Height(2).Radius(1).Background(col)
-						}
-					})
-					components.HoverCard(c, trigger, &visOutline, components.HoverCardProps{Side: components.HoverCardSideLeft, Align: components.HoverCardAlignCenter}, func() {
-						ui.Column(c).Gap(4).Width(256).Children(func() {
+						ui.Dynamic(func() {
+							current := components.MessageScrollerAnchor(visFeed)
 							for _, t := range visTurns {
 								if !t.own {
 									continue
 								}
-								t := t
-								item := ui.Row(c).FillWidth().Padding(6, 8).Radius(12).Cursor(ui.CursorPointer)
-								if t.id == current || item.Hovered() {
-									item.Background(tk.Accent)
+								col := tk.MutedForeground.Alpha(0.4)
+								if t.id == current {
+									col = tk.Foreground
 								}
-								item.Children(func() {
-									ui.Text(c, trim42(t.text)).SingleLine().FontSize(14).TextColor(tk.Foreground)
-								})
-								if item.Clicked() {
-									components.MessageScrollerToMessage(&visFeed, t.id)
-								}
+								ui.Box().Style(style.Width(16), style.Height(2), style.Radius(1), style.Background(col))
 							}
+						})
+					})
+					components.HoverCard(trigger, visOutline, components.HoverCardProps{Side: components.HoverCardSideLeft, Align: components.HoverCardAlignCenter}, func() {
+						ui.Column().Style(style.Gap(4), style.Width(256)).Children(func() {
+							ui.Dynamic(func() {
+								current := components.MessageScrollerAnchor(visFeed)
+								for _, t := range visTurns {
+									if !t.own {
+										continue
+									}
+									t := t
+									item := ui.Row().Style(style.Width(style.Fill), style.Padding(6, 8), style.Radius(12), style.Cursor(style.CursorPointer),
+										style.Hover(style.Background(tk.Accent)))
+									if t.id == current {
+										item.Style(style.Background(tk.Accent))
+									}
+									item.Children(func() {
+										ui.Text(trim42(t.text)).Style(style.SingleLine(true), style.FontSize(14), style.TextColor(tk.Foreground))
+									})
+									item.OnClick(func() {
+										components.MessageScrollerToMessage(visFeed, t.id)
+									})
+								}
+							})
 						})
 					})
 				})
 			})
-			caption(c, "Open the outline to jump between anchored turns as you read.")
+			caption("Open the outline to jump between anchored turns as you read.")
 		})
 	})
 }
@@ -952,40 +1156,43 @@ var scrollTurns = func() []turn {
 	}
 	return ts
 }()
-var scrollFeed ui.ScrollState
 
-func Scrollable(c *ui.Context) {
-	chattheme.With(c, func() {
-		ui.Column(c).Gap(16).Children(func() {
-			card(c, "Scroll Status", "Where the reader can go scroll to based on current scroll position.", nil,
+var scrollFeed = ui.NewScrollState()
+
+func Scrollable() {
+	chattheme.With(func() {
+		ui.Column().Style(style.Gap(16)).Children(func() {
+			card("Scroll Status", "Where the reader can go scroll to based on current scroll position.", nil,
 				func() {
-					components.MessageScrollerWith(c, &scrollFeed, components.MessageScrollerProps{
-						Count: len(scrollTurns), Default: components.MessageScrollerStart,
+					components.MessageScrollerWith(scrollFeed, components.MessageScrollerProps{
+						Count: ui.NewSignal(len(scrollTurns)), Default: components.MessageScrollerStart,
 					}, func() {
-						ui.Column(c).Gap(16).FillWidth().Padding(20).Children(func() {
+						ui.Column().Style(style.Gap(16), style.Width(style.Fill), style.Padding(20)).Children(func() {
 							for _, t := range scrollTurns {
 								t := t
-								components.MessageScrollerItem(c, t.id, t.own, func() { row(c, t) })
+								components.MessageScrollerItem(t.id, t.own, func() { row(t) })
 							}
 						})
 					})
 				},
 				func() {
-					start, end := scrollFeed.Y > 1, scrollFeed.MaxY-scrollFeed.Y > 1
-					text := "All messages fit in the viewport."
-					switch {
-					case start && end:
-						text = "You can scroll both ways."
-					case end:
-						text = "You are at the top. You can only scroll down."
-					case start:
-						text = "You are at the bottom. You can only scroll up."
-					}
-					ui.Row(c).FillWidth().Justify(ui.Center).Children(func() {
-						ui.Text(c, text).FontSize(14).TextColor(theme.TokensOf(c).MutedForeground)
+					ui.Dynamic(func() {
+						start, end := scrollFeed.Y() > 1, scrollFeed.MaxY()-scrollFeed.Y() > 1
+						text := "All messages fit in the viewport."
+						switch {
+						case start && end:
+							text = "You can scroll both ways."
+						case end:
+							text = "You are at the top. You can only scroll down."
+						case start:
+							text = "You are at the bottom. You can only scroll up."
+						}
+						ui.Row().Style(style.Width(style.Fill), style.Justify(style.Center)).Children(func() {
+							ui.Text(text).Style(style.FontSize(14), style.TextColor(theme.TokensOf().MutedForeground))
+						})
 					})
 				}, true)
-			caption(c, "Scroll the transcript to see the footer update.")
+			caption("Scroll the transcript to see the footer update.")
 		})
 	})
 }

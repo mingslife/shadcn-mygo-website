@@ -1,9 +1,9 @@
 package questionnaire
 
 import (
-	"fmt"
 	"strings"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components/button"
 	"github.com/mingslife/shadcn-mygo/components/card"
@@ -15,10 +15,22 @@ import (
 type demo struct {
 	questions []q.Question
 	props     q.Props
-	state     q.State
+	state     *q.State
 	saved     q.State
-	message   string
-	open      bool
+	message   *ui.Signal[string]
+	open      *ui.Signal[bool]
+	shortcuts *ui.Signal[string]
+}
+
+// savedState builds a snapshot State holding the values Reset copies in.
+func savedState(index int, answers [][]int, text ...string) q.State {
+	st := q.NewState()
+	st.Index.Set(index)
+	st.Answers.Set(answers)
+	if len(text) > 0 {
+		st.Text.Set(text)
+	}
+	return *st
 }
 
 func required(title, description string, choices ...string) q.Question {
@@ -28,10 +40,12 @@ func required(title, description string, choices ...string) q.Question {
 var demos = map[string]*demo{
 	"demo": {
 		questions: []q.Question{
-			{Title: "What should the agent build next?", Description: "Choose a direction or describe another task.", Required: true,
+			{
+				Title: "What should the agent build next?", Description: "Choose a direction or describe another task.", Required: true,
 				Choices:            []string{"Tool call timeline", "Approval checkpoints", "Sub-agent handoffs"},
 				ChoiceDescriptions: []string{"Show what the agent ran and what came back.", "Ask before sensitive or destructive actions.", "Make delegated work and results easier to follow."},
-				InputLabel:         "Another agent feature", Placeholder: "Describe another feature…"},
+				InputLabel:         "Another agent feature", Placeholder: "Describe another feature…",
+			},
 			{Title: "What should every progress update include?", Description: "Select all that apply, or skip this question.", Multi: true, Choices: []string{"Progress", "Decisions", "Risks", "Next step"}},
 			required("When should work begin?", "Choose when the agent should begin the work.", "Start now", "Next development cycle", "Add it to the backlog"),
 		}, props: q.Props{Shortcuts: "letters", SubmitLabel: "Save plan"},
@@ -57,12 +71,12 @@ var demos = map[string]*demo{
 		required("What kind of migration is this?", "This answer was saved during the previous session.", "Incremental migration", "Single cutover"),
 		{Title: "How should the migration be verified?", Description: "These checks were selected during the previous session.", Choices: []string{"Run migration tests", "Run the typecheck", "Perform a manual smoke test"}, Multi: true, Required: true},
 		{Title: "Anything else the agent should remember?", Description: "This note was saved with the draft.", InputLabel: "Saved migration note"},
-	}, props: q.Props{HideSkip: true, SubmitLabel: "Update draft"}, saved: q.State{Index: 1, Answers: [][]int{{0}, {0, 1}, nil}, Text: []string{"", "", "Keep the existing public API stable."}}},
+	}, props: q.Props{HideSkip: true, SubmitLabel: "Update draft"}, saved: savedState(1, [][]int{{0}, {0, 1}, nil}, "", "", "Keep the existing public API stable.")},
 	"conditional": {questions: []q.Question{
 		required("Where should the agent run?", "Cloud runs add an environment question to this flow.", "Local workspace", "Cloud workspace"),
 		required("Which cloud environment should it use?", "", "Preview", "Staging", "Isolated sandbox"),
 		required("When should the agent request approval?", "", "Before writing files", "Before running commands", "Only for sensitive actions"),
-	}, props: q.Props{HideSkip: true, SubmitLabel: "Save execution plan"}, saved: q.State{Answers: [][]int{{0}}}},
+	}, props: q.Props{HideSkip: true, SubmitLabel: "Save execution plan"}, saved: savedState(0, [][]int{{0}})},
 	"navigation-state": {questions: []q.Question{
 		required("What may the agent modify?", "Next is intentionally disabled until an answer is selected.", "Project files", "Project files and tests", "Files, tests, and configuration"),
 		required("What must pass before completion?", "", "Tests", "Tests and types", "Tests, types, and visual QA"),
@@ -90,123 +104,142 @@ var demos = map[string]*demo{
 
 func init() {
 	for _, d := range demos {
+		d.state = q.NewState()
+		d.message = ui.NewSignal("")
+		d.open = ui.NewSignal(false)
+		d.shortcuts = ui.NewSignal(d.props.Shortcuts)
 		d.state.Reset(d.saved)
 	}
 }
 
-func segmentProgress(c *ui.Context, current, total int) {
-	tk := theme.TokensOf(c)
-	ui.Column(c).Gap(8).FillWidth().Role(ui.RoleProgress).Label("Questionnaire progress").Range(0, float64(total), float64(current)).Children(func() {
-		ui.Row(c).Gap(6).FillWidth().Children(func() {
+func segmentProgress(current, total int) {
+	tk := theme.TokensOf()
+	ui.Column().Style(s.Gap(8), s.Width(s.Fill)).Role(ui.RoleProgress).Label("Questionnaire progress").Range(0, float64(total), float64(current)).Children(func() {
+		ui.Row().Style(s.Gap(6), s.Width(s.Fill)).Children(func() {
 			for i := 0; i < total; i++ {
 				color := tk.Muted
 				if i < current {
 					color = tk.Primary
 				}
-				ui.Box(c).Grow(1).Height(6).Radius(999).Background(color)
+				ui.Box().Style(s.Grow(1), s.Height(6), s.Radius(999), s.Background(color))
 			}
 		})
-		ui.Text(c, fmt.Sprintf("Checkpoint %d of %d", current, total)).FontSize(12).TextColor(tk.MutedForeground)
+		ui.Textf("Checkpoint %d of %d", current, total).Style(s.FontSize(12), s.TextColor(tk.MutedForeground))
 	})
 }
 
-func render(c *ui.Context, name string) {
+func render(name string) {
 	d := demos[name]
-	tk := theme.TokensOf(c)
-	width, _ := c.Size()
-	ui.Column(c).Width(min(440, max(0, width-40))).Gap(14).Children(func() {
-		if name == "shortcuts" {
-			ui.Row(c).Gap(8).Children(func() {
-				for _, mode := range []string{"none", "letters", "numbers"} {
-					mode := mode
-					if button.Button(c, mode, button.ButtonProps{Variant: button.Outline}).Clicked() {
-						d.props.Shortcuts = mode
-						c.Invalidate()
+	width := ui.Current().Size().Get().Width
+	ui.Column().Style(s.Width(min(440, max(0, width-40))), s.Gap(14)).Children(func() {
+		ui.Dynamic(func() {
+			if name == "shortcuts" {
+				ui.Row().Style(s.Gap(8)).Children(func() {
+					for _, mode := range []string{"none", "letters", "numbers"} {
+						mode := mode
+						button.Button(mode, button.ButtonProps{Variant: button.Outline}).OnClick(func() {
+							d.shortcuts.Set(mode)
+						})
 					}
-				}
-			})
-		}
-		if name == "controlled" {
-			ui.Text(c, fmt.Sprintf("Current checkpoint: %d", d.state.Index+1)).FontSize(13).TextColor(tk.MutedForeground)
-		}
-		if name == "resume" && button.Button(c, "Reset changes", button.ButtonProps{Variant: button.Outline}).Clicked() {
-			d.state.Reset(d.saved)
-			d.message = "Saved answers restored"
-			c.Invalidate()
-		}
-		if name == "dialog" {
-			if button.Button(c, "Open clarification", button.ButtonProps{Variant: button.Outline}).Clicked() {
-				d.open = true
-				d.message = ""
-				d.state.Reset(d.saved)
-				c.Invalidate()
+				})
 			}
-			dialog.Dialog(c, &d.open, dialog.Props{Title: "Clarification", Width: 384}, func() {
-				draw(c, name, d)
+			if name == "controlled" {
+				ui.Textf("Current checkpoint: %d", d.state.Index.Get()+1).Style(s.FontSize(13), s.TextColor(theme.TokensOf().MutedForeground))
+			}
+			if name == "resume" {
+				button.Button("Reset changes", button.ButtonProps{Variant: button.Outline}).OnClick(func() {
+					d.state.Reset(d.saved)
+					d.message.Set("Saved answers restored")
+				})
+			}
+			if name == "dialog" {
+				button.Button("Open clarification", button.ButtonProps{Variant: button.Outline}).OnClick(func() {
+					d.open.Set(true)
+					d.message.Set("")
+					d.state.Reset(d.saved)
+				})
+				dialog.Dialog(d.open, dialog.Props{Title: "Clarification", Width: 384}, func() {
+					draw(name, d)
+				})
+			} else if name == "card" || name == "validation" {
+				card.Card(func() { card.Content(func() { draw(name, d) }).Style(s.Width(s.Fill)) }).Style(s.Width(s.Fill))
+			} else {
+				draw(name, d)
+			}
+			ui.Show(func() bool { return d.message.Get() != "" }, func() {
+				ui.Text(d.message.Get()).Style(s.FontSize(13), s.TextColor(theme.TokensOf().MutedForeground))
 			})
-		} else if name == "card" || name == "validation" {
-			card.Card(c, func() { card.Content(c, func() { draw(c, name, d) }).FillWidth() }).FillWidth()
-		} else {
-			draw(c, name, d)
-		}
-		if d.message != "" {
-			ui.Text(c, d.message).FontSize(13).TextColor(tk.MutedForeground)
-		}
+		})
 	})
 }
 
-func draw(c *ui.Context, name string, d *demo) {
+func draw(name string, d *demo) {
 	questions := append([]q.Question(nil), d.questions...)
 	if name == "conditional" {
-		questions[1].Disabled = len(d.state.Answers) == 0 || len(d.state.Answers[0]) == 0 || d.state.Answers[0][0] != 1
+		answers := d.state.Answers.Get()
+		questions[1].Disabled = len(answers) == 0 || len(answers[0]) == 0 || answers[0][0] != 1
 	}
 	props := d.props
+	if name == "shortcuts" {
+		props.Shortcuts = d.shortcuts.Get()
+	}
 	if name == "dialog" {
 		props.HideFirstPrevious = true
-		props.Actions = func(c *ui.Context, actions func()) {
-			dialog.Footer(c, func() {
-				ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(8).Children(func() {
-					if button.Button(c, "Cancel", button.ButtonProps{Variant: button.Outline}).Clicked() {
-						d.open = false
-						c.Invalidate()
-					}
+		props.Actions = func(actions func()) {
+			dialog.Footer(func() {
+				ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(8)).Children(func() {
+					button.Button("Cancel", button.ButtonProps{Variant: button.Outline}).OnClick(func() {
+						d.open.Set(false)
+					})
 					actions()
 				})
 			})
 		}
 	}
-	if _, done := q.WithProps(c, questions, &d.state, props); done {
-		if name == "validation" && len(d.state.Answers[0]) > 0 && d.state.Answers[0][0] == 0 && len(d.state.Answers[1]) > 0 && d.state.Answers[1][0] == 1 {
-			d.state.Index = 0
-			d.state.Errors[0] = "Public answers need enough context. Choose a complete answer."
-			d.message = ""
-		} else {
-			var answers []string
-			for i, question := range questions {
-				if question.Disabled {
-					continue
+	q.WithProps(questions, d.state, props, func() {
+		if name == "validation" {
+			answers := d.state.Answers.Peek()
+			if len(answers) > 1 && len(answers[0]) > 0 && answers[0][0] == 0 && len(answers[1]) > 0 && answers[1][0] == 1 {
+				errs := append([]string(nil), d.state.Errors.Peek()...)
+				for len(errs) < len(questions) {
+					errs = append(errs, "")
 				}
-				var selected []string
-				for _, choice := range d.state.Answers[i] {
+				errs[0] = "Public answers need enough context. Choose a complete answer."
+				d.state.Errors.Set(errs)
+				d.state.Index.Set(0)
+				d.message.Set("")
+				return
+			}
+		}
+		answers := d.state.Answers.Peek()
+		text := d.state.Text.Peek()
+		skipped := d.state.Skipped.Peek()
+		var summary []string
+		for i, question := range questions {
+			if question.Disabled {
+				continue
+			}
+			var selected []string
+			if i < len(answers) {
+				for _, choice := range answers[i] {
 					if choice >= 0 && choice < len(question.Choices) {
 						selected = append(selected, question.Choices[choice])
 					}
 				}
-				if d.state.Text[i] != "" {
-					selected = append(selected, d.state.Text[i])
-				}
-				if d.state.Skipped[i] {
-					selected = append(selected, "Skipped")
-				}
-				answers = append(answers, strings.Join(selected, ", "))
 			}
-			d.message = "Saved: " + strings.Join(answers, " · ")
-			if name == "dialog" {
-				d.open = false
+			if i < len(text) && text[i] != "" {
+				selected = append(selected, text[i])
 			}
+			if i < len(skipped) && skipped[i] {
+				selected = append(selected, "Skipped")
+			}
+			summary = append(summary, strings.Join(selected, ", "))
 		}
-		c.Invalidate()
-	}
+		d.message.Set("Saved: " + strings.Join(summary, " · "))
+		if name == "dialog" {
+			d.open.Set(false)
+		}
+	})
 }
 
-func Demo(c *ui.Context) { render(c, "demo") }
+func Demo() { render("demo") }

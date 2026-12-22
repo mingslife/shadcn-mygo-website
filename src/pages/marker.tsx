@@ -92,9 +92,9 @@ export function MarkerPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`components.Marker(c, components.MarkerDefault, func() {
-    components.MarkerIcon(c, checkIcon)
-    components.MarkerContent(c, "Explored 4 files")
+        code={`components.Marker(components.MarkerDefault, func() {
+    components.MarkerIcon(checkIcon)
+    components.MarkerContent("Explored 4 files")
 })`}
       />
 
@@ -277,8 +277,8 @@ export function MarkerPage() {
       />
       <CodeBlock
         lang="go"
-        code={`components.MarkerWith(c, components.MarkerProps{Href: "#"}, func() {
-    components.MarkerContent(c, "View the pull request")
+        code={`components.MarkerWith(components.MarkerProps{Href: "#"}, func() {
+    components.MarkerContent("View the pull request")
 })`}
       />
 
@@ -326,8 +326,8 @@ export function MarkerPage() {
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Marker / MarkerWith</h3>
       <p>
-        <code>Marker(c, v MarkerVariant, content func()) ui.Element</code> draws the row;{" "}
-        <code>MarkerWith(c, MarkerProps, content)</code> adds the props below.
+        <code>Marker(v MarkerVariant, content func()) ui.Element</code> draws the row;{" "}
+        <code>MarkerWith(MarkerProps, content)</code> adds the props below.
       </p>
       <ApiTable
         rows={[
@@ -341,12 +341,12 @@ export function MarkerPage() {
       />
       <h3>MarkerIcon</h3>
       <p>
-        <code>MarkerIcon(c, svg *ui.SVG) ui.Element</code> draws the decorative 16px glyph, hidden from assistive tech.
+        <code>MarkerIcon(svg *ui.SVG) ui.Element</code> draws the decorative 16px glyph, hidden from assistive tech.
       </p>
       <h3>MarkerContent / MarkerContentWith</h3>
       <p>
-        <code>MarkerContent(c, text string) ui.Element</code> draws the muted note;{" "}
-        <code>MarkerContentWith(c, text, MarkerContentProps)</code> adds <code>Shimmer</code> for streaming text.
+        <code>MarkerContent(text string) ui.Element</code> draws the muted note;{" "}
+        <code>MarkerContentWith(text, MarkerContentProps)</code> adds <code>Shimmer</code> for streaming text.
       </p>
       <ApiTable rows={[["Shimmer", "bool", "false"]]} />
     </DocsPage>

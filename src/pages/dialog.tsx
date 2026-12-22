@@ -49,14 +49,14 @@ export function DialogPage() {
       />
       <CodeBlock
         lang="go"
-        code={`trigger := components.Button(c, "Open", components.ButtonProps{Variant: components.ButtonOutline})
-open := ui.Local(trigger, "open", func() bool { return false })
-if trigger.Clicked() {
-    *open = true
-}
+        code={`trigger := components.Button("Open", components.ButtonProps{Variant: components.ButtonOutline})
+open := ui.NewSignal(false)
+trigger.OnClick(func() {
+    open.Set(true)
+})
 const title = "Are you absolutely sure?"
-components.Dialog(c, open, components.DialogProps{Title: title}, func() {
-    components.DialogHeader(c, title,
+components.Dialog(open, components.DialogProps{Title: title}, func() {
+    components.DialogHeader(title,
         "This action cannot be undone. This will permanently delete your account and remove your data from our servers.")
 })`}
       />
@@ -75,7 +75,7 @@ Dialog
       />
 
       <DocHeading id="custom-close-button">Custom Close Button</DocHeading>
-      <p>Add a custom close button in the footer by setting <code>*open = false</code> on click.</p>
+      <p>Add a custom close button in the footer by setting <code>open.Set(false)</code> on click.</p>
       <Example
         id="close-button-example"
         demo="dialog/close-button"
@@ -133,7 +133,7 @@ Dialog
 
       <DocHeading id="api-reference">API Reference</DocHeading>
       <p>
-        <code>components.Dialog</code> takes a pointer to the open flag and accepts the
+        <code>components.Dialog</code> takes the open signal and accepts the
         following <code>components.DialogProps</code>:
       </p>
       <ApiTable

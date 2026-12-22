@@ -19,10 +19,10 @@ func TestRTLLanguagesAndLayout(t *testing.T) {
 	// default desktop window size.
 	for _, size := range [][2]int{{638, 560}, {720, 300}, {320, 560}} {
 		t.Run(fmt.Sprint(size), func(t *testing.T) {
-			tt := ui.NewTester(func(c *ui.Context) {
-				theme.Apply(c)
-				view(c)
-			}, size[0], size[1])
+			tt := ui.NewTester(func() {
+				theme.Apply()
+				view()
+			}, float32(size[0]), float32(size[1]))
 			for i, index := range []int{1, 0, 2, 1} {
 				if i > 0 {
 					click(t, tt, rtlLanguages[[]int{1, 0, 2, 1}[i-1]])
@@ -53,10 +53,10 @@ func TestRTLLanguagesAndLayout(t *testing.T) {
 
 func TestRTLInteractions(t *testing.T) {
 	view, _ := registry.Get("sidebar/rtl")
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		view(c)
-	}, 638, 560)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		view()
+	}, float32(638), float32(560))
 	click(t, tt, "ملعب")
 	if tt.HasText("السجل") {
 		t.Fatal("Playground did not close")
@@ -79,7 +79,7 @@ func TestRTLInteractions(t *testing.T) {
 		t.Fatal("missing project action")
 	}
 	b := action.Bounds
-	tt.ClickAt(b.X+b.W/2, b.Y+b.H/2)
+	tt.ClickAt(ui.Point{X: b.X + b.W/2, Y: b.Y + b.H/2})
 	tt.Advance(200 * time.Millisecond)
 	menu, ok := tt.AccessByRole(ui.RoleMenu, "")
 	if !ok || menu.Bounds.X >= b.X {
@@ -96,10 +96,10 @@ func TestRTLInteractions(t *testing.T) {
 func TestCollapsedIconAlignment(t *testing.T) {
 	for _, language := range []int{1, 0, 2} {
 		t.Run(rtlLanguages[language], func(t *testing.T) {
-			tt := ui.NewTester(func(c *ui.Context) {
-				theme.Apply(c)
-				RTL(c)
-			}, 638, 560)
+			tt := ui.NewTester(func() {
+				theme.Apply()
+				RTL()
+			}, float32(638), float32(560))
 			if language != 1 {
 				click(t, tt, rtlLanguages[1])
 				click(t, tt, rtlLanguages[language])
@@ -131,10 +131,10 @@ func TestCollapsedIconAlignment(t *testing.T) {
 
 func TestRTLSwitchWhileCollapsedAndLTRMenu(t *testing.T) {
 	view, _ := registry.Get("sidebar/rtl")
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		view(c)
-	}, 638, 560)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		view()
+	}, float32(638), float32(560))
 	click(t, tt, "Toggle sidebar")
 	click(t, tt, rtlLanguages[1])
 	click(t, tt, rtlLanguages[0])
@@ -150,7 +150,7 @@ func TestRTLSwitchWhileCollapsedAndLTRMenu(t *testing.T) {
 		t.Fatal("missing LTR project action")
 	}
 	b := action.Bounds
-	tt.ClickAt(b.X+b.W/2, b.Y+b.H/2)
+	tt.ClickAt(ui.Point{X: b.X + b.W/2, Y: b.Y + b.H/2})
 	tt.Advance(200 * time.Millisecond)
 	menu, ok := tt.AccessByRole(ui.RoleMenu, "")
 	if !ok || menu.Bounds.X < b.X+b.W-1 {
@@ -166,10 +166,10 @@ func TestRTLSwitchWhileCollapsedAndLTRMenu(t *testing.T) {
 
 func TestRTLAccountMenuInShortWindow(t *testing.T) {
 	view, _ := registry.Get("sidebar/rtl")
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		view(c)
-	}, 720, 300)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		view()
+	}, float32(720), float32(300))
 	click(t, tt, "shadcn")
 	logout, ok := tt.Find("تسجيل الخروج")
 	if !ok || logout.Y < 0 || logout.Y+logout.H > 300 {

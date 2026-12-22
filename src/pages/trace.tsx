@@ -158,11 +158,11 @@ export function TracePage() {
       <p>Use a line for a single step, or a collapsible line for details.</p>
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"
 
-var open bool
-components.Trace(c, func() {
-    components.TraceLine(c, nil, "Searched for minimumReleaseAge", "", components.TraceDone)
-    components.TraceCollapsible(c, &open, nil, "Ran node --version", "", components.TraceDone, func() {
-        components.TraceLine(c, nil, "v24.18.0", "", components.TraceDone)
+open := ui.NewSignal(false)
+components.Trace(func() {
+    components.TraceLine(nil, "Searched for minimumReleaseAge", "", components.TraceDone)
+    components.TraceCollapsible(open, nil, "Ran node --version", "", components.TraceDone, func() {
+        components.TraceLine(nil, "v24.18.0", "", components.TraceDone)
     })
 })`} />
 
@@ -191,18 +191,18 @@ components.Trace(c, func() {
 
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Trace</h3>
-      <p><code>Trace(c, content)</code> stacks trace rows.</p>
+      <p><code>Trace(content)</code> stacks trace rows.</p>
       <h3>TraceLine</h3>
-      <p><code>TraceLine(c, icon, title, desc, status)</code> draws a single row.</p>
+      <p><code>TraceLine(icon, title, desc, status)</code> draws a single row.</p>
       <ApiTable rows={[
         ["icon", "*ui.SVG", "nil"],
         ["title, desc", "string", "—"],
         ["status", "TraceStatus", "TraceDone"],
       ]} />
       <h3>TraceCollapsible</h3>
-      <p><code>TraceCollapsible(c, open, icon, title, desc, status, content)</code> shows or hides nested content using the supplied state.</p>
+      <p><code>TraceCollapsible(open, icon, title, desc, status, content)</code> shows or hides nested content using the supplied state.</p>
       <ApiTable rows={[
-        ["open", "*bool", "—"],
+        ["open", "*ui.Signal[bool]", "—"],
         ["icon", "*ui.SVG", "nil"],
         ["title, desc", "string", "—"],
         ["status", "TraceStatus", "TraceDone"],

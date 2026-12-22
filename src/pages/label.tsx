@@ -48,8 +48,9 @@ export function LabelPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`label := components.Label(c, "Your email address", components.LabelProps{})
-field := components.Input(c, &email, components.InputProps{})
+        code={`email := ui.NewSignal("")
+label := components.Label("Your email address", components.LabelProps{})
+field := components.Input(email, components.InputProps{})
 components.LabelFor(label, field)`}
       />
 
@@ -60,8 +61,8 @@ components.LabelFor(label, field)`}
       </p>
       <CodeBlock
         lang="go"
-        code={`components.Field(c, components.FieldProps{Label: "Your email address"}, func() ui.Element {
-    return components.Input(c, &email, components.InputProps{})
+        code={`components.Field(components.FieldProps{Label: "Your email address"}, func() ui.Element {
+    return components.Input(email, components.InputProps{})
 })`}
       />
       <Example id="field-example" demo="field/demo" source={paymentSrc} height={850} scroll preview={<PaymentPreview />} />
@@ -86,7 +87,7 @@ components.LabelFor(label, field)`}
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Label</h3>
       <p>
-        <code>Label(c, text string, p LabelProps) ui.Element</code> draws a text-sm font-medium caption for a control.
+        <code>Label(text string, p LabelProps) ui.Element</code> draws a text-sm font-medium caption for a control.
       </p>
       <ApiTable
         rows={[

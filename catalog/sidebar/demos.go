@@ -1,22 +1,23 @@
 package sidebar
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
 )
 
 var (
-	collapsed   bool
-	playground  = true
-	models      bool
-	docs        bool
-	settings    bool
-	page        string
-	team        int
-	teamOpen    bool
-	userOpen    bool
-	projectOpen [3]bool
+	collapsed   = ui.NewSignal(false)
+	playground  = ui.NewSignal(true)
+	models      = ui.NewSignal(false)
+	docs        = ui.NewSignal(false)
+	settings    = ui.NewSignal(false)
+	page        = ui.NewSignal("")
+	team        = ui.NewSignal(0)
+	teamOpen    = ui.NewSignal(false)
+	userOpen    = ui.NewSignal(false)
+	projectOpen = [3]*ui.Signal[bool]{ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)}
 )
 
 var (
@@ -34,166 +35,172 @@ var (
 
 // Demo is shadcn's sidebar: the app switcher, collapsible menu groups, the
 // account button, and a content header whose trigger folds the column.
-func Demo(c *ui.Context) {
-	tk := theme.TokensOf(c)
-	props := components.SidebarProps{Collapsed: &collapsed}
-	components.SidebarShortcut(c, props)
+func Demo() {
+	tk := theme.TokensOf()
+	props := components.SidebarProps{Collapsed: collapsed}
+	components.SidebarShortcut(props)
 	teams := []struct{ name, plan string }{{"Acme Inc", "Enterprise"}, {"Acme Corp.", "Startup"}, {"Evil Corp.", "Free"}}
-	menu := func(label string, icon *ui.SVG, open *bool, subs []string) {
-		components.SidebarItem(c, label, components.SidebarItemProps{Icon: icon, Collapsed: &collapsed, Expanded: open})
-		if *open && !collapsed {
-			components.SidebarSub(c, func() {
+	menu := func(label string, icon *ui.SVG, open *ui.Signal[bool], subs []string) {
+		components.SidebarItem(label, components.SidebarItemProps{Icon: icon, Collapsed: collapsed, Expanded: open})
+		ui.Show(func() bool { return open.Get() && !collapsed.Get() }, func() {
+			components.SidebarSub(func() {
 				for _, s := range subs {
-					s := s
-					if _, chosen := components.SidebarSubItem(c, s, page == s); chosen {
-						page = s
-					}
+					components.SidebarSubItem(s, page.Get() == s).OnClick(func() {
+						page.Set(s)
+					})
 				}
 			})
-		}
+		})
 	}
-	ui.Column(c).Fill().Children(func() {
-		frame := ui.Row(c).FillWidth().Grow(1).Clip().Background(tk.Background)
+	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
+		frame := ui.Row().Style(style.Width(style.Fill), style.Grow(1), style.Overflow(style.Clip), style.Background(tk.Background))
 		frame.Children(func() {
-			components.Sidebar(c, props, func() {
-				components.SidebarHeader(c, func() {
-					row := ui.Row(c).AlignItems(ui.Center).Gap(8).FillWidth().
-						Radius(tk.Radius).Cursor(ui.CursorPointer).Role(ui.RoleButton).
-						Focusable().Label("Switch team")
-					if !collapsed {
-						row.Padding(4)
-						if row.Hovered() {
-							row.Background(tk.Muted)
+			components.Sidebar(props, func() {
+				ui.Dynamic(func() {
+					folded := collapsed.Get()
+					components.SidebarHeader(func() {
+						row := ui.Row().Style(style.Align(style.Center), style.Gap(8), style.Width(style.Fill), style.Radius(tk.Radius),
+							style.Cursor(style.CursorPointer), style.Hover(style.Background(tk.Muted))).Role(ui.RoleButton).
+							Focusable().Label("Switch team")
+						if folded {
+							row.Style(style.Justify(style.Center))
+						} else {
+							row.Style(style.Padding(4))
 						}
-					} else {
-						row.Justify(ui.Center)
-					}
-					row.Children(func() {
-						logo := ui.Row(c).Size(32, 32).Center().Radius(8).
-							Background(tk.Foreground).Shrink(0)
-						logo.Children(func() {
-							ui.Icon(c, gallery).FontSize(16).TextColor(tk.Sidebar)
-						})
-						if collapsed {
-							return
-						}
-						ui.Column(c).Gap(0).Grow(1).Children(func() {
-							ui.Text(c, teams[team].name).SingleLine().FontSize(14).
-								FontWeight(600).TextColor(tk.Foreground)
-							ui.Text(c, teams[team].plan).SingleLine().FontSize(12).
-								TextColor(tk.MutedForeground)
-						})
-						ui.Icon(c, upDown).FontSize(16).TextColor(tk.Foreground)
-					})
-					components.DropdownMenu(c, row, &teamOpen, components.DropdownMenuProps{Width: 224}, func() {
-						components.DropdownMenuLabel(c, "Teams")
-						for i, t := range teams {
-							if _, chosen := components.DropdownMenuItem(c, t.name, components.DropdownMenuItemProps{}); chosen {
-								team, teamOpen = i, false
-								c.Invalidate()
+						row.Children(func() {
+							logo := ui.Row().Style(style.Width(32), style.Height(32), style.Align(style.Center), style.Justify(style.Center), style.Radius(8), style.Background(tk.Foreground), style.NoShrink(true))
+							logo.Children(func() {
+								ui.Icon(gallery).Style(style.FontSize(16), style.TextColor(tk.Sidebar))
+							})
+							if folded {
+								return
 							}
-						}
-						components.DropdownMenuSeparator(c)
-						if _, chosen := components.DropdownMenuItem(c, "Add team", components.DropdownMenuItemProps{}); chosen {
-							teamOpen = false
-						}
-					})
-				})
-				components.SidebarContent(c, func() {
-					components.SidebarGroup(c, "Platform", func() {
-						menu("Playground", terminal, &playground,
-							[]string{"History", "Starred", "Settings"})
-						menu("Models", bot, &models,
-							[]string{"Genesis", "Explorer", "Quantum"})
-						menu("Documentation", book, &docs,
-							[]string{"Introduction", "Get Started", "Tutorials", "Changelog"})
-						menu("Settings", sliders, &settings,
-							[]string{"General", "Team", "Billing", "Limits"})
-					}, &collapsed)
-					if !collapsed {
-						components.SidebarGroup(c, "Projects", func() {
-							projects := []struct {
-								name string
-								icon *ui.SVG
-							}{
-								{"Design Engineering", frameIcon}, {"Sales & Marketing", pie}, {"Travel", mapIcon},
-							}
-							for i, project := range projects {
-								i, project := i, project
-								ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {
-									item, chosen := components.SidebarItem(c, project.name, components.SidebarItemProps{Icon: project.icon, Active: page == project.name})
-									item.Grow(1).MinWidth(0)
-									if chosen {
-										page = project.name
-									}
-									action := ui.Row(c).Size(28, 28).Center().Shrink(0).Cursor(ui.CursorPointer).
-										Role(ui.RoleButton).Focusable().Label("More " + project.name)
-									if action.Hovered() {
-										action.Background(tk.Accent).Radius(tk.Radius - 4)
-									}
-									action.Children(func() { ui.Icon(c, moreIcon).FontSize(16).TextColor(tk.Foreground) })
-									components.DropdownMenu(c, action, &projectOpen[i], components.DropdownMenuProps{Width: 192}, func() {
-										for _, label := range []string{"View Project", "Share Project", "Delete Project"} {
-											if _, chosen := components.DropdownMenuItem(c, label, components.DropdownMenuItemProps{}); chosen {
-												page, projectOpen[i] = project.name, false
-											}
-										}
-									})
+							ui.Column().Style(style.Gap(0), style.Grow(1)).Children(func() {
+								ui.Text(teams[team.Get()].name).Style(style.SingleLine(true), style.FontSize(14), style.FontWeight(600), style.TextColor(tk.Foreground))
+								ui.Text(teams[team.Get()].plan).Style(style.SingleLine(true), style.FontSize(12), style.TextColor(tk.MutedForeground))
+							})
+							ui.Icon(upDown).Style(style.FontSize(16), style.TextColor(tk.Foreground))
+						})
+						components.DropdownMenu(row, teamOpen, components.DropdownMenuProps{Width: 224}, func() {
+							components.DropdownMenuLabel("Teams")
+							for i, t := range teams {
+								i := i
+								components.DropdownMenuItem(t.name, components.DropdownMenuItemProps{}).OnClick(func() {
+									team.Set(i)
+									teamOpen.Set(false)
 								})
 							}
-							components.SidebarItem(c, "More", components.SidebarItemProps{Icon: moreIcon})
+							components.DropdownMenuSeparator()
+							components.DropdownMenuItem("Add team", components.DropdownMenuItemProps{}).OnClick(func() {
+								teamOpen.Set(false)
+							})
 						})
-					}
-				})
-				components.SidebarFooter(c, func() {
-					row := ui.Row(c).AlignItems(ui.Center).Gap(8).FillWidth().
-						Radius(tk.Radius).Cursor(ui.CursorPointer).Role(ui.RoleButton).
-						Focusable().Label("Open account menu")
-					if !collapsed {
-						row.Padding(4)
-						if row.Hovered() {
-							row.Background(tk.Muted)
-						}
-					} else {
-						row.Justify(ui.Center)
-					}
-					row.Children(func() {
-						avatar := ui.Row(c).Size(32, 32).Center().Radius(8).
-							Background(tk.Muted).Shrink(0)
-						avatar.Children(func() {
-							ui.Text(c, "CN").FontSize(11).FontWeight(600).
-								TextColor(tk.MutedForeground)
-						})
-						if collapsed {
-							return
-						}
-						ui.Column(c).Gap(0).Grow(1).Children(func() {
-							ui.Text(c, "shadcn").SingleLine().FontSize(14).
-								FontWeight(600).TextColor(tk.Foreground)
-							ui.Text(c, "m@example.com").SingleLine().FontSize(12).
-								TextColor(tk.MutedForeground)
-						})
-						ui.Icon(c, upDown).FontSize(16).TextColor(tk.Foreground)
 					})
-					components.DropdownMenu(c, row, &userOpen, components.DropdownMenuProps{Width: 224, AlignEnd: true}, func() {
-						components.DropdownMenuLabel(c, "shadcn  ·  m@example.com")
-						components.DropdownMenuSeparator(c)
-						for _, label := range []string{"Upgrade to Pro", "Account", "Billing", "Notifications", "Log out"} {
-							if _, chosen := components.DropdownMenuItem(c, label, components.DropdownMenuItemProps{}); chosen {
-								page, userOpen = label, false
-							}
+					components.SidebarContent(func() {
+						components.SidebarGroup("Platform", func() {
+							menu("Playground", terminal, playground,
+								[]string{"History", "Starred", "Settings"})
+							menu("Models", bot, models,
+								[]string{"Genesis", "Explorer", "Quantum"})
+							menu("Documentation", book, docs,
+								[]string{"Introduction", "Get Started", "Tutorials", "Changelog"})
+							menu("Settings", sliders, settings,
+								[]string{"General", "Team", "Billing", "Limits"})
+						}, collapsed)
+						if !folded {
+							components.SidebarGroup("Projects", func() {
+								projects := []struct {
+									name string
+									icon *ui.SVG
+								}{
+									{"Design Engineering", frameIcon}, {"Sales & Marketing", pie}, {"Travel", mapIcon},
+								}
+								for i, project := range projects {
+									i, project := i, project
+									ui.Row().Style(style.Width(style.Fill), style.Align(style.Center)).Children(func() {
+										components.SidebarItem(project.name, components.SidebarItemProps{Icon: project.icon, Active: page.Get() == project.name}).OnClick(func() {
+											page.Set(project.name)
+										}).Style(style.Grow(1)).Style(style.MinWidth(0))
+										action := ui.Row().Style(style.Width(28), style.Height(28), style.Align(style.Center), style.Justify(style.Center),
+											style.NoShrink(true), style.Cursor(style.CursorPointer), style.Hover(style.Background(tk.Accent)), style.Radius(tk.Radius-4)).
+											Role(ui.RoleButton).Focusable().Label("More " + project.name)
+										action.Children(func() {
+											ui.Icon(moreIcon).Style(style.FontSize(16), style.TextColor(tk.Foreground))
+										})
+										components.DropdownMenu(action, projectOpen[i], components.DropdownMenuProps{Width: 192}, func() {
+											for _, label := range []string{"View Project", "Share Project", "Delete Project"} {
+												components.DropdownMenuItem(label, components.DropdownMenuItemProps{}).OnClick(func() {
+													page.Set(project.name)
+													projectOpen[i].Set(false)
+												})
+											}
+										})
+									})
+								}
+								components.SidebarItem("More", components.SidebarItemProps{Icon: moreIcon})
+							})
 						}
+					})
+					components.SidebarFooter(func() {
+						row := ui.Row().Style(style.Align(style.Center), style.Gap(8), style.Width(style.Fill), style.Radius(tk.Radius),
+							style.Cursor(style.CursorPointer), style.Hover(style.Background(tk.Muted))).Role(ui.RoleButton).
+							Focusable().Label("Open account menu")
+						if folded {
+							row.Style(style.Justify(style.Center))
+						} else {
+							row.Style(style.Padding(4))
+						}
+						row.Children(func() {
+							avatar := ui.Row().Style(style.Width(32), style.Height(32), style.Align(style.Center), style.Justify(style.Center), style.Radius(8), style.Background(tk.Muted), style.NoShrink(true))
+							avatar.Children(func() {
+								ui.Text("CN").Style(style.FontSize(11), style.FontWeight(600), style.TextColor(tk.MutedForeground))
+							})
+							if folded {
+								return
+							}
+							ui.Column().Style(style.Gap(0), style.Grow(1)).Children(func() {
+								ui.Text("shadcn").Style(style.SingleLine(true), style.FontSize(14), style.FontWeight(600), style.TextColor(tk.Foreground))
+								ui.Text("m@example.com").Style(style.SingleLine(true), style.FontSize(12), style.TextColor(tk.MutedForeground))
+							})
+							ui.Icon(upDown).Style(style.FontSize(16), style.TextColor(tk.Foreground))
+						})
+						components.DropdownMenu(row, userOpen, components.DropdownMenuProps{Width: 224, AlignEnd: true}, func() {
+							components.DropdownMenuLabel("shadcn  ·  m@example.com")
+							components.DropdownMenuSeparator()
+							for _, label := range []string{"Upgrade to Pro", "Account", "Billing", "Notifications", "Log out"} {
+								label := label
+								components.DropdownMenuItem(label, components.DropdownMenuItemProps{}).OnClick(func() {
+									page.Set(label)
+									userOpen.Set(false)
+								})
+							}
+						})
 					})
 				})
 			})
 			// The official preview leaves the inset empty except for its trigger.
-			ui.Column(c).Grow(1).FillHeight().Children(func() {
-				head := ui.Row(c).AlignItems(ui.Center).Gap(8).Height(64).
-					PaddingX(16).FillWidth().Shrink(0)
+			ui.Column().Style(style.Grow(1), style.Height(style.Fill)).Children(func() {
+				head := ui.Row().Style(style.Align(style.Center), style.Gap(8), style.Height(64), style.Padding(0, 16, 0, 16), style.Width(style.Fill), style.NoShrink(true))
 				head.Children(func() {
-					components.SidebarTrigger(c, props)
+					components.SidebarTrigger(props)
 				})
 			})
 		})
 	})
+}
+
+// resetDemo restores the sidebar demo's signals for a fresh test.
+func resetDemo() {
+	collapsed.Set(false)
+	playground.Set(true)
+	models.Set(false)
+	docs.Set(false)
+	settings.Set(false)
+	page.Set("")
+	team.Set(0)
+	teamOpen.Set(false)
+	userOpen.Set(false)
+	for _, p := range projectOpen {
+		p.Set(false)
+	}
 }

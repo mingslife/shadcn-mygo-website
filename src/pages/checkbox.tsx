@@ -108,21 +108,21 @@ export function CheckboxPage() {
       />
       <CodeBlock
         lang="go"
-        code={`var accept bool
-components.Checkbox(c, &accept, components.CheckboxProps{})`}
+        code={`accept := ui.NewSignal(false)
+components.Checkbox(accept, components.CheckboxProps{})`}
       />
 
       <DocHeading id="checked-state">Checked State</DocHeading>
       <p>
-        The checkbox binds to your <code>bool</code> — the pointer is the controlled
-        state: read it each frame, write it to set the state.
+        The checkbox binds to your <code>*ui.Signal[bool]</code>: the pointer is the controlled
+        checkbox — read the signal to render the state, set it to change it.
       </p>
       <CodeBlock
         lang="go"
-        code={`var accept bool
-components.Checkbox(c, &accept, components.CheckboxProps{})
+        code={`accept := ui.NewSignal(false)
+components.Checkbox(accept, components.CheckboxProps{})
 // Write to control the state from elsewhere.
-accept = true`}
+accept.Set(true)`}
       />
 
       <DocHeading id="invalid-state">Invalid State</DocHeading>
@@ -269,11 +269,11 @@ accept = true`}
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Checkbox</h3>
       <p>
-        The 16×16 box bound to your <code>*bool</code>; a click flips it.
+        The 16×16 box bound to your <code>*ui.Signal[bool]</code>; a click flips it.
       </p>
       <ApiTable
         rows={[
-          ["checked", "*bool", "—"],
+          ["checked", "*ui.Signal[bool]", "—"],
           ["Disabled", "bool", "false"],
           ["Invalid", "bool", "false"],
           ["Title", "string", '""'],

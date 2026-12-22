@@ -50,7 +50,7 @@ export function SkeletonPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`components.Skeleton(c).Height(20).Width(100).Radius(999)`}
+        code={`components.Skeleton().Style(s.Height(20), s.Width(100), s.Radius(999))`}
       />
 
       <DocHeading id="avatar">Avatar</DocHeading>

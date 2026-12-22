@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -13,15 +14,16 @@ func testDemo(t *testing.T, name string) *ui.Tester {
 	t.Helper()
 	d := demos[name]
 	d.state.Reset(d.saved)
-	d.message, d.open = "", false
+	d.message.Set("")
+	d.open.Set(false)
 	view, ok := registry.Get("questionnaire/" + name)
 	if !ok {
 		t.Fatalf("unregistered demo %s", name)
 	}
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { view(c) })
-	}, 720, 700)
+	return ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { view() })
+	}, float32(720), float32(700))
 }
 
 func click(t *testing.T, tt *ui.Tester, text string) {
@@ -39,7 +41,7 @@ func TestRegisteredDemos(t *testing.T) {
 			if name == "dialog" {
 				click(t, tt, "Open clarification")
 			}
-			if !tt.HasText(demos[name].questions[demos[name].state.Index].Title) {
+			if !tt.HasText(demos[name].questions[demos[name].state.Index.Get()].Title) {
 				t.Fatal("question not rendered")
 			}
 			if name == "dialog" {
@@ -66,11 +68,12 @@ func TestExamplesFitDocumentationPreviews(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			d := demos[tc.name]
 			d.state.Reset(d.saved)
-			d.message, d.open = "", false
-			tt := ui.NewTester(func(c *ui.Context) {
-				theme.Apply(c)
-				ui.Column(c).Fill().Center().Gap(12).Padding(20).Children(func() { render(c, tc.name) })
-			}, 638, tc.height)
+			d.message.Set("")
+			d.open.Set(false)
+			tt := ui.NewTester(func() {
+				theme.Apply()
+				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Gap(12), s.Padding(20)).Children(func() { render(tc.name) })
+			}, float32(638), float32(tc.height))
 			if tc.name == "dialog" {
 				click(t, tt, "Open clarification")
 			}
@@ -122,14 +125,14 @@ func TestResumeAndDialog(t *testing.T) {
 	tt := testDemo(t, "resume")
 	click(t, tt, "Perform a manual smoke test")
 	click(t, tt, "Reset changes")
-	if len(demos["resume"].state.Answers[1]) != 2 || demos["resume"].state.Index != 1 {
+	if answers := demos["resume"].state.Answers.Get(); len(answers[1]) != 2 || demos["resume"].state.Index.Get() != 1 {
 		t.Fatal("saved state not restored")
 	}
 
 	tt = testDemo(t, "dialog")
 	click(t, tt, "Open clarification")
 	click(t, tt, "Cancel")
-	if demos["dialog"].open {
+	if demos["dialog"].open.Get() {
 		t.Fatal("cancel did not close dialog")
 	}
 	click(t, tt, "Open clarification")
@@ -137,7 +140,7 @@ func TestResumeAndDialog(t *testing.T) {
 	click(t, tt, "Next")
 	click(t, tt, "Targeted tests")
 	click(t, tt, "Send answer")
-	if demos["dialog"].open || demos["dialog"].message == "" {
+	if demos["dialog"].open.Get() || demos["dialog"].message.Get() == "" {
 		t.Fatal("dialog submit did not close and save")
 	}
 }
@@ -167,8 +170,8 @@ func TestDialogFooterAndBlankPanel(t *testing.T) {
 	if footer.R >= body.R && footer.G >= body.G && footer.B >= body.B {
 		t.Fatalf("footer background is not shaded: footer=%v body=%v", footer, body)
 	}
-	tt.ClickAt(panel.Bounds.X+8, panel.Bounds.Y+panel.Bounds.H/2)
-	if !demos["dialog"].open {
+	tt.ClickAt(ui.Point{X: panel.Bounds.X + 8, Y: panel.Bounds.Y + panel.Bounds.H/2})
+	if !demos["dialog"].open.Get() {
 		t.Fatal("clicking empty dialog space dismissed it")
 	}
 	click(t, tt, "Component only")
@@ -183,11 +186,11 @@ func TestShortcutsAndNavigationState(t *testing.T) {
 	tt := testDemo(t, "shortcuts")
 	click(t, tt, "numbers")
 	tt.Key(0, ui.Key2)
-	if got := demos["shortcuts"].state.Answers[0]; len(got) != 1 || got[0] != 1 {
+	if got := demos["shortcuts"].state.Answers.Get()[0]; len(got) != 1 || got[0] != 1 {
 		t.Fatalf("number shortcut: %v", got)
 	}
 	click(t, tt, "Confirm action")
-	if demos["shortcuts"].message == "" {
+	if demos["shortcuts"].message.Get() == "" {
 		t.Fatal("shortcut answer was not submitted")
 	}
 
@@ -202,7 +205,7 @@ func TestShortcutsAndNavigationState(t *testing.T) {
 		t.Fatal("answered navigation should be enabled")
 	}
 	click(t, tt, "Next")
-	if demos["navigation-state"].state.Index != 1 {
+	if demos["navigation-state"].state.Index.Get() != 1 {
 		t.Fatal("answered navigation did not advance")
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -16,14 +17,14 @@ func preview(t *testing.T, name string) *ui.Tester {
 	if !ok {
 		t.Fatalf("example %q not registered", name)
 	}
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
+	return ui.NewTester(func() {
+		theme.Apply()
 		if name == "rtl" {
-			view(c)
+			view()
 		} else {
-			ui.Column(c).Fill().Center().Children(func() { view(c) })
+			ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() { view() })
 		}
-	}, 1000, 800)
+	}, float32(1000), float32(800))
 }
 
 func click(t *testing.T, tt *ui.Tester, label string) {
@@ -53,10 +54,10 @@ func TestExamples(t *testing.T) {
 }
 
 func TestDemoFitsPreview(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Gap(12).Padding(20).Children(func() { Demo(c) })
-	}, 638, 560)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Gap(12), s.Padding(20)).Children(func() { Demo() })
+	}, float32(638), float32(560))
 	click(t, tt, "Open popover")
 	tt.Advance(150 * time.Millisecond)
 	panel, ok := tt.AccessByRole(ui.RolePopup, "")
@@ -76,10 +77,10 @@ func TestDemoFitsPreview(t *testing.T) {
 }
 
 func TestDemoScrollsInSmallPreview(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Gap(12).Padding(20).Children(func() { Demo(c) })
-	}, 638, 400)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Gap(12), s.Padding(20)).Children(func() { Demo() })
+	}, float32(638), float32(400))
 	click(t, tt, "Open popover")
 	tt.Advance(150 * time.Millisecond)
 	panel, ok := tt.AccessByRole(ui.RolePopup, "")
@@ -87,7 +88,7 @@ func TestDemoScrollsInSmallPreview(t *testing.T) {
 		t.Fatal("missing popup")
 	}
 	r := panel.Bounds
-	tt.Scroll(r.X+r.W/2, r.Y+r.H/2, 0, 400)
+	tt.Scroll(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0, 400)
 	tt.Advance(150 * time.Millisecond)
 	field, ok := tt.AccessByRole(ui.RoleTextField, "Max. height")
 	if !ok || field.Bounds.H < 32 {
@@ -104,10 +105,10 @@ func TestDemoFocusRingIsNotClipped(t *testing.T) {
 
 func testDemoFocusRing(t *testing.T, height int) {
 	t.Helper()
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Gap(12).Padding(20).Children(func() { Demo(c) })
-	}, 638, height)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Gap(12), s.Padding(20)).Children(func() { Demo() })
+	}, float32(638), float32(height))
 	click(t, tt, "Open popover")
 	tt.Advance(200 * time.Millisecond)
 	panel, ok := tt.AccessByRole(ui.RolePopup, "")
@@ -115,7 +116,7 @@ func testDemoFocusRing(t *testing.T, height int) {
 		t.Fatal("missing popup")
 	}
 	p := panel.Bounds
-	tt.Scroll(p.X+p.W/2, p.Y+p.H/2, 0, 400)
+	tt.Scroll(ui.Point{X: p.X + p.W/2, Y: p.Y + p.H/2}, 0, 400)
 	tt.Advance(200 * time.Millisecond)
 	field, ok := tt.AccessByRole(ui.RoleTextField, "Max. height")
 	if !ok {
@@ -134,7 +135,7 @@ func testDemoFocusRing(t *testing.T, height int) {
 		c := before.RGBAAt(p[0], p[1])
 		colors[i] = [4]uint8{c.R, c.G, c.B, c.A}
 	}
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Advance(200 * time.Millisecond)
 	after := tt.Image()
 	for i, p := range points {
@@ -179,8 +180,8 @@ func TestAlignmentExamples(t *testing.T) {
 	tt := preview(t, "alignments")
 	for _, test := range []struct {
 		trigger, content string
-		align            ui.Align
-	}{{"Start", "Aligned to start", ui.Start}, {"Center", "Aligned to center", ui.Center}, {"End", "Aligned to end", ui.End}} {
+		align            s.Alignment
+	}{{"Start", "Aligned to start", s.Start}, {"Center", "Aligned to center", s.Center}, {"End", "Aligned to end", s.End}} {
 		click(t, tt, test.trigger)
 		if !tt.HasText(test.content) {
 			t.Fatalf("missing %q", test.content)
@@ -197,9 +198,9 @@ func TestAlignmentExamples(t *testing.T) {
 		}
 		x := panel.Bounds.X
 		switch test.align {
-		case ui.Center:
+		case s.Center:
 			x += panel.Bounds.W/2 - trigger.W/2
-		case ui.End:
+		case s.End:
 			x += panel.Bounds.W - trigger.W
 		}
 		if x < trigger.X-1 || x > trigger.X+1 {

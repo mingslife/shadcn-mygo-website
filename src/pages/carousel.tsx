@@ -86,12 +86,12 @@ export function CarouselPage() {
       />
       <CodeBlock
         lang="go"
-        code={`var index int
-p := components.CarouselProps{Index: &index, Width: 260, Height: 260}
-ui.Row(c).Center().Gap(12).Children(func() {
-    components.CarouselPrev(c, p, len(slides))
-    components.Carousel(c, p, slides) // []func(), one per slide
-    components.CarouselNext(c, p, len(slides))
+        code={`index := ui.NewSignal(0)
+p := components.CarouselProps{Index: index, Width: 260, Height: 260}
+ui.Row().Style(s.Align(s.Center), s.Justify(s.Center), s.Gap(12)).Children(func() {
+    components.CarouselPrev(p, len(slides))
+    components.Carousel(p, slides) // []func(), one per slide
+    components.CarouselNext(p, len(slides))
 })`}
       />
 
@@ -132,7 +132,7 @@ ui.Row(c).Center().Gap(12).Children(func() {
       <CodeBlock
         lang="go"
         code={`// Two slides per view, as basis-1/2.
-p := components.CarouselProps{Index: &index, Width: 336, Height: 172, Visible: 2}`}
+p := components.CarouselProps{Index: index, Width: 336, Height: 172, Visible: 2}`}
       />
 
       <DocHeading id="spacing">Spacing</DocHeading>
@@ -181,7 +181,7 @@ p := components.CarouselProps{Index: &index, Width: 336, Height: 172, Visible: 2
       />
       <CodeBlock
         lang="go"
-        code={`p := components.CarouselProps{Index: &index, Width: 260, Height: 270, Visible: 2, Vertical: true}`}
+        code={`p := components.CarouselProps{Index: index, Width: 260, Height: 270, Visible: 2, Vertical: true}`}
       />
 
       <DocHeading id="options">Options</DocHeading>
@@ -191,12 +191,12 @@ p := components.CarouselProps{Index: &index, Width: 336, Height: 172, Visible: 2
       </p>
       <CodeBlock
         lang="go"
-        code={`p := components.CarouselProps{Index: &index, Loop: true}`}
+        code={`p := components.CarouselProps{Index: index, Loop: true}`}
       />
 
       <DocHeading id="api">API</DocHeading>
       <p>
-        The caller&apos;s <code>Index</code> is the API state: read it for the selected
+        The caller&apos;s <code>Index</code> signal is the API state: read it with <code>.Get()</code> for the selected
         snap, as <code>api.selectedScrollSnap()</code>.
       </p>
       <Example
@@ -218,21 +218,21 @@ p := components.CarouselProps{Index: &index, Width: 336, Height: 172, Visible: 2
 
       <DocHeading id="events">Events</DocHeading>
       <p>
-        The second result of <code>CarouselPrev</code> / <code>CarouselNext</code> reports
-        a step in this frame, as Embla&apos;s <code>select</code> event: react to it where
-        the arrows are built.
+        The arrows write to <code>Index</code>; react to a change with{" "}
+        <code>ui.Watch</code> or <code>ui.Dynamic</code>, as without Embla&apos;s{" "}
+        <code>select</code> event.
       </p>
       <CodeBlock
         lang="go"
-        code={`if _, stepped := components.CarouselNext(c, p, len(slides)); stepped {
+        code={`ui.Watch(func() int { return index.Get() }, func(next, prev int) {
     // Do something on select.
-}`}
+})`}
       />
 
       <DocHeading id="plugins">Plugins</DocHeading>
       <p>
         Drive the index from a timer to autoplay, as the Autoplay plugin: step every 2 s
-        with <code>c.After</code>, pausing while the pointer rests on the carousel.
+        with <code>ui.Current().After(d, fn)</code>, pausing while the pointer rests on the carousel.
       </p>
       <Example
         id="plugins-example"
@@ -276,7 +276,7 @@ p := components.CarouselProps{Index: &index, Width: 336, Height: 172, Visible: 2
       </p>
       <ApiTable
         rows={[
-          ["Index", "*int", "—"],
+          ["Index", "*ui.Signal[int]", "—"],
           ["Width", "float32", "320"],
           ["Height", "float32", "180"],
           ["Visible", "int", "0 (1)"],

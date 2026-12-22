@@ -1,6 +1,7 @@
 package card
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -17,29 +18,27 @@ var terms = []string{
 
 // EdgeToEdge runs the terms block to the card's edges, as
 // -mx-(--card-spacing) with -mb on the Content above a footer.
-func EdgeToEdge(c *ui.Context) {
-	tk := theme.TokensOf(c)
-	card := components.Card(c, func() {
-		components.CardHeader(c, "Terms of Service", "Review the terms before accepting the agreement.")
+func EdgeToEdge() {
+	tk := theme.TokensOf()
+	card := components.Card(func() {
+		components.CardHeader("Terms of Service", "Review the terms before accepting the agreement.")
 		// -mb-(--card-spacing): the block touches the footer, no section gap.
-		components.CardContentEdge(c, func() {
-			ui.Scroll(c).TrackScroll(&termsScroll).Height(192).FillWidth().MarginBottom(-16).
-				Background(theme.Over(tk.Background, tk.Muted.Alpha(0.5))).
-				BorderWidth(1, 0, 0, 0).BorderColor(tk.Border).
+		components.CardContentEdge(func() {
+			ui.ScrollView().TrackScroll(&termsScroll).Style(s.Height(192), s.Width(s.Fill), s.Margin(0, 0, -16, 0), s.Background(theme.Over(tk.Background, tk.Muted.Alpha(0.5))), s.BorderColor(tk.Border), s.BorderWidth(1, 0, 0, 0)).
 				Children(func() {
-					ui.Column(c).Gap(16).Padding(16).FillWidth().Children(func() {
+					ui.Column().Style(s.Gap(16), s.Padding(16), s.Width(s.Fill)).Children(func() {
 						for _, p := range terms {
-							ui.Text(c, p).FontSize(14).LineHeight(1.6)
+							ui.Text(p).Style(s.FontSize(14), s.LineHeight(1.6))
 						}
 					})
 				})
 		})
-		components.CardFooterCorners(c, components.CardFooter(c, func() {
-			ui.Row(c).Gap(8).FillWidth().Justify(ui.End).Children(func() {
-				components.Button(c, "Decline", components.ButtonProps{Variant: components.ButtonOutline})
-				components.Button(c, "Accept", components.ButtonProps{})
+		components.CardFooterCorners(components.CardFooter(func() {
+			ui.Row().Style(s.Gap(8), s.Width(s.Fill), s.Justify(s.End)).Children(func() {
+				components.Button("Decline", components.ButtonProps{Variant: components.ButtonOutline})
+				components.Button("Accept", components.ButtonProps{})
 			})
-		})).FillWidth()
+		})).Style(s.Width(s.Fill))
 	})
-	components.CardWithFooter(c, card).Width(384)
+	components.CardWithFooter(card).Style(s.Width(384))
 }

@@ -66,10 +66,10 @@ export function AccordionPage() {
       />
       <CodeBlock
         lang="go"
-        code={`var shipping, returns bool
-components.Accordion(c, []components.AccordionItem{
-    {Title: "What are your shipping options?", Open: &shipping},
-    {Title: "What is your return policy?", Open: &returns},
+        code={`shipping, returns := ui.NewSignal(true), ui.NewSignal(false)
+components.Accordion([]components.AccordionItem{
+    {Title: "What are your shipping options?", Open: shipping},
+    {Title: "What is your return policy?", Open: returns},
 }, func(i int) { /* panel of section i */ })`}
       />
 
@@ -116,7 +116,7 @@ components.Accordion(c, []components.AccordionItem{
 
       <DocHeading id="multiple">Multiple</DocHeading>
       <p>
-        Each item owns its <code>Open</code> flag, so multiple items can be open at the same
+        Each item owns its <code>Open</code> signal, so multiple items can be open at the same
         time.
       </p>
       <Example
@@ -258,7 +258,7 @@ components.Accordion(c, []components.AccordionItem{
 
       <DocHeading id="api-reference">API Reference</DocHeading>
       <p>
-        Each <code>Item</code> owns its <code>Open</code> flag, so several sections may open at
+        Each <code>Item</code> owns its <code>Open</code> signal, so several sections may open at
         once (shadcn&apos;s <code>type=&quot;multiple&quot;</code>);{" "}
         <code>components.AccordionSingle</code> keeps one section open at a time, closing the
         others as one opens.

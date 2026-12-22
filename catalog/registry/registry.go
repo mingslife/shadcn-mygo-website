@@ -5,20 +5,18 @@ package registry
 import (
 	"fmt"
 	"sort"
-
-	"github.com/egoist/mygo/ui"
 )
 
-var demos = map[string]func(c *ui.Context){}
+var demos = map[string]func(){}
 
-func Add(name string, view func(c *ui.Context)) {
+func Add(name string, view func()) {
 	if _, ok := demos[name]; ok {
 		panic(fmt.Sprintf("registry: demo %q added twice", name))
 	}
 	demos[name] = view
 }
 
-func Get(name string) (func(c *ui.Context), bool) {
+func Get(name string) (func(), bool) {
 	v, ok := demos[name]
 	return v, ok
 }

@@ -1,6 +1,7 @@
 package input
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	inputui "github.com/mingslife/shadcn-mygo/components/input"
@@ -17,259 +18,270 @@ var infoIcon = svg(`<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d
 
 // per-demo state
 var (
-	demoKey               string
-	basicText             string
-	username              string
-	groupName, groupEmail string
-	disabledEmail         string
-	invalidText           string
-	picture               string
-	inlineQuery           string
-	firstName, lastName   string
-	requiredText          string
-	webhook               string
-	groupURL              string
-	bgQuery               string
-	formName, formEmail   string
-	formPhone, formAddr   string
-	formCountry           = "us"
-	formMessage           string
-	groupMessage          string
-	rtlKey                string
-	rtlLanguage           = "Arabic (العربية)"
+	demoKey               = ui.NewSignal("")
+	basicText             = ui.NewSignal("")
+	username              = ui.NewSignal("")
+	groupName, groupEmail = ui.NewSignal(""), ui.NewSignal("")
+	disabledEmail         = ui.NewSignal("")
+	invalidText           = ui.NewSignal("")
+	picture               = ui.NewSignal("")
+	inlineQuery           = ui.NewSignal("")
+	firstName, lastName   = ui.NewSignal(""), ui.NewSignal("")
+	requiredText          = ui.NewSignal("")
+	webhook               = ui.NewSignal("")
+	groupURL              = ui.NewSignal("")
+	bgQuery               = ui.NewSignal("")
+	formName, formEmail   = ui.NewSignal(""), ui.NewSignal("")
+	formPhone, formAddr   = ui.NewSignal(""), ui.NewSignal("")
+	formCountry           = ui.NewSignal("us")
+	formMessage           = ui.NewSignal("")
+	groupMessage          = ui.NewSignal("")
+	rtlKey                = ui.NewSignal("")
+	rtlLanguage           = ui.NewSignal("Arabic (العربية)")
 )
 
-func previewWidth(c *ui.Context, maxWidth float32) float32 {
-	w, _ := c.Size()
+func previewWidth(maxWidth float32) float32 {
+	w := ui.Current().Size().Get().Width
 	return min(maxWidth, max(1, w-40))
 }
 
 // Demo is the docs' hero: an API key field with label and description.
-func Demo(c *ui.Context) {
-	components.Field(c, components.FieldProps{
+func Demo() {
+	components.Field(components.FieldProps{
 		Label:       "API Key",
 		Description: "Your API key is encrypted and stored securely.",
 	}, func() ui.Element {
-		return inputui.Input(c, &demoKey, inputui.Props{Placeholder: "sk-...", Password: true}).Width(previewWidth(c, 320))
-	}).Width(previewWidth(c, 320))
+		return inputui.Input(demoKey, inputui.Props{Placeholder: "sk-...", Password: true}).Style(s.Width(previewWidth(320)))
+	}).Style(s.Width(previewWidth(320)))
 }
 
-func Basic(c *ui.Context) {
-	inputui.Input(c, &basicText, inputui.Props{Placeholder: "Enter text"}).Width(previewWidth(c, 320))
+func Basic() {
+	inputui.Input(basicText, inputui.Props{Placeholder: "Enter text"}).Style(s.Width(previewWidth(320)))
 }
 
-func Field(c *ui.Context) {
-	components.Field(c, components.FieldProps{
+func Field() {
+	components.Field(components.FieldProps{
 		Label:       "Username",
 		Description: "Choose a unique username for your account.",
 	}, func() ui.Element {
-		return inputui.Input(c, &username, inputui.Props{Placeholder: "Enter your username"}).Width(previewWidth(c, 320))
-	}).Width(previewWidth(c, 320))
+		return inputui.Input(username, inputui.Props{Placeholder: "Enter your username"}).Style(s.Width(previewWidth(320)))
+	}).Style(s.Width(previewWidth(320)))
 }
 
-func FieldGroup(c *ui.Context) {
-	ui.Column(c).Width(previewWidth(c, 320)).Children(func() {
-		components.FieldGroup(c, func() {
-			components.Field(c, components.FieldProps{Label: "Name"}, func() ui.Element {
-				return inputui.Input(c, &groupName, inputui.Props{Placeholder: "Jordan Lee"})
+func FieldGroup() {
+	ui.Column().Style(s.Width(previewWidth(320))).Children(func() {
+		components.FieldGroup(func() {
+			components.Field(components.FieldProps{Label: "Name"}, func() ui.Element {
+				return inputui.Input(groupName, inputui.Props{Placeholder: "Jordan Lee"})
 			})
-			components.Field(c, components.FieldProps{
+			components.Field(components.FieldProps{
 				Label:       "Email",
 				Description: "We'll send updates to this address.",
 			}, func() ui.Element {
-				return inputui.Input(c, &groupEmail, inputui.Props{Placeholder: "name@example.com"})
+				return inputui.Input(groupEmail, inputui.Props{Placeholder: "name@example.com"})
 			})
-			ui.Row(c).Gap(8).Children(func() {
-				components.Button(c, "Reset", components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
-					groupName, groupEmail, groupMessage = "", "", ""
+			ui.Row().Style(s.Gap(8)).Children(func() {
+				components.Button("Reset", components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
+					groupName.Set("")
+					groupEmail.Set("")
+					groupMessage.Set("")
 				})
-				components.Button(c, "Submit", components.ButtonProps{}).OnClick(func() {
-					groupMessage = "Form submitted."
+				components.Button("Submit", components.ButtonProps{}).OnClick(func() {
+					groupMessage.Set("Form submitted.")
 				})
 			})
-			if groupMessage != "" {
-				components.FieldDescription(c, groupMessage, false)
-			}
+			ui.Dynamic(func() {
+				if msg := groupMessage.Get(); msg != "" {
+					components.FieldDescription(msg, false)
+				}
+			})
 		})
 	})
 }
 
-func Disabled(c *ui.Context) {
-	components.Field(c, components.FieldProps{
+func Disabled() {
+	components.Field(components.FieldProps{
 		Label:       "Email",
 		Description: "This field is currently disabled.",
 		Disabled:    true,
 	}, func() ui.Element {
-		return inputui.Input(c, &disabledEmail, inputui.Props{Placeholder: "Email", Disabled: true}).Width(previewWidth(c, 320))
-	}).Width(previewWidth(c, 320))
+		return inputui.Input(disabledEmail, inputui.Props{Placeholder: "Email", Disabled: true}).Style(s.Width(previewWidth(320)))
+	}).Style(s.Width(previewWidth(320)))
 }
 
-func Invalid(c *ui.Context) {
-	components.Field(c, components.FieldProps{
+func Invalid() {
+	components.Field(components.FieldProps{
 		Label: "Invalid Input",
 		Error: "This field contains validation errors.",
 	}, func() ui.Element {
-		return inputui.Input(c, &invalidText, inputui.Props{Placeholder: "Error", Invalid: true}).Width(previewWidth(c, 320))
-	}).Width(previewWidth(c, 320))
+		return inputui.Input(invalidText, inputui.Props{Placeholder: "Error", Invalid: true}).Style(s.Width(previewWidth(320)))
+	}).Style(s.Width(previewWidth(320)))
 }
 
-func File(c *ui.Context) {
-	components.Field(c, components.FieldProps{
+func File() {
+	components.Field(components.FieldProps{
 		Label:       "Picture",
 		Description: "Select a picture to upload.",
 	}, func() ui.Element {
-		return inputui.Input(c, &picture, inputui.Props{File: true}).Width(previewWidth(c, 320))
-	}).Width(previewWidth(c, 320))
+		return inputui.Input(picture, inputui.Props{File: true}).Style(s.Width(previewWidth(320)))
+	}).Style(s.Width(previewWidth(320)))
 }
 
-func Inline(c *ui.Context) {
-	ui.Row(c).Width(previewWidth(c, 320)).Gap(8).Center().Children(func() {
-		inputui.Input(c, &inlineQuery, inputui.Props{Placeholder: "Search..."}).Grow(1)
-		components.Button(c, "Search", components.ButtonProps{})
+func Inline() {
+	ui.Row().Style(s.Width(previewWidth(320)), s.Gap(8), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+		inputui.Input(inlineQuery, inputui.Props{Placeholder: "Search..."}).Style(s.Grow(1))
+		components.Button("Search", components.ButtonProps{})
 	})
 }
 
-func Grid(c *ui.Context) {
-	ui.Row(c).Width(previewWidth(c, 384)).Gap(16).Children(func() {
-		ui.Column(c).Grow(1).Children(func() {
-			components.Field(c, components.FieldProps{Label: "First Name"}, func() ui.Element {
-				return inputui.Input(c, &firstName, inputui.Props{Placeholder: "Jordan"})
+func Grid() {
+	ui.Row().Style(s.Width(previewWidth(384)), s.Gap(16)).Children(func() {
+		ui.Column().Style(s.Grow(1)).Children(func() {
+			components.Field(components.FieldProps{Label: "First Name"}, func() ui.Element {
+				return inputui.Input(firstName, inputui.Props{Placeholder: "Jordan"})
 			})
 		})
-		ui.Column(c).Grow(1).Children(func() {
-			components.Field(c, components.FieldProps{Label: "Last Name"}, func() ui.Element {
-				return inputui.Input(c, &lastName, inputui.Props{Placeholder: "Lee"})
+		ui.Column().Style(s.Grow(1)).Children(func() {
+			components.Field(components.FieldProps{Label: "Last Name"}, func() ui.Element {
+				return inputui.Input(lastName, inputui.Props{Placeholder: "Lee"})
 			})
 		})
 	})
 }
 
-func Required(c *ui.Context) {
-	components.Field(c, components.FieldProps{
+func Required() {
+	components.Field(components.FieldProps{
 		Label:       "Required Field",
 		Required:    true,
 		Description: "This field must be filled out.",
 	}, func() ui.Element {
-		return inputui.Input(c, &requiredText, inputui.Props{Placeholder: "This field is required"}).Width(previewWidth(c, 320))
-	}).Width(previewWidth(c, 320))
+		return inputui.Input(requiredText, inputui.Props{Placeholder: "This field is required"}).Style(s.Width(previewWidth(320)))
+	}).Style(s.Width(previewWidth(320)))
 }
 
-func Badge(c *ui.Context) {
-	ui.Column(c).Width(previewWidth(c, 320)).Gap(6).Children(func() {
+func Badge() {
+	ui.Column().Style(s.Width(previewWidth(320)), s.Gap(6)).Children(func() {
 		var lbl ui.Element
-		ui.Row(c).Center().Children(func() {
-			lbl = components.FieldLabel(c, "Webhook URL", false)
-			ui.Row(c).Grow(1).Justify(ui.End).Children(func() {
-				components.Badge(c, "Beta", components.BadgeProps{Variant: components.BadgeSecondary})
+		ui.Row().Style(s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+			lbl = components.FieldLabel("Webhook URL", false)
+			ui.Row().Style(s.Grow(1), s.Justify(s.End)).Children(func() {
+				components.Badge("Beta", components.BadgeProps{Variant: components.BadgeSecondary})
 			})
 		})
-		ctrl := inputui.Input(c, &webhook, inputui.Props{Placeholder: "https://api.example.com/webhook"})
+		ctrl := inputui.Input(webhook, inputui.Props{Placeholder: "https://api.example.com/webhook"})
 		label.For(lbl, ctrl)
 	})
 }
 
-func InputGroupDemo(c *ui.Context) {
-	components.Field(c, components.FieldProps{Label: "Website URL"}, func() ui.Element {
+func InputGroupDemo() {
+	components.Field(components.FieldProps{Label: "Website URL"}, func() ui.Element {
 		var control ui.Element
-		inputgroup.InputGroup(c, &groupURL, inputgroup.Props{
+		inputgroup.InputGroup(groupURL, inputgroup.Props{
 			Placeholder: "example.com",
-			Start:       func() { inputgroup.Text(c, "https://") },
-			End:         func() { inputgroup.Icon(c, infoIcon) },
+			Start:       func() { inputgroup.Text("https://") },
+			End:         func() { inputgroup.Icon(infoIcon) },
 			Control:     &control,
-		}).Width(previewWidth(c, 320))
+		}).Style(s.Width(previewWidth(320)))
 		return control
-	}).Width(previewWidth(c, 320))
+	}).Style(s.Width(previewWidth(320)))
 }
 
-func ButtonGroup(c *ui.Context) {
-	components.Field(c, components.FieldProps{Label: "Search"}, func() ui.Element {
+func ButtonGroup() {
+	components.Field(components.FieldProps{Label: "Search"}, func() ui.Element {
 		items := []components.ButtonGroupItem{components.ButtonGroupButton(true), components.ButtonGroupButton(true)}
 		var control ui.Element
-		components.ButtonGroup(c, components.ButtonGroupProps{Items: items}, func() {
-			control = inputui.Input(c, &bgQuery, inputui.Props{Placeholder: "Type to search..."}).Grow(1).MinWidth(0)
-			components.ButtonGroupStyleItem(c, control, 0, components.ButtonGroupHorizontal, items)
-			components.ButtonGroupStyleItem(c, components.Button(c, "Search", components.ButtonProps{Variant: components.ButtonOutline}), 1, components.ButtonGroupHorizontal, items)
-		}).FillWidth()
+		components.ButtonGroup(components.ButtonGroupProps{Items: items}, func() {
+			control = inputui.Input(bgQuery, inputui.Props{Placeholder: "Type to search..."}).Style(s.Grow(1)).Style(s.MinWidth(0))
+			components.ButtonGroupStyleItem(control, 0, components.ButtonGroupHorizontal, items)
+			components.ButtonGroupStyleItem(components.Button("Search", components.ButtonProps{Variant: components.ButtonOutline}), 1, components.ButtonGroupHorizontal, items)
+		}).Style(s.Width(s.Fill))
 		return control
-	}).Width(previewWidth(c, 320))
+	}).Style(s.Width(previewWidth(320)))
 }
 
-func Form(c *ui.Context) {
-	ui.Column(c).Width(previewWidth(c, 384)).Children(func() {
-		components.FieldGroup(c, func() {
-			components.Field(c, components.FieldProps{Label: "Name", Required: true}, func() ui.Element {
-				return inputui.Input(c, &formName, inputui.Props{Placeholder: "Evil Rabbit"})
+func Form() {
+	ui.Column().Style(s.Width(previewWidth(384))).Children(func() {
+		components.FieldGroup(func() {
+			components.Field(components.FieldProps{Label: "Name", Required: true}, func() ui.Element {
+				return inputui.Input(formName, inputui.Props{Placeholder: "Evil Rabbit"})
 			})
-			components.Field(c, components.FieldProps{
+			components.Field(components.FieldProps{
 				Label:       "Email",
 				Description: "We'll never share your email with anyone.",
 			}, func() ui.Element {
-				return inputui.Input(c, &formEmail, inputui.Props{Placeholder: "john@example.com"})
+				return inputui.Input(formEmail, inputui.Props{Placeholder: "john@example.com"})
 			})
-			ui.Row(c).Gap(16).Children(func() {
-				ui.Column(c).Grow(1).Children(func() {
-					components.Field(c, components.FieldProps{Label: "Phone"}, func() ui.Element {
-						return inputui.Input(c, &formPhone, inputui.Props{Placeholder: "+1 (555) 123-4567"})
+			ui.Row().Style(s.Gap(16)).Children(func() {
+				ui.Column().Style(s.Grow(1)).Children(func() {
+					components.Field(components.FieldProps{Label: "Phone"}, func() ui.Element {
+						return inputui.Input(formPhone, inputui.Props{Placeholder: "+1 (555) 123-4567"})
 					})
 				})
-				ui.Column(c).Grow(1).Children(func() {
-					components.Field(c, components.FieldProps{Label: "Country"}, func() ui.Element {
-						return components.Select(c, &formCountry, components.SelectProps{
+				ui.Column().Style(s.Grow(1)).Children(func() {
+					components.Field(components.FieldProps{Label: "Country"}, func() ui.Element {
+						return components.Select(formCountry, components.SelectProps{
 							Options: []string{"us", "uk", "ca"},
 							Labels:  []string{"United States", "United Kingdom", "Canada"},
 						})
 					})
 				})
 			})
-			components.Field(c, components.FieldProps{Label: "Address"}, func() ui.Element {
-				return inputui.Input(c, &formAddr, inputui.Props{Placeholder: "123 Main St"})
+			components.Field(components.FieldProps{Label: "Address"}, func() ui.Element {
+				return inputui.Input(formAddr, inputui.Props{Placeholder: "123 Main St"})
 			})
-			ui.Row(c).Gap(8).Children(func() {
-				components.Button(c, "Cancel", components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
-					formName, formEmail, formPhone, formAddr, formMessage = "", "", "", "", ""
-					formCountry = "us"
+			ui.Row().Style(s.Gap(8)).Children(func() {
+				components.Button("Cancel", components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
+					formName.Set("")
+					formEmail.Set("")
+					formPhone.Set("")
+					formAddr.Set("")
+					formMessage.Set("")
+					formCountry.Set("us")
 				})
-				components.Button(c, "Submit", components.ButtonProps{}).OnClick(func() {
-					if formName == "" {
-						formMessage = "Please enter your name."
+				components.Button("Submit", components.ButtonProps{}).OnClick(func() {
+					if formName.Peek() == "" {
+						formMessage.Set("Please enter your name.")
 					} else {
-						formMessage = "Form submitted."
+						formMessage.Set("Form submitted.")
 					}
 				})
 			})
-			if formMessage != "" {
-				components.FieldDescription(c, formMessage, false)
-			}
+			ui.Dynamic(func() {
+				if msg := formMessage.Get(); msg != "" {
+					components.FieldDescription(msg, false)
+				}
+			})
 		})
 	})
 }
 
-func RTL(c *ui.Context) {
-	ui.Column(c).Fill().Children(func() {
-		tk := theme.TokensOf(c)
-		ui.Row(c).Direction(ui.LeftToRight).Height(64).Shrink(0).FillWidth().
-			PaddingX(16).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(tk.Border).
+func RTL() {
+	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+		tk := theme.TokensOf()
+		ui.Row().Direction(ui.LeftToRight).Style(s.Height(64), s.NoShrink(true), s.Width(s.Fill), s.Padding(0, 16, 0, 16), s.Align(s.Center), s.BorderColor(tk.Border), s.BorderWidth(0, 0, 1, 0)).
 			Children(func() {
-				components.Select(c, &rtlLanguage, components.SelectProps{
+				components.Select(rtlLanguage, components.SelectProps{
 					Options: []string{"English", "Arabic (العربية)", "Hebrew (עברית)"},
 					Width:   144, Title: "Language",
 				})
 			})
-		label, description, dir := "مفتاح API", "مفتاح API الخاص بك مشفر ومخزن بأمان.", components.DirectionRightToLeft
-		switch rtlLanguage {
-		case "English":
-			label, description, dir = "API Key", "Your API key is encrypted and stored securely.", components.DirectionLeftToRight
-		case "Hebrew (עברית)":
-			label, description = "מפתח API", "מפתח ה-API שלך מוצפן ונשמר בצורה מאובטחת."
-		}
-		components.DirectionProvider(c, dir, func() {
-			ui.Column(c).Fill().Center().Children(func() {
-				ui.Column(c).Width(previewWidth(c, 320)).Children(func() {
-					components.Field(c, components.FieldProps{Label: label, Description: description}, func() ui.Element {
-						return inputui.Input(c, &rtlKey, inputui.Props{Placeholder: "sk-...", Password: true}).FillWidth()
+		ui.Dynamic(func() {
+			label, description, dir := "مفتاح API", "مفتاح API الخاص بك مشفر ومخزن بأمان.", components.DirectionRightToLeft
+			switch rtlLanguage.Get() {
+			case "English":
+				label, description, dir = "API Key", "Your API key is encrypted and stored securely.", components.DirectionLeftToRight
+			case "Hebrew (עברית)":
+				label, description = "מפתח API", "מפתח ה-API שלך מוצפן ונשמר בצורה מאובטחת."
+			}
+			components.DirectionProvider(dir, func() {
+				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+					ui.Column().Style(s.Width(previewWidth(320))).Children(func() {
+						components.Field(components.FieldProps{Label: label, Description: description}, func() ui.Element {
+							return inputui.Input(rtlKey, inputui.Props{Placeholder: "sk-...", Password: true}).Style(s.Width(s.Fill))
+						})
 					})
 				})
-			})
-		}).FillWidth().Grow(1)
+			}).Style(s.Width(s.Fill)).Style(s.Grow(1))
+		})
 	})
 }

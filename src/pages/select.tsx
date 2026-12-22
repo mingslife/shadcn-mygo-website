@@ -90,8 +90,8 @@ export function SelectPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`var fruit string
-components.Select(c, &fruit, components.SelectProps{
+        code={`fruit := ui.NewSignal("")
+components.Select(fruit, components.SelectProps{
     Placeholder: "Select a fruit",
     Width:       192,
     Groups: []components.SelectGroup{
@@ -193,10 +193,10 @@ components.Select(c, &fruit, components.SelectProps{
       </p>
       <CodeBlock
         lang="go"
-        code={`components.Field(c, components.FieldProps{
+        code={`components.Field(components.FieldProps{
     Label: "Fruit", Error: "Please select a fruit.",
 }, func() ui.Element {
-    return components.Select(c, &fruit, components.SelectProps{Invalid: true, /* ... */})
+    return components.Select(fruit, components.SelectProps{Invalid: true, /* ... */})
 })`}
       />
       <Example
@@ -235,8 +235,8 @@ components.Select(c, &fruit, components.SelectProps{
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Select</h3>
       <p>
-        <code>Select(c, selected *string, SelectProps) ui.Element</code> draws the trigger and popup choosing{" "}
-        <code>*selected</code>. Arrows open and move among options, Enter chooses, Escape closes. Package{" "}
+        <code>Select(selected *ui.Signal[string], SelectProps) ui.Element</code> draws the trigger and popup choosing{" "}
+        the selected value. Arrows open and move among options, Enter chooses, Escape closes. Package{" "}
         <code>selectui</code> — <code>select</code> is a Go keyword.
       </p>
       <ApiTable

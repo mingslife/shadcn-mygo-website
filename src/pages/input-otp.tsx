@@ -76,8 +76,8 @@ export function InputOTPPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components/inputotp"`} />
       <CodeBlock
         lang="go"
-        code={`var code string
-inputotp.Input(c, &code, inputotp.Props{Separator: 3, Filter: inputotp.Digits})`}
+        code={`code := ui.NewSignal("")
+inputotp.Input(code, inputotp.Props{Separator: 3, Filter: inputotp.Digits})`}
       />
 
       <DocHeading id="composition">Composition</DocHeading>
@@ -136,7 +136,7 @@ inputotp.Input(c, &code, inputotp.Props{Separator: 3, Filter: inputotp.Digits})`
 
       <DocHeading id="controlled">Controlled</DocHeading>
       <p>
-        The value lives behind the caller's <code>*string</code>: read it to show what was entered, write it to set the
+        The value lives in the caller's <code>*ui.Signal[string]</code>: read it to show what was entered, write it to set the
         code.
       </p>
       <Example
@@ -242,13 +242,13 @@ inputotp.Input(c, &code, inputotp.Props{Separator: 3, Filter: inputotp.Digits})`
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Input</h3>
       <p>
-        <code>inputotp.Input(c, value, props)</code> edits the non-nil <code>*string</code>; the active cell rings
+        <code>inputotp.Input(value, props)</code> edits the <code>*ui.Signal[string]</code>; the active cell rings
         and blinks a caret while focused. Length limits user edits in UTF-16 code units; caller-set values are not truncated.
         Separator positions are cell counts, and <code>Separators</code> takes precedence over <code>Separator</code>.
       </p>
       <ApiTable
         rows={[
-          ["value", "*string", "—"],
+          ["value", "*ui.Signal[string]", "—"],
           ["Length", "int", "6"],
           ["Separator", "int", "0"],
           ["Separators", "[]int", "nil"],

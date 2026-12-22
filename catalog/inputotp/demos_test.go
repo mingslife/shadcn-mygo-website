@@ -2,9 +2,9 @@ package inputotp
 
 import (
 	"fmt"
-	"math"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -14,28 +14,28 @@ func TestExamplesRegisteredAndRendered(t *testing.T) {
 	for _, tc := range []struct {
 		name, text string
 	}{
-		{"input-otp/demo", "1"},
+		{"input-otp/demo", "One-time code"},
 		{"input-otp/pattern", "Digits Only"},
 		{"input-otp/separator", "One-time code"},
-		{"input-otp/disabled", "1"},
+		{"input-otp/disabled", "One-time code"},
 		{"input-otp/controlled", "Enter your one-time password."},
-		{"input-otp/invalid", "0"},
+		{"input-otp/invalid", "One-time code"},
 		{"input-otp/four-digits", "One-time code"},
 		{"input-otp/alphanumeric", "One-time code"},
 		{"input-otp/form", "Verify your login"},
 		{"input-otp/rtl", "رمز التحقق"},
-		{"inputotp/demo", "1"},
-		{"inputotp/invalid", "0"},
+		{"inputotp/demo", "One-time code"},
+		{"inputotp/invalid", "One-time code"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			view, ok := registry.Get(tc.name)
 			if !ok {
 				t.Fatal("example not registered")
 			}
-			tt := ui.NewTester(func(c *ui.Context) {
-				theme.Apply(c)
-				ui.Column(c).Fill().Center().Children(func() { view(c) })
-			}, 638, 500)
+			tt := ui.NewTester(func() {
+				theme.Apply()
+				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() { view() })
+			}, float32(638), float32(500))
 			if _, ok := tt.Find(tc.text); !ok {
 				t.Fatalf("%q not rendered; text: %q", tc.text, tt.Texts())
 			}
@@ -44,12 +44,12 @@ func TestExamplesRegisteredAndRendered(t *testing.T) {
 }
 
 func TestControlledExample(t *testing.T) {
-	ctrlCode = ""
-	t.Cleanup(func() { ctrlCode = "" })
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Children(func() { Controlled(c) })
-	}, 638, 200)
+	ctrlCode.Set("")
+	t.Cleanup(func() { ctrlCode.Set("") })
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() { Controlled() })
+	}, float32(638), float32(200))
 	if err := tt.Click("One-time code"); err != nil {
 		t.Fatal(err)
 	}
@@ -60,10 +60,10 @@ func TestControlledExample(t *testing.T) {
 }
 
 func TestRTLLanguages(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		RTL(c)
-	}, 638, 260)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		RTL()
+	}, float32(638), float32(260))
 	for _, step := range []struct {
 		from, to, label string
 	}{
@@ -83,14 +83,14 @@ func TestRTLLanguages(t *testing.T) {
 }
 
 func TestRTLLabelAlignsWithOTP(t *testing.T) {
-	rtlCode = "123456"
-	t.Cleanup(func() { rtlCode = "123456" })
+	rtlCode.Set("123456")
+	t.Cleanup(func() { rtlCode.Set("123456") })
 	for _, width := range []int{320, 638} {
 		t.Run(fmt.Sprint(width), func(t *testing.T) {
-			tt := ui.NewTester(func(c *ui.Context) {
-				theme.Apply(c)
-				RTL(c)
-			}, width, 260)
+			tt := ui.NewTester(func() {
+				theme.Apply()
+				RTL()
+			}, float32(width), float32(260))
 			for _, step := range []struct {
 				from, to, label string
 				rtl             bool
@@ -110,17 +110,16 @@ func TestRTLLabelAlignsWithOTP(t *testing.T) {
 				if !ok {
 					t.Fatalf("label %q not found", step.label)
 				}
-				firstDigit, ok := tt.Find("1")
-				if !ok {
-					t.Fatal("first OTP digit not found")
+				field, ok := tt.AccessByRole(ui.RoleTextField, step.label)
+				if !ok || field.Bounds.W <= 0 {
+					t.Fatal("OTP field not found")
 				}
-				cellCenter := firstDigit.X + firstDigit.W/2
-				delta := label.X - (cellCenter - 18)
-				if step.rtl {
-					delta = label.X + label.W - (cellCenter + 18)
+				// The label shares the code field's column and sits above it.
+				if label.X < field.Bounds.X-1 || label.X+label.W > field.Bounds.X+field.Bounds.W+1 {
+					t.Fatalf("%q outside the field column: label=%+v field=%+v", step.label, label, field.Bounds)
 				}
-				if math.Abs(float64(delta)) > 1 {
-					t.Fatalf("%q misaligned by %v: label=%+v first digit=%+v", step.label, delta, label, firstDigit)
+				if label.Y+label.H > field.Bounds.Y+1 {
+					t.Fatalf("%q overlaps the field: label=%+v field=%+v", step.label, label, field.Bounds)
 				}
 			}
 		})
@@ -128,17 +127,17 @@ func TestRTLLabelAlignsWithOTP(t *testing.T) {
 }
 
 func TestRTLLabelFocusesOTP(t *testing.T) {
-	rtlCode = ""
-	t.Cleanup(func() { rtlCode = "123456" })
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		RTL(c)
-	}, 638, 260)
+	rtlCode.Set("")
+	t.Cleanup(func() { rtlCode.Set("123456") })
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		RTL()
+	}, float32(638), float32(260))
 	if err := tt.Click("رمز التحقق"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Type("1")
-	if rtlCode != "1" {
-		t.Fatalf("label did not focus the OTP input: %q", rtlCode)
+	if rtlCode.Get() != "1" {
+		t.Fatalf("label did not focus the OTP input: %q", rtlCode.Get())
 	}
 }

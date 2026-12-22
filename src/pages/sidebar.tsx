@@ -74,22 +74,22 @@ export function SidebarPage() {
     "github.com/mingslife/shadcn-mygo/components"
 )
 
-root := ui.Row(c).Fill()
-collapsed := ui.Local(root, "collapsed", func() bool { return false })
+root := ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill))
+collapsed := ui.NewSignal(false)
 props := components.SidebarProps{Collapsed: collapsed}
-components.SidebarShortcut(c, props)
+components.SidebarShortcut(props)
 root.Children(func() {
-    components.Sidebar(c, props, func() {
-        components.SidebarHeader(c, func() { /* workspace */ })
-        components.SidebarContent(c, func() {
-            components.SidebarGroup(c, "Application", func() {
-                components.SidebarItem(c, "Home", components.SidebarItemProps{Collapsed: collapsed})
+    components.Sidebar(props, func() {
+        components.SidebarHeader(func() { /* workspace */ })
+        components.SidebarContent(func() {
+            components.SidebarGroup("Application", func() {
+                components.SidebarItem("Home", components.SidebarItemProps{Collapsed: collapsed})
             }, collapsed)
         })
-        components.SidebarFooter(c, func() { /* account */ })
+        components.SidebarFooter(func() { /* account */ })
     })
-    ui.Column(c).Grow(1).Children(func() {
-        components.SidebarTrigger(c, props)
+    ui.Column().Style(s.Grow(1)).Children(func() {
+        components.SidebarTrigger(props)
         // Main content
     })
 })`} />
@@ -113,47 +113,47 @@ root.Children(func() {
       <img src="https://ui.shadcn.com/images/sidebar-structure-dark.png" alt="Sidebar structure" className="mt-6 hidden w-full rounded-2xl border dark:block" />
 
       <DocHeading id="sidebar-provider">SidebarProvider</DocHeading>
-      <p>MyGo uses an application-owned <code>*bool</code> for collapsed state rather than a React provider. Share the pointer with the sidebar, its items and trigger.</p>
-      <p>Call <code>SidebarShortcut(c, props)</code> once per layout to enable Cmd+B on macOS and Ctrl+B on other platforms.</p>
+      <p>MyGo uses an application-owned <code>*ui.Signal[bool]</code> for collapsed state rather than a React provider. Share the signal with the sidebar, its items and trigger.</p>
+      <p>Call <code>SidebarShortcut(props)</code> once per layout to enable Cmd+B on macOS and Ctrl+B on other platforms.</p>
 
       <DocHeading id="sidebar">Sidebar</DocHeading>
       <p>The panel fills its parent&apos;s height. Place it on the chosen side in the parent layout; <code>Side</code> controls its border.</p>
       <ApiTable rows={[
         ["Width", "float32", "240"],
-        ["Collapsed", "*bool", "nil (always expanded)"],
+        ["Collapsed", "*ui.Signal[bool]", "nil (always expanded)"],
         ["Collapsible", '"icon" | "offcanvas" | "none"', '"icon"'],
         ["Side", '"left" | "right"', '"left"'],
       ]} />
       <p>The floating and inset variants and a mobile drawer are not currently provided by MyGo.</p>
 
       <DocHeading id="use-sidebar">useSidebar</DocHeading>
-      <p>Read or update the shared <code>Collapsed</code> flag directly. The MyGo API does not require a hook.</p>
+      <p>Read or update the shared <code>Collapsed</code> signal directly. The MyGo API does not require a hook.</p>
 
       <DocHeading id="sidebar-header">SidebarHeader</DocHeading>
       <p>Use <code>SidebarHeader</code> for the workspace switcher or branding at the top.</p>
-      <CodeBlock lang="go" code={`components.SidebarHeader(c, func() {
-    ui.Text(c, "Acme Inc")
+      <CodeBlock lang="go" code={`components.SidebarHeader(func() {
+    ui.Text("Acme Inc")
 })`} />
 
       <DocHeading id="sidebar-footer">SidebarFooter</DocHeading>
       <p>Use <code>SidebarFooter</code> for the account menu or other actions at the bottom.</p>
-      <CodeBlock lang="go" code={`components.SidebarFooter(c, func() {
-    ui.Text(c, "shadcn")
+      <CodeBlock lang="go" code={`components.SidebarFooter(func() {
+    ui.Text("shadcn")
 })`} />
 
       <DocHeading id="sidebar-content">SidebarContent</DocHeading>
       <p>Put navigation groups in the scrollable area between the header and footer.</p>
-      <CodeBlock lang="go" code={`components.SidebarContent(c, func() {
-    components.SidebarGroup(c, "Application", func() {
+      <CodeBlock lang="go" code={`components.SidebarContent(func() {
+    components.SidebarGroup("Application", func() {
         // Navigation items
-    }, &collapsed)
+    }, collapsed)
 })`} />
 
       <DocHeading id="sidebar-group">SidebarGroup</DocHeading>
-      <p>A group adds a label and contains related items. Pass the collapsed flag to hide the label in icon mode.</p>
-      <CodeBlock lang="go" code={`components.SidebarGroup(c, "Platform", func() {
-    components.SidebarItem(c, "Playground", components.SidebarItemProps{Collapsed: &collapsed})
-}, &collapsed)`} />
+      <p>A group adds a label and contains related items. Pass the collapsed signal to hide the label in icon mode.</p>
+      <CodeBlock lang="go" code={`components.SidebarGroup("Platform", func() {
+    components.SidebarItem("Playground", components.SidebarItemProps{Collapsed: collapsed})
+}, collapsed)`} />
 
       <DocHeading id="sidebar-menu">SidebarMenu</DocHeading>
       <p>Build menus with <code>SidebarItem</code> and nested <code>SidebarSub</code> items inside a group.</p>
@@ -161,51 +161,49 @@ root.Children(func() {
       <img src="https://ui.shadcn.com/images/sidebar-menu-dark.png" alt="Sidebar menu" className="mt-6 hidden w-full rounded-2xl border dark:block" />
 
       <DocHeading id="sidebar-menu-button">SidebarMenuButton</DocHeading>
-      <p><code>SidebarItem</code> returns the element and whether it was chosen. Use <code>Active</code> to mark the current page.</p>
+      <p><code>SidebarItem</code> returns the element; attach <code>OnClick</code> to handle selection. Use <code>Active</code> to mark the current page.</p>
       <ApiTable rows={[
         ["Icon", "*ui.SVG", "nil"],
         ["Active", "bool", "false"],
-        ["Collapsed", "*bool", "nil"],
-        ["Expanded", "*bool", "nil"],
+        ["Collapsed", "*ui.Signal[bool]", "nil"],
+        ["Expanded", "*ui.Signal[bool]", "nil"],
       ]} />
-      <CodeBlock lang="go" code={`_, chosen := components.SidebarItem(c, "Home", components.SidebarItemProps{
-    Active: true, Collapsed: &collapsed,
-})
-if chosen { /* navigate */ }`} />
+      <CodeBlock lang="go" code={`components.SidebarItem("Home", components.SidebarItemProps{
+    Active: true, Collapsed: collapsed,
+}).OnClick(func() { /* navigate */ })`} />
 
       <DocHeading id="sidebar-menu-action">SidebarMenuAction</DocHeading>
       <p>Compose a separate button or dropdown alongside an item when a menu action is needed; there is no dedicated MyGo menu-action component.</p>
 
       <DocHeading id="sidebar-menu-sub">SidebarMenuSub</DocHeading>
-      <p>Set an item&apos;s <code>Expanded</code> flag and render its nested entries while open.</p>
-      <CodeBlock lang="go" code={`components.SidebarItem(c, "Playground", components.SidebarItemProps{
-    Collapsed: &collapsed, Expanded: &expanded,
+      <p>Set an item&apos;s <code>Expanded</code> signal and render its nested entries while open.</p>
+      <CodeBlock lang="go" code={`components.SidebarItem("Playground", components.SidebarItemProps{
+    Collapsed: collapsed, Expanded: expanded,
 })
-if expanded && !collapsed {
-    components.SidebarSub(c, func() {
-        components.SidebarSubItem(c, "History", false)
+ui.Show(expanded.Get() && !collapsed.Get(), func() {
+    components.SidebarSub(func() {
+        components.SidebarSubItem("History", false)
     })
-}`} />
+})`} />
 
       <DocHeading id="sidebar-menu-badge">SidebarMenuBadge</DocHeading>
       <p>Compose a <code>Badge</code> with a menu row to display a count or status.</p>
-      <CodeBlock lang="go" code={`components.Badge(c, "24", components.BadgeProps{})`} />
+      <CodeBlock lang="go" code={`components.Badge("24", components.BadgeProps{})`} />
 
       <DocHeading id="sidebar-menu-skeleton">SidebarMenuSkeleton</DocHeading>
       <p>Use <code>Skeleton</code> elements as placeholders while navigation loads.</p>
-      <CodeBlock lang="go" code={`components.Skeleton(c).Width(120).Height(16)`} />
+      <CodeBlock lang="go" code={`components.Skeleton().Style(s.Width(120), s.Height(16))`} />
 
       <DocHeading id="sidebar-trigger">SidebarTrigger</DocHeading>
-      <p>Place the trigger in the content header and pass it the same state pointer as the sidebar.</p>
-      <CodeBlock lang="go" code={`components.SidebarTrigger(c, components.SidebarProps{Collapsed: &collapsed})`} />
+      <p>Place the trigger in the content header and pass it the same <code>SidebarProps</code> as the sidebar.</p>
+      <CodeBlock lang="go" code={`components.SidebarTrigger(components.SidebarProps{Collapsed: collapsed})`} />
 
       <DocHeading id="sidebar-rail">SidebarRail</DocHeading>
       <p>In icon mode, the MyGo sidebar collapses to a 48 DIP rail. Use <code>SidebarTrigger</code> or <code>SidebarFold</code> to toggle it.</p>
 
       <DocHeading id="controlled-sidebar">Controlled Sidebar</DocHeading>
-      <p>The application owns the collapsed flag, so it can also update it directly in response to other controls.</p>
-      <CodeBlock lang="go" code={`collapsed = !collapsed
-c.Invalidate()`} />
+      <p>The application owns the collapsed signal, so it can also update it directly in response to other controls.</p>
+      <CodeBlock lang="go" code={`collapsed.Set(!collapsed.Get())`} />
 
       <DocHeading id="theming">Theming</DocHeading>
       <p>The sidebar uses the active MyGo theme&apos;s <code>Sidebar</code>, foreground, accent and border colors.</p>

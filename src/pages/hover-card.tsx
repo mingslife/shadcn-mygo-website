@@ -54,12 +54,12 @@ export function HoverCardPage() {
       <CodeBlock
         lang="go"
         code={`// Keep open across frames.
-var open bool
+open := ui.NewSignal(false)
 
 // In the view:
-anchor := components.Button(c, "Hover Here", components.ButtonProps{Variant: components.ButtonLink})
-components.HoverCard(c, anchor, &open, components.HoverCardProps{}, func() {
-    ui.Text(c, "The React Framework – created and maintained by @vercel.")
+anchor := components.Button("Hover Here", components.ButtonProps{Variant: components.ButtonLink})
+components.HoverCard(anchor, open, components.HoverCardProps{}, func() {
+    ui.Text("The React Framework – created and maintained by @vercel.")
 })`}
       />
 
@@ -81,11 +81,11 @@ components.HoverCard(c, anchor, &open, components.HoverCardProps{}, func() {
         lang="go"
         code={`import "time"
 
-components.HoverCard(c, anchor, &open, components.HoverCardProps{
+components.HoverCard(anchor, open, components.HoverCardProps{
     Delay: 100 * time.Millisecond,
     CloseDelay: 200 * time.Millisecond,
 }, func() {
-    ui.Text(c, "Content")
+    ui.Text("Content")
 })`}
       />
 
@@ -94,11 +94,11 @@ components.HoverCard(c, anchor, &open, components.HoverCardProps{
         Set <code>Side</code> and <code>Align</code> to control placement. The card flips
         when there is not enough room.
       </p>
-      <CodeBlock lang="go" code={`components.HoverCard(c, anchor, &open, components.HoverCardProps{
+      <CodeBlock lang="go" code={`components.HoverCard(anchor, open, components.HoverCardProps{
     Side: components.HoverCardSideTop,
     Align: components.HoverCardAlignStart,
 }, func() {
-    ui.Text(c, "Content")
+    ui.Text("Content")
 })`} />
 
       <DocHeading id="basic">Basic</DocHeading>

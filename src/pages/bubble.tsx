@@ -141,7 +141,7 @@ export function BubblePage() {
         lang="go"
         code={`import "github.com/mingslife/shadcn-mygo/components"
 
-components.Bubble(c, components.BubbleProps{Reactions: "👍"},
+components.Bubble(components.BubbleProps{Reactions: "👍"},
 	"I checked the registry output and removed the stale route.")`}
       />
 
@@ -328,7 +328,7 @@ components.Bubble(c, components.BubbleProps{Reactions: "👍"},
       />
       <CodeBlock
         lang="go"
-        code={`components.Bubble(c, components.BubbleProps{
+        code={`components.Bubble(components.BubbleProps{
 	Variant: components.BubbleMuted, Interactive: true,
 }, "Click here")`}
       />
@@ -450,7 +450,7 @@ components.Bubble(c, components.BubbleProps{Reactions: "👍"},
       </p>
       <CodeBlock
         lang="go"
-        code={`components.Bubble(c, components.BubbleProps{
+        code={`components.Bubble(components.BubbleProps{
 	Reactions: "👍 🔥 +8",
 }, "Shipping it.")`}
       />
@@ -465,7 +465,7 @@ components.Bubble(c, components.BubbleProps{Reactions: "👍"},
       </p>
       <CodeBlock
         lang="go"
-        code={`components.Bubble(c, components.BubbleProps{
+        code={`components.Bubble(components.BubbleProps{
 	Variant: components.BubbleMuted, Align: components.BubbleEnd, Interactive: true,
 }, "I forgot my password")`}
       />

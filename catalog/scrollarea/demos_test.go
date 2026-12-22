@@ -4,17 +4,18 @@ import (
 	"fmt"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/netimage"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
 )
 
-func tester(view func(*ui.Context), w, h int) *ui.Tester {
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { view(c) })
-	}, w, h)
+func tester(view func(), w, h int) *ui.Tester {
+	return ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { view() })
+	}, float32(w), float32(h))
 }
 
 func TestDemoTagsAndScrolling(t *testing.T) {
@@ -33,7 +34,7 @@ func TestDemoTagsAndScrolling(t *testing.T) {
 		}
 	}
 	before, _ := tt.Find("v1.2.0-beta.45")
-	tt.Scroll(319, 192, 0, 120)
+	tt.Scroll(ui.Point{X: 319, Y: 192}, 0, 120)
 	after, _ := tt.Find("v1.2.0-beta.45")
 	if after.Y >= before.Y-50 {
 		t.Fatalf("vertical scrolling did not move tags: %v -> %v", before, after)
@@ -43,8 +44,8 @@ func TestDemoTagsAndScrolling(t *testing.T) {
 func TestHorizontalArtworkAndScroll(t *testing.T) {
 	// Do not make network requests in the headless test.
 	original := artworkImage
-	artworkImage = func(c *ui.Context, _ string, _ ...netimage.Options) ui.Element {
-		return ui.Box(c).Role(ui.RoleImage)
+	artworkImage = func(_ string, _ ...netimage.Options) ui.Element {
+		return ui.Box().Role(ui.RoleImage)
 	}
 	defer func() { artworkImage = original }()
 	view, ok := registry.Get("scroll-area/horizontal")
@@ -62,7 +63,7 @@ func TestHorizontalArtworkAndScroll(t *testing.T) {
 		t.Fatalf("horizontal area not centered: %v", before)
 	}
 	beforeNext, _ := tt.Find("Photo by Tom Byrom")
-	tt.Scroll(319, 260, 200, 0)
+	tt.Scroll(ui.Point{X: 319, Y: 260}, 200, 0)
 	after, _ := tt.Find("Photo by Tom Byrom")
 	if after.X >= beforeNext.X-100 {
 		t.Fatalf("horizontal scrolling did not move artwork: %v -> %v", beforeNext, after)
@@ -74,16 +75,16 @@ func TestRTLLanguagesAndScrolling(t *testing.T) {
 	if !ok {
 		t.Fatal("RTL demo not registered")
 	}
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Children(func() { view(c) })
-	}, 638, 432)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() { view() })
+	}, float32(638), float32(432))
 	ar, ok := tt.Find("العلامات")
 	if !ok || ar.X < 300 {
 		t.Fatalf("Arabic heading is not aligned right: %v, found %v", ar, ok)
 	}
 	before, _ := tt.Find("v1.2.0-beta.45")
-	tt.Scroll(319, 248, 0, 120)
+	tt.Scroll(ui.Point{X: 319, Y: 248}, 0, 120)
 	after, _ := tt.Find("v1.2.0-beta.45")
 	if after.Y >= before.Y-50 {
 		t.Fatalf("RTL scrolling did not move tags: %v -> %v", before, after)

@@ -55,19 +55,19 @@ export function DropdownMenuPage() {
     "github.com/mingslife/shadcn-mygo/components"
 )
 
-func example(c *ui.Context) {
-    trigger := components.Button(c, "Open", components.ButtonProps{Variant: components.ButtonOutline})
-    open := ui.Local(trigger, "open", func() bool { return false })
-    components.DropdownMenu(c, trigger, open, components.DropdownMenuProps{}, func() {
+func example() {
+    trigger := components.Button("Open", components.ButtonProps{Variant: components.ButtonOutline})
+    open := ui.NewSignal(false)
+    components.DropdownMenu(trigger, open, components.DropdownMenuProps{}, func() {
         item := func(label string) {
-            if _, chosen := components.DropdownMenuItem(c, label, components.DropdownMenuItemProps{}); chosen {
-                *open = false
-            }
+            components.DropdownMenuItem(label, components.DropdownMenuItemProps{}).OnClick(func() {
+                open.Set(false)
+            })
         }
-        components.DropdownMenuLabel(c, "My Account")
+        components.DropdownMenuLabel("My Account")
         item("Profile")
         item("Billing")
-        components.DropdownMenuSeparator(c)
+        components.DropdownMenuSeparator()
         item("Team")
         item("Subscription")
     })
@@ -116,7 +116,7 @@ DropdownMenu
       ]} />
       <p>
         <code>DropdownMenuSubMenuWith</code> accepts a leading <code>Icon</code> and optional{" "}
-        <code>ChildOpen</code> flag to keep a parent submenu open while its descendant is in use.
+        <code>ChildOpen</code> signal to keep a parent submenu open while its descendant is in use.
         For the original React API, see <a href="https://base-ui.com/react/components/menu#api-reference">Base UI</a>.
       </p>
     </DocsPage>

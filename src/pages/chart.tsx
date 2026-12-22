@@ -105,11 +105,11 @@ export function ChartPage() {
       </p>
       <CodeBlock
         lang="go"
-        code={`s := []components.ChartSeries{
-    {Label: "Desktop", Color: ui.Hex("#2563eb"), Values: desktop},
-    {Label: "Mobile", Color: ui.Hex("#60a5fa"), Values: mobile},
+        code={`series := []components.ChartSeries{
+    {Label: "Desktop", Color: s.Hex("#2563eb"), Values: desktop},
+    {Label: "Mobile", Color: s.Hex("#60a5fa"), Values: mobile},
 }
-components.ChartBar(c, months, s, components.ChartProps{
+components.ChartBar(months, series, components.ChartProps{
     Grid: true, Axis: true, Tooltip: true,
 })`}
       />
@@ -135,11 +135,11 @@ components.ChartBar(c, months, s, components.ChartProps{
 var desktop = []float64{186, 305, 237, 73, 209, 214}
 var mobile = []float64{80, 200, 120, 190, 130, 140}
 
-s := []components.ChartSeries{
-    {Label: "Desktop", Color: ui.Hex("#2563eb"), Values: desktop},
-    {Label: "Mobile", Color: ui.Hex("#60a5fa"), Values: mobile},
+series := []components.ChartSeries{
+    {Label: "Desktop", Color: s.Hex("#2563eb"), Values: desktop},
+    {Label: "Mobile", Color: s.Hex("#60a5fa"), Values: mobile},
 }
-components.ChartBar(c, months, s, components.ChartProps{})`}
+components.ChartBar(months, series, components.ChartProps{})`}
       />
       <Example
         id="first-chart-example"
@@ -186,7 +186,7 @@ components.ChartBar(c, months, s, components.ChartProps{})`}
       />
       <h3>Add Legend</h3>
       <p>
-        Add <code>components.ChartLegend(c, s)</code> under the plot for the series&apos;
+        Add <code>components.ChartLegend(s)</code> under the plot for the series&apos;
         dots and names.
       </p>
       <Example
@@ -215,7 +215,7 @@ components.ChartBar(c, months, s, components.ChartProps{})`}
         lang="go"
         code={`type Series struct {
     Label  string
-    Color  ui.Color
+    Color  s.Color
     Values []float64
 }`}
       />
@@ -223,19 +223,19 @@ components.ChartBar(c, months, s, components.ChartProps{})`}
       <DocHeading id="theming">Theming</DocHeading>
       <p>
         Take the colors from the theme&apos;s chart palette — the equivalent of{" "}
-        <code>var(--chart-1)</code> — or set any <code>ui.Color</code> directly:{" "}
-        <code>ui.Hex</code>, <code>theme.OKLCH</code>, <code>ui.RGBA</code>. The palette
+        <code>var(--chart-1)</code> — or set any <code>s.Color</code> directly:{" "}
+        <code>s.Hex</code>, <code>theme.OKLCH</code>, <code>s.RGBA</code>. The palette
         follows the light and dark appearance automatically.
       </p>
       <CodeBlock
         lang="go"
-        code={`tk := theme.TokensOf(c)
+        code={`tk := theme.TokensOf()
 s := []components.ChartSeries{
     {Label: "Desktop", Color: tk.Chart[1], Values: desktop}, // var(--chart-2)
     {Label: "Mobile", Color: tk.Chart[0], Values: mobile},   // var(--chart-1)
 }
 // or any color:
-// {Label: "Desktop", Color: ui.Hex("#2563eb"), ...}
+// {Label: "Desktop", Color: s.Hex("#2563eb"), ...}
 // {Label: "Mobile", Color: theme.OKLCH(0.5, 0.2, 240), ...}`}
       />
 
@@ -248,7 +248,7 @@ s := []components.ChartSeries{
 
       <DocHeading id="legend">Legend</DocHeading>
       <p>
-        <code>components.ChartLegend(c, s)</code> draws the series&apos; dots and names on
+        <code>components.ChartLegend(s)</code> draws the series&apos; dots and names on
         a centered row; the labels and colors come from the same series config. For the
         donut, pass its slices&apos; labels the same way.
       </p>
@@ -331,7 +331,7 @@ s := []components.ChartSeries{
           ["Series.Label / Slice.Label", "string", "—"],
           ["Series.Values", "[]float64", "—"],
           ["Slice.Value", "float64", "—"],
-          ["Color", "ui.Color", "—"],
+          ["Color", "s.Color", "—"],
         ]}
       />
     </DocsPage>

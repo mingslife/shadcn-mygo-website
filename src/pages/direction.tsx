@@ -38,15 +38,15 @@ export function DirectionPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`components.DirectionProvider(c, components.DirectionRightToLeft, func() {
+        code={`components.DirectionProvider(components.DirectionRightToLeft, func() {
     // Build your application content here.
 })`}
       />
 
       <DocHeading id="usedirection">useDirection</DocHeading>
       <p>
-        In MyGo, <code>components.DirectionOf(c)</code> returns the current direction,
-        inherited from the nearest provider or the window. Use <code>components.DirectionRTL(c)</code>{" "}
+        In MyGo, <code>components.DirectionOf()</code> returns the current direction,
+        inherited from the nearest provider or the window. Use <code>components.DirectionRTL()</code>{" "}
         when you only need to know whether it is right to left.
       </p>
       <CodeBlock
@@ -56,12 +56,12 @@ export function DirectionPage() {
     "github.com/mingslife/shadcn-mygo/components"
 )
 
-func currentDirection(c *ui.Context) {
+func currentDirection() {
     direction := "ltr"
-    if components.DirectionOf(c) == components.DirectionRightToLeft {
+    if components.DirectionOf() == components.DirectionRightToLeft {
         direction = "rtl"
     }
-    ui.Text(c, "Current direction: " + direction)
+    ui.Text("Current direction: " + direction)
 }`}
       />
     </DocsPage>

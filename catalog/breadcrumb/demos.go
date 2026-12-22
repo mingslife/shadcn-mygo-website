@@ -1,6 +1,7 @@
 package breadcrumb
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/components/direction"
@@ -14,77 +15,66 @@ var (
 )
 
 var (
-	demoOpen bool
-	dropOpen bool
-	rtlOpen  bool
+	demoOpen = ui.NewSignal(false)
+	dropOpen = ui.NewSignal(false)
+	rtlOpen  = ui.NewSignal(false)
 )
 
-func menuItems(c *ui.Context, open *bool, docs, themes, github string) {
-	if _, picked := components.DropdownMenuItem(c, docs, components.DropdownMenuItemProps{}); picked {
-		*open = false
-	}
-	if _, picked := components.DropdownMenuItem(c, themes, components.DropdownMenuItemProps{}); picked {
-		*open = false
-	}
-	if _, picked := components.DropdownMenuItem(c, github, components.DropdownMenuItemProps{}); picked {
-		*open = false
-	}
+func menuItems(open *ui.Signal[bool], docs, themes, github string) {
+	components.DropdownMenuItem(docs, components.DropdownMenuItemProps{}).OnClick(func() { open.Set(false) })
+	components.DropdownMenuItem(themes, components.DropdownMenuItemProps{}).OnClick(func() { open.Set(false) })
+	components.DropdownMenuItem(github, components.DropdownMenuItemProps{}).OnClick(func() { open.Set(false) })
 }
 
 // ellipsisTrigger is the ghost icon-sm button of the hero, opening the menu.
-func ellipsisTrigger(c *ui.Context) {
-	tk := theme.TokensOf(c)
-	trigger := ui.ButtonBase(c).Size(28, 28).Center().Radius(8).
-		FocusRing(false).Cursor(ui.CursorPointer).Background(ui.Transparent).
+func ellipsisTrigger() {
+	tk := theme.TokensOf()
+	trigger := ui.ButtonBase().Style(s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center), s.Radius(8), s.Cursor(s.CursorPointer), s.Background(s.Transparent),
+		s.Hover(s.Background(tk.Muted))).FocusRing(false).
 		Label("Toggle menu")
-	if trigger.Hovered() {
-		trigger.Background(tk.Muted)
-	}
 	trigger.Children(func() {
-		ui.Icon(c, dots).FontSize(16).TextColor(tk.MutedForeground)
+		ui.Icon(dots).Style(s.FontSize(16), s.TextColor(tk.MutedForeground))
 	})
-	components.DropdownMenu(c, trigger, &demoOpen, components.DropdownMenuProps{}, func() {
-		menuItems(c, &demoOpen, "Documentation", "Themes", "GitHub")
+	components.DropdownMenu(trigger, demoOpen, components.DropdownMenuProps{}, func() {
+		menuItems(demoOpen, "Documentation", "Themes", "GitHub")
 	})
 }
 
 // componentsTrigger is the "Components" row with a chevron, opening the menu.
-func componentsTrigger(c *ui.Context, open *bool, label string) {
-	tk := theme.TokensOf(c)
-	trigger := ui.ButtonBase(c).Height(20).Gap(4).Center().FocusRing(false).
-		Cursor(ui.CursorPointer).Background(ui.Transparent).Padding(0)
+func componentsTrigger(open *ui.Signal[bool], label string) {
+	tk := theme.TokensOf()
+	trigger := ui.ButtonBase().Style(s.Height(20), s.Gap(4), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer), s.Background(s.Transparent), s.Padding(0)).FocusRing(false).Group()
+
 	trigger.Children(func() {
-		txt := ui.Text(c, label).SingleLine().FontSize(14).TextColor(tk.MutedForeground)
-		if trigger.Hovered() {
-			txt.TextColor(tk.Foreground)
-		}
-		ui.Icon(c, chevronDown).FontSize(14).TextColor(tk.MutedForeground)
+		txt := ui.Text(label).Style(s.SingleLine(true), s.FontSize(14), s.TextColor(tk.MutedForeground), s.GroupHover(s.TextColor(tk.Foreground)))
+		_ = txt
+		ui.Icon(chevronDown).Style(s.FontSize(14), s.TextColor(tk.MutedForeground))
 	})
-	components.DropdownMenu(c, trigger, open, components.DropdownMenuProps{}, func() {
-		menuItems(c, open, "Documentation", "Themes", "GitHub")
+	components.DropdownMenu(trigger, open, components.DropdownMenuProps{}, func() {
+		menuItems(open, "Documentation", "Themes", "GitHub")
 	})
 }
 
 // Demo is the docs hero: home, a collapsed dropdown, components and the page.
-func Demo(c *ui.Context) {
-	components.Breadcrumb(c, components.BreadcrumbProps{Items: []components.BreadcrumbItem{
+func Demo() {
+	components.Breadcrumb(components.BreadcrumbProps{Items: []components.BreadcrumbItem{
 		{Label: "Home", Link: true},
-		{Content: func() { ellipsisTrigger(c) }},
+		{Content: func() { ellipsisTrigger() }},
 		{Label: "Components", Link: true},
 		{Label: "Breadcrumb"},
 	}})
 }
 
-func Basic(c *ui.Context) {
-	components.Breadcrumb(c, components.BreadcrumbProps{Items: []components.BreadcrumbItem{
+func Basic() {
+	components.Breadcrumb(components.BreadcrumbProps{Items: []components.BreadcrumbItem{
 		{Label: "Home", Link: true},
 		{Label: "Components", Link: true},
 		{Label: "Breadcrumb"},
 	}})
 }
 
-func Separator(c *ui.Context) {
-	components.Breadcrumb(c, components.BreadcrumbProps{
+func Separator() {
+	components.Breadcrumb(components.BreadcrumbProps{
 		Items: []components.BreadcrumbItem{
 			{Label: "Home", Link: true},
 			{Label: "Components", Link: true},
@@ -94,19 +84,19 @@ func Separator(c *ui.Context) {
 	})
 }
 
-func Dropdown(c *ui.Context) {
-	components.Breadcrumb(c, components.BreadcrumbProps{
+func Dropdown() {
+	components.Breadcrumb(components.BreadcrumbProps{
 		Items: []components.BreadcrumbItem{
 			{Label: "Home", Link: true},
-			{Content: func() { componentsTrigger(c, &dropOpen, "Components") }},
+			{Content: func() { componentsTrigger(dropOpen, "Components") }},
 			{Label: "Breadcrumb"},
 		},
 		Separator: dot,
 	})
 }
 
-func Collapsed(c *ui.Context) {
-	components.Breadcrumb(c, components.BreadcrumbProps{Items: []components.BreadcrumbItem{
+func Collapsed() {
+	components.Breadcrumb(components.BreadcrumbProps{Items: []components.BreadcrumbItem{
 		{Label: "Home", Link: true},
 		{Ellipsis: true},
 		{Label: "Components", Link: true},
@@ -114,8 +104,8 @@ func Collapsed(c *ui.Context) {
 	}})
 }
 
-func Link(c *ui.Context) {
-	components.Breadcrumb(c, components.BreadcrumbProps{Items: []components.BreadcrumbItem{
+func Link() {
+	components.Breadcrumb(components.BreadcrumbProps{Items: []components.BreadcrumbItem{
 		{Label: "Home", Link: true, Href: "#link-component"},
 		{Label: "Components", Link: true, Href: "#link-component"},
 		{Label: "Breadcrumb"},
@@ -123,24 +113,22 @@ func Link(c *ui.Context) {
 }
 
 // RTL lays the dropdown trail right to left, in Arabic with dot separators.
-func RTL(c *ui.Context) {
-	direction.Provider(c, direction.RightToLeft, func() {
-		components.Breadcrumb(c, components.BreadcrumbProps{
+func RTL() {
+	direction.Provider(direction.RightToLeft, func() {
+		components.Breadcrumb(components.BreadcrumbProps{
 			Items: []components.BreadcrumbItem{
 				{Label: "الرئيسية", Link: true},
 				{Content: func() {
-					tk := theme.TokensOf(c)
-					trigger := ui.ButtonBase(c).Height(20).Gap(4).Center().FocusRing(false).
-						Cursor(ui.CursorPointer).Background(ui.Transparent).Padding(0)
+					tk := theme.TokensOf()
+					trigger := ui.ButtonBase().Style(s.Height(20), s.Gap(4), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer), s.Background(s.Transparent), s.Padding(0)).FocusRing(false).Group()
+
 					trigger.Children(func() {
-						txt := ui.Text(c, "المكونات").SingleLine().FontSize(14).TextColor(tk.MutedForeground)
-						if trigger.Hovered() {
-							txt.TextColor(tk.Foreground)
-						}
-						ui.Icon(c, chevronDown).FontSize(14).TextColor(tk.MutedForeground)
+						txt := ui.Text("المكونات").Style(s.SingleLine(true), s.FontSize(14), s.TextColor(tk.MutedForeground), s.GroupHover(s.TextColor(tk.Foreground)))
+						_ = txt
+						ui.Icon(chevronDown).Style(s.FontSize(14), s.TextColor(tk.MutedForeground))
 					})
-					components.DropdownMenu(c, trigger, &rtlOpen, components.DropdownMenuProps{}, func() {
-						menuItems(c, &rtlOpen, "التوثيق", "السمات", "جيت هاب")
+					components.DropdownMenu(trigger, rtlOpen, components.DropdownMenuProps{}, func() {
+						menuItems(rtlOpen, "التوثيق", "السمات", "جيت هاب")
 					})
 				}},
 				{Label: "مسار التنقل"},

@@ -93,16 +93,16 @@ export function ItemPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`components.Item(c, components.ItemProps{}, func() {
-    components.ItemMediaWith(c, components.ItemMediaProps{Variant: components.ItemMediaIcon}, func() {
-        ui.Icon(c, icon).FontSize(16)
+        code={`components.Item(components.ItemProps{}, func() {
+    components.ItemMediaWith(components.ItemMediaProps{Variant: components.ItemMediaIcon}, func() {
+        ui.Icon(icon).Style(s.FontSize(16))
     })
-    components.ItemContent(c, func() {
-        components.ItemTitle(c, "Title")
-        components.ItemDescription(c, "Description")
+    components.ItemContent(func() {
+        components.ItemTitle("Title")
+        components.ItemDescription("Description")
     })
-    components.ItemActions(c, func() {
-        components.Button(c, "Action", components.ButtonProps{})
+    components.ItemActions(func() {
+        components.Button("Action", components.ButtonProps{})
     })
 })`}
       />
@@ -338,10 +338,10 @@ export function ItemPage() {
       />
       <CodeBlock
         lang="go"
-        code={`components.Item(c, components.ItemProps{Href: "/dashboard"}, func() {
-    components.ItemContent(c, func() {
-        components.ItemTitle(c, "Dashboard")
-        components.ItemDescription(c, "Overview of your account and activity.")
+        code={`components.Item(components.ItemProps{Href: "/dashboard"}, func() {
+    components.ItemContent(func() {
+        components.ItemTitle("Dashboard")
+        components.ItemDescription("Overview of your account and activity.")
     })
 })`}
       />
@@ -386,7 +386,7 @@ export function ItemPage() {
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Item</h3>
       <p>
-        <code>Item(c, p ItemProps, content func()) ui.Element</code> draws the box; build the parts inside{" "}
+        <code>Item(p ItemProps, content func()) ui.Element</code> draws the box; build the parts inside{" "}
         <code>content</code>.
       </p>
       <ApiTable
@@ -400,29 +400,29 @@ export function ItemPage() {
       />
       <h3>ItemGroup</h3>
       <p>
-        <code>ItemGroup(c, size ItemSize, content func()) ui.Element</code> stacks related items; the gap tightens
+        <code>ItemGroup(size ItemSize, content func()) ui.Element</code> stacks related items; the gap tightens
         around smaller items.
       </p>
       <h3>ItemMedia / ItemMediaWith</h3>
       <p>
-        <code>ItemMedia(c, content)</code> is a bare media container. <code>ItemMediaWith(c, ItemMediaProps, content)</code>{" "}
+        <code>ItemMedia(content)</code> is a bare media container. <code>ItemMediaWith(ItemMediaProps, content)</code>{" "}
         adds a variant: <code>ItemMediaIcon</code> frames a glyph, <code>ItemMediaImage</code> clips a picture to a
         rounded square that follows the item's size.
       </p>
       <ApiTable rows={[["Variant", "ItemMediaDefault | ItemMediaIcon | ItemMediaImage", "ItemMediaDefault"]]} />
       <h3>ItemContent / ItemTitle / ItemDescription</h3>
       <p>
-        <code>ItemContent(c, content)</code> wraps the text; <code>ItemTitle(c, text)</code> and{" "}
-        <code>ItemDescription(c, text)</code> draw the heading and the muted line.
+        <code>ItemContent(content)</code> wraps the text; <code>ItemTitle(text)</code> and{" "}
+        <code>ItemDescription(text)</code> draw the heading and the muted line.
       </p>
       <h3>ItemActions / ItemHeader / ItemFooter</h3>
       <p>
-        <code>ItemActions(c, content)</code>, <code>ItemHeader(c, content)</code> and <code>ItemFooter(c, content)</code>{" "}
+        <code>ItemActions(content)</code>, <code>ItemHeader(content)</code> and <code>ItemFooter(content)</code>{" "}
         lay out trailing buttons, a header and a footer.
       </p>
       <h3>ItemSeparator</h3>
       <p>
-        <code>ItemSeparator(c) ui.Element</code> draws the hairline between items or parts.
+        <code>ItemSeparator() ui.Element</code> draws the hairline between items or parts.
       </p>
     </DocsPage>
   )

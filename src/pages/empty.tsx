@@ -13,12 +13,12 @@ import maxleiter from "@catalog/avatar/avatars/maxleiter.png"
 import evilrabbit from "@catalog/avatar/avatars/evilrabbit.png"
 
 const api = [
-  ["Empty", "EmptyRoot(c, content)", "Wraps the empty state. Use the returned element to set its layout, border, or background.", [["content", "func()", "required"]]],
-  ["EmptyHeader", "EmptyHeader(c, content)", "Groups the media, title, and description.", [["content", "func()", "required"]]],
-  ["EmptyMedia", "EmptyMedia(c, variant, content)", "Use EmptyMediaDefault for an image or avatar, or EmptyMediaIcon for an icon on a muted tile.", [["variant", "EmptyMediaVariant", "required"], ["content", "func()", "required"]]],
-  ["EmptyTitle", "EmptyTitle(c, text)", "Displays the title of the empty state.", [["text", "string", "required"]]],
-  ["EmptyDescription", "EmptyDescription(c, text)", "Displays supporting text in a muted color.", [["text", "string", "required"]]],
-  ["EmptyContent", "EmptyContent(c, content)", "Groups actions, inputs, and links below the header.", [["content", "func()", "required"]]],
+  ["Empty", "EmptyRoot(content)", "Wraps the empty state. Use the returned element to set its layout, border, or background.", [["content", "func()", "required"]]],
+  ["EmptyHeader", "EmptyHeader(content)", "Groups the media, title, and description.", [["content", "func()", "required"]]],
+  ["EmptyMedia", "EmptyMedia(variant, content)", "Use EmptyMediaDefault for an image or avatar, or EmptyMediaIcon for an icon on a muted tile.", [["variant", "EmptyMediaVariant", "required"], ["content", "func()", "required"]]],
+  ["EmptyTitle", "EmptyTitle(text)", "Displays the title of the empty state.", [["text", "string", "required"]]],
+  ["EmptyDescription", "EmptyDescription(text)", "Displays supporting text in a muted color.", [["text", "string", "required"]]],
+  ["EmptyContent", "EmptyContent(content)", "Groups actions, inputs, and links below the header.", [["content", "func()", "required"]]],
 ] as const
 
 const toc: TocItem[] = [
@@ -54,17 +54,17 @@ export function EmptyPage() {
     "github.com/mingslife/shadcn-mygo/components"
 )
 
-func NoData(c *ui.Context, icon *ui.SVG) {
-    components.EmptyRoot(c, func() {
-        components.EmptyHeader(c, func() {
-            components.EmptyMedia(c, components.EmptyMediaIcon, func() {
-                ui.Icon(c, icon)
+func NoData(icon *ui.SVG) {
+    components.EmptyRoot(func() {
+        components.EmptyHeader(func() {
+            components.EmptyMedia(components.EmptyMediaIcon, func() {
+                ui.Icon(icon)
             })
-            components.EmptyTitle(c, "No data")
-            components.EmptyDescription(c, "No data found")
+            components.EmptyTitle("No data")
+            components.EmptyDescription("No data found")
         })
-        components.EmptyContent(c, func() {
-            components.Button(c, "Add data", components.ButtonProps{})
+        components.EmptyContent(func() {
+            components.Button("Add data", components.ButtonProps{})
         })
     })
 }`} />
@@ -140,7 +140,7 @@ func NoData(c *ui.Context, icon *ui.SVG) {
         </section>
       ))}
       <h3 className="scroll-m-24">EmptyProps</h3>
-      <p>The original <code>Empty(c, props, content)</code> helper remains available for simple states. Its content callback may be nil.</p>
+      <p>The original <code>Empty(props, content)</code> helper remains available for simple states. Its content callback may be nil.</p>
       <ApiTable rows={[
         ["Icon", "*ui.SVG", "nil"],
         ["Title", "string", '""'],

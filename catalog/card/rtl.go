@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 )
@@ -25,51 +26,59 @@ var loginLocales = func() map[string]LoginLocale {
 
 func Locale(language string) LoginLocale { return loginLocales[language] }
 
-func RTL(c *ui.Context) {
-	LocalizedLogin(c, Locale("ar"))
+func RTL() {
+	LocalizedLogin(Locale("ar"))
 }
 
+// rtlEmail and rtlPassword keep the login card state across language switches.
+var rtlEmail, rtlPassword = ui.NewSignal(""), ui.NewSignal("")
+
 // LocalizedLogin is the login card shared by the Card and Direction previews.
-func LocalizedLogin(c *ui.Context, t LoginLocale) {
+func LocalizedLogin(t LoginLocale) {
+	c := ui.Current()
 	dir := components.DirectionLeftToRight
 	if t.Dir == "rtl" {
 		dir = components.DirectionRightToLeft
 	}
-	width, _ := c.Size()
-	components.DirectionProvider(c, dir, func() {
-		card := components.Card(c, func() {
-			components.CardHeaderAction(c, t.Title, t.Description, func() {
-				components.Button(c, t.SignUp, components.ButtonProps{Variant: components.ButtonLink})
+	width := c.Size().Get().Width
+	components.DirectionProvider(dir, func() {
+		card := components.Card(func() {
+			components.CardHeaderAction(t.Title, t.Description, func() {
+				components.Button(t.SignUp, components.ButtonProps{Variant: components.ButtonLink})
 			})
-			components.CardContent(c, func() {
-				fields := ui.Column(c).FillWidth().Gap(24)
-				type credentials struct{ email, password string }
-				s := ui.Local(fields, "credentials", func() credentials { return credentials{} })
+			components.CardContent(func() {
+				fields := ui.Column().Style(style.Width(style.Fill), style.Gap(24))
+				email, password := rtlEmail, rtlPassword
 				fields.Children(func() {
-					ui.Column(c).Gap(8).Children(func() {
-						label := components.Label(c, t.Email, components.LabelProps{})
-						input := components.Input(c, &s.email, components.InputProps{Placeholder: "m@example.com"}).FillWidth()
+					ui.Column().Style(style.Gap(8)).Children(func() {
+						label := components.Label(t.Email, components.LabelProps{})
+						input := components.Input(email, components.InputProps{Placeholder: "m@example.com"}).Style(style.Width(style.Fill))
 						components.LabelFor(label, input)
 					})
-					ui.Column(c).Gap(8).Children(func() {
+					ui.Column().Style(style.Gap(8)).Children(func() {
 						var label ui.Element
-						ui.Row(c).FillWidth().AlignItems(ui.Center).Justify(ui.SpaceBetween).Children(func() {
-							label = components.Label(c, t.Password, components.LabelProps{})
-							components.Button(c, t.ForgotPassword, components.ButtonProps{Variant: components.ButtonLink}).
-								FontWeight(400).PaddingX(0)
+						ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Justify(style.SpaceBetween)).Children(func() {
+							label = components.Label(t.Password, components.LabelProps{})
+							components.Button(t.ForgotPassword, components.ButtonProps{Variant: components.ButtonLink}).Style(style.FontWeight(400), style.PaddingX(0))
 						})
-						input := components.Input(c, &s.password, components.InputProps{}).Password().FillWidth()
+						input := components.Input(password, components.InputProps{Password: true}).Style(style.Width(style.Fill))
 						components.LabelFor(label, input)
 					})
 				})
 			})
-			components.CardFooterCorners(c, components.CardFooter(c, func() {
-				ui.Column(c).Gap(8).FillWidth().Children(func() {
-					components.Button(c, t.Login, components.ButtonProps{}).FillWidth()
-					components.Button(c, t.LoginWithGoogle, components.ButtonProps{Variant: components.ButtonOutline}).FillWidth()
+			components.CardFooterCorners(components.CardFooter(func() {
+				ui.Column().Style(style.Gap(8), style.Width(style.Fill)).Children(func() {
+					components.Button(t.Login, components.ButtonProps{}).Style(style.Width(style.Fill))
+					components.Button(t.LoginWithGoogle, components.ButtonProps{Variant: components.ButtonOutline}).Style(style.Width(style.Fill))
 				})
-			})).FillWidth()
+			})).Style(style.Width(style.Fill))
 		})
-		components.CardWithFooter(c, card).Width(min(384, max(0, width-40)))
+		components.CardWithFooter(card).Style(style.Width(min(384, max(0, width-40))))
 	})
+}
+
+// ResetLocalizedLogin clears the login card's fields for a fresh view.
+func ResetLocalizedLogin() {
+	rtlEmail.Set("")
+	rtlPassword.Set("")
 }

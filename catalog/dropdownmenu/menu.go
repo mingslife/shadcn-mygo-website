@@ -9,8 +9,8 @@ type entry struct {
 	label, value string
 	props        components.DropdownMenuItemProps
 	children     []entry
-	checked      *bool
-	selected     *string
+	checked      *ui.Signal[bool]
+	selected     *ui.Signal[string]
 	kind         entryKind
 }
 
@@ -30,80 +30,112 @@ func action(label string, icon *ui.SVG) entry { return command(label, "", icon) 
 func command(label, shortcut string, icon *ui.SVG) entry {
 	return entry{label: label, props: components.DropdownMenuItemProps{Icon: icon, Shortcut: shortcut}}
 }
+
 func danger(label, shortcut string, icon *ui.SVG) entry {
 	e := command(label, shortcut, icon)
 	e.props.Destructive = true
 	return e
 }
+
 func sub(label string, icon *ui.SVG, children ...entry) entry {
 	return entry{kind: submenu, label: label, props: components.DropdownMenuItemProps{Icon: icon}, children: children}
 }
-func toggle(label string, value *bool, icon *ui.SVG, disabled bool) entry {
+
+func toggle(label string, value *ui.Signal[bool], icon *ui.SVG, disabled bool) entry {
 	return entry{label: label, checked: value, props: components.DropdownMenuItemProps{Icon: icon, Disabled: disabled}}
 }
-func radio(label, value string, selected *string, icon *ui.SVG) entry {
+
+func radio(label, value string, selected *ui.Signal[string], icon *ui.SVG) entry {
 	return entry{label: label, value: value, selected: selected, props: components.DropdownMenuItemProps{Icon: icon}}
 }
 
-func button(c *ui.Context, label string) ui.Element {
-	return components.Button(c, label, components.ButtonProps{Variant: components.ButtonOutline})
+func button(label string) ui.Element {
+	return components.Button(label, components.ButtonProps{Variant: components.ButtonOutline})
 }
 
+// branch holds one submenu's open state, keyed by position in its parent's
+// entries, so items keep their checked state across menu rebuilds.
 type branch struct {
-	open     bool
-	children map[int]*branch
+	open      *ui.Signal[bool]
+	childOpen *ui.Signal[bool]
+	children  map[int]*branch
 }
 
-func show(c *ui.Context, trigger ui.Element, width float32, end bool, entries ...entry) {
-	root := ui.Local(trigger, "menu", func() branch { return branch{} })
-	components.DropdownMenu(c, trigger, &root.open, components.DropdownMenuProps{Width: width, AlignEnd: end}, func() {
-		render(c, &root.open, root, entries)
-	})
-	if !root.open {
-		clear(root.children)
+func newBranch(entries []entry) *branch {
+	b := &branch{open: ui.NewSignal(false), childOpen: ui.NewSignal(false), children: map[int]*branch{}}
+	var kids []*branch
+	for i, e := range entries {
+		if e.kind == submenu {
+			k := newBranch(e.children)
+			b.children[i] = k
+			kids = append(kids, k)
+		}
+	}
+	if len(kids) > 0 {
+		ui.Watch(func() bool {
+			for _, k := range kids {
+				if k.open.Get() || k.childOpen.Get() {
+					return true
+				}
+			}
+			return false
+		}, func(v, _ bool) { b.childOpen.Set(v) })
+	}
+	return b
+}
+
+func (b *branch) closeAll() {
+	b.open.Set(false)
+	for _, k := range b.children {
+		k.closeAll()
 	}
 }
 
-func render(c *ui.Context, open *bool, at *branch, entries []entry) {
+func show(trigger ui.Element, width float32, end bool, entries ...entry) {
+	root := newBranch(entries)
+	components.DropdownMenu(trigger, root.open, components.DropdownMenuProps{Width: width, AlignEnd: end}, func() {
+		render(root.open, root, entries)
+	})
+	ui.Watch(func() bool { return root.open.Get() }, func(on, _ bool) {
+		if !on {
+			for _, k := range root.children {
+				k.closeAll()
+			}
+		}
+	})
+}
+
+func render(open *ui.Signal[bool], at *branch, entries []entry) {
 	for i, e := range entries {
 		switch {
 		case e.kind == section:
-			components.DropdownMenuLabel(c, e.label)
+			components.DropdownMenuLabel(e.label)
 		case e.kind == separator:
-			components.DropdownMenuSeparator(c)
+			components.DropdownMenuSeparator()
 		case e.kind == submenu:
-			if at.children == nil {
-				at.children = make(map[int]*branch)
-			}
 			child := at.children[i]
 			if child == nil {
-				child = &branch{}
+				child = newBranch(e.children)
 				at.children[i] = child
 			}
-			childOpen := false
-			for _, nested := range child.children {
-				childOpen = childOpen || nested.open
-			}
-			components.DropdownMenuSubMenuWith(c, e.label, &child.open,
-				components.DropdownMenuSubMenuProps{Icon: e.props.Icon, ChildOpen: &childOpen}, func() {
-					render(c, open, child, e.children)
+			components.DropdownMenuSubMenuWith(e.label, child.open,
+				components.DropdownMenuSubMenuProps{Icon: e.props.Icon, ChildOpen: child.childOpen}, func() {
+					render(open, child, e.children)
 				})
-			if !child.open {
-				clear(child.children)
-			}
 		case e.checked != nil:
-			if _, picked := components.DropdownMenuCheckItemWith(c, e.label, *e.checked, e.props); picked {
-				*e.checked = !*e.checked
-			}
+			checked := e.checked
+			components.DropdownMenuCheckItemWith(e.label, func() bool { return checked.Get() }, e.props).OnClick(func() {
+				checked.Set(!checked.Peek())
+			})
 		case e.selected != nil:
-			if _, picked := components.DropdownMenuRadioItem(c, e.label, *e.selected == e.value, e.props); picked {
-				*e.selected = e.value
-			}
+			selected := e.selected
+			components.DropdownMenuRadioItem(e.label, func() bool { return selected.Get() == e.value }, e.props).OnClick(func() {
+				selected.Set(e.value)
+			})
 		case e.kind == item:
-			if _, picked := components.DropdownMenuItem(c, e.label, e.props); picked {
-				*open = false
-				c.Invalidate()
-			}
+			components.DropdownMenuItem(e.label, e.props).OnClick(func() {
+				open.Set(false)
+			})
 		}
 	}
 }

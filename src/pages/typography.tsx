@@ -49,9 +49,9 @@ export function TypographyPage() {
       <DocHeading id="usage">Usage</DocHeading>
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"
 
-components.H1(c, "The art of simplicity")
-components.P(c, "Good design is as little design as possible.")
-components.Muted(c, "Enter your email address.")`} />
+components.H1("The art of simplicity")
+components.P("Good design is as little design as possible.")
+components.Muted("Enter your email address.")`} />
 
       <DocHeading id="headings">Headings</DocHeading>
       <p>Use H1–H6 to establish a clear visual hierarchy.</p>
@@ -118,7 +118,7 @@ components.Muted(c, "Enter your email address.")`} />
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
-      <p>Each function accepts <code>(c *ui.Context, text string)</code> and returns a <code>ui.Element</code> that can be styled further.</p>
+      <p>Each function accepts <code>(text string)</code> and returns a <code>ui.Element</code> that can be styled further.</p>
       <ul>
         <li><code>H1</code>–<code>H6</code>: headings in six sizes.</li>
         <li><code>P</code>: paragraph text; <code>Lead</code>: larger muted introductory text.</li>
@@ -132,11 +132,11 @@ components.Muted(c, "Enter your email address.")`} />
         container to share a selection across its text descendants. Use <code>Unselectable()</code> to exclude a subtree
         from a selectable container.
       </p>
-      <CodeBlock lang="go" code={`components.P(c, "Select and copy this text.").Selectable()
+      <CodeBlock lang="go" code={`components.P("Select and copy this text.").Selectable()
 
-ui.Column(c).Selectable().Children(func() {
-    components.H3(c, "A shared selection")
-    components.P(c, "Select across both elements.")
+ui.Column().Selectable().Children(func() {
+    components.H3("A shared selection")
+    components.P("Select across both elements.")
 })`} />
     </DocsPage>
   )

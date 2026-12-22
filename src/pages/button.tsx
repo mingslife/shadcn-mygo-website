@@ -87,8 +87,8 @@ export function ButtonPage() {
     "github.com/mingslife/shadcn-mygo/components"
 )
 
-func view(c *ui.Context) {
-    components.Button(c, "Button", components.ButtonProps{Variant: components.ButtonOutline})
+func view() {
+    components.Button("Button", components.ButtonProps{Variant: components.ButtonOutline})
 }`}
       />
 
@@ -316,7 +316,7 @@ func view(c *ui.Context) {
       />
       <CodeBlock
         lang="go"
-        code={`components.Button(c, "Login", components.ButtonProps{
+        code={`components.Button("Login", components.ButtonProps{
 	Variant: components.ButtonSecondary, Size: components.ButtonSizeSM,
 	Href: "https://example.com/login",
 })`}
@@ -354,7 +354,7 @@ func view(c *ui.Context) {
       <h3>Button</h3>
       <p>
         The <code>Button</code> function wraps MyGo&apos;s <code>ui.ButtonBase</code> with the shadcn
-        variants and sizes. Events are per-frame queries on the returned element: <code>.Clicked()</code>.
+        variants and sizes. Events are callbacks on the returned element: <code>.OnClick(func() ...)</code>.
       </p>
       <ApiTable
         rows={[

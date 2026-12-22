@@ -130,25 +130,25 @@ export function TablePage() {
       />
       <CodeBlock
         lang="go"
-        code={`components.Table(c, components.TableProps{}, func() {
-    components.TableHeader(c, func() {
-        components.TableRow(c, func() {
-            components.TableHeaderCell(c, "Invoice")
-            components.TableHeaderCell(c, "Status")
-            components.TableHeaderCell(c, "Method")
-            components.TableHeaderCell(c, "Amount")
+        code={`components.Table(components.TableProps{}, func() {
+    components.TableHeader(func() {
+        components.TableRow(func() {
+            components.TableHeaderCell("Invoice")
+            components.TableHeaderCell("Status")
+            components.TableHeaderCell("Method")
+            components.TableHeaderCell("Amount")
         })
     })
-    components.TableBody(c, func() {
-        components.TableRow(c, func() {
-            components.TableCell(c, "INV001")
-            components.TableCell(c, "Paid")
-            components.TableCell(c, "Credit Card")
-            components.TableCell(c, "$250.00")
+    components.TableBody(func() {
+        components.TableRow(func() {
+            components.TableCell("INV001")
+            components.TableCell("Paid")
+            components.TableCell("Credit Card")
+            components.TableCell("$250.00")
         })
     })
 })
-components.TableCaption(c, "A list of your recent invoices.")`}
+components.TableCaption("A list of your recent invoices.")`}
       />
 
       <DocHeading id="composition">Composition</DocHeading>

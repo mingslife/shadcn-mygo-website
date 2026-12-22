@@ -101,8 +101,8 @@ export function InputPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components/input"`} />
       <CodeBlock
         lang="go"
-        code={`var value string
-input.Input(c, &value, input.Props{})`}
+        code={`value := ui.NewSignal("")
+input.Input(value, input.Props{})`}
       />
 
       <DocHeading id="basic">Basic</DocHeading>
@@ -185,8 +185,8 @@ input.Input(c, &value, input.Props{})`}
 
       <DocHeading id="file">File</DocHeading>
       <p>
-        Set <code>File</code> to draw a file chooser. Handle <code>Clicked()</code> on the returned element
-        and update the value after selection; native apps can use <code>mygo.Dialog.Open</code>.
+        Set <code>File</code> to draw a file chooser. Attach <code>OnClick</code> to the returned element
+        and update the signal after selection; native apps can use <code>mygo.Dialog.Open</code>.
         The web preview does not open a file dialog.
       </p>
       <Example
@@ -367,13 +367,13 @@ input.Input(c, &value, input.Props{})`}
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Input</h3>
       <p>
-        <code>input.Input(c, value, p) ui.Element</code> edits the caller-owned string. Use the returned element
+        <code>input.Input(value, p) ui.Element</code> edits the caller-owned string. Use the returned element
         to inspect focus, changes, or file-button clicks. <code>Invalid</code> exposes invalid state as well as styling;
         input types such as email, URL, and search are plain text and require application validation.
       </p>
       <ApiTable
         rows={[
-          ["value", "*string", "—"],
+          ["value", "*ui.Signal[string]", "—"],
           ["Placeholder", "string", `""`],
           ["Disabled", "bool", "false"],
           ["Invalid", "bool", "false"],

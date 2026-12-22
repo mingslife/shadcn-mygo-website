@@ -182,11 +182,11 @@ export function CodeBlockPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`components.CodeBlock(c, func() {
-    components.CodeBlockHeader(c, "Terminal", terminalIcon, func() {
-        components.CodeBlockCopyButton(c, output)
+        code={`components.CodeBlock(func() {
+    components.CodeBlockHeader("Terminal", terminalIcon, func() {
+        components.CodeBlockCopyButton(output)
     })
-    components.CodeBlockContent(c, output, components.CodeBlockContentProps{})
+    components.CodeBlockContent(output, components.CodeBlockContentProps{})
 })`}
       />
 
@@ -253,13 +253,19 @@ export function CodeBlockPage() {
       />
       <CodeBlock
         lang="go"
-        code={`var wrap bool
+        code={`wrap := ui.NewSignal(false)
 
-components.CodeBlockHeader(c, "Terminal", terminalIcon, func() {
-    if wrapButton(c).Clicked() { wrap = !wrap }
-    components.CodeBlockCopyButton(c, output)
-})
-components.CodeBlockContent(c, output, components.CodeBlockContentProps{Wrap: wrap})`}
+ui.Dynamic(func() {
+    components.CodeBlock(func() {
+        components.CodeBlockHeader("Terminal", terminalIcon, func() {
+            components.CodeBlockActionButton(wrapIcon, "Wrap lines").OnClick(func() {
+                wrap.Set(!wrap.Peek())
+            })
+            components.CodeBlockCopyButton(output)
+        })
+        components.CodeBlockContent(output, components.CodeBlockContentProps{Wrap: wrap.Get()})
+    })
+})`}
       />
 
       <DocHeading id="floating-actions">Floating Actions</DocHeading>

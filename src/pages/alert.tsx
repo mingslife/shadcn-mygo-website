@@ -60,12 +60,12 @@ export function AlertPage() {
       />
       <CodeBlock
         lang="go"
-        code={`components.Alert(c, "Heads up!",
+        code={`components.Alert("Heads up!",
     "You can add components and dependencies to your app using the cli.",
     components.AlertProps{
         Icon: infoIcon,
         Action: func() {
-            components.Button(c, "Enable", components.ButtonProps{Variant: components.ButtonOutline})
+            components.Button("Enable", components.ButtonProps{Variant: components.ButtonOutline})
         },
     })`}
       />

@@ -95,7 +95,7 @@ export function SpinnerPage() {
 
       <DocHeading id="usage">Usage</DocHeading>
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
-      <CodeBlock lang="go" code={`components.Spinner(c)`} />
+      <CodeBlock lang="go" code={`components.Spinner()`} />
 
       <DocHeading id="customization">Customization</DocHeading>
       <p>
@@ -114,7 +114,7 @@ export function SpinnerPage() {
       <CodeBlock
         lang="go"
         code={`// lucide's LoaderIcon instead of the default arc.
-components.SpinnerWith(c, loaderIcon)`}
+components.SpinnerWith(loaderIcon)`}
       />
 
       <DocHeading id="size">Size</DocHeading>

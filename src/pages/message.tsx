@@ -75,11 +75,11 @@ export function MessagePage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`components.Message(c, components.MessageStart,
-    func() { components.MessageAvatar(c, "CN") },
+        code={`components.Message(components.MessageStart,
+    func() { components.MessageAvatar("CN") },
     func() {
-        components.MessageContent(c, components.MessageStart, func() {
-            components.Bubble(c, components.BubbleProps{Variant: components.BubbleMuted}, "How can I help you today?")
+        components.MessageContent(components.MessageStart, func() {
+            components.Bubble(components.BubbleProps{Variant: components.BubbleMuted}, "How can I help you today?")
         })
     })`}
       />
@@ -253,8 +253,8 @@ export function MessagePage() {
       </p>
       <CodeBlock
         lang="go"
-        code={`components.MessageFooterWith(c, func() {
-    components.Button(c, "", components.ButtonProps{
+        code={`components.MessageFooterWith(func() {
+    components.Button("", components.ButtonProps{
         Variant: components.ButtonGhost, Size: components.ButtonSizeIcon,
         Icon: copyIcon, Title: "Copy",
     })
@@ -267,17 +267,17 @@ export function MessagePage() {
       </p>
       <CodeBlock
         lang="go"
-        code={`components.MarkerWith(c, components.MarkerProps{Status: true}, func() {
-    components.Spinner(c)
-    components.MarkerContent(c, "Checking the logs...")
+        code={`components.MarkerWith(components.MarkerProps{Status: true}, func() {
+    components.Spinner()
+    components.MarkerContent("Checking the logs...")
 })`}
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Message</h3>
       <p>
-        <code>Message(c, a MessageAlign, avatar func(), content func()) ui.Element</code> draws the row; a nil avatar
-        leaves no slot, while an empty <code>MessageAvatar(c, "")</code> reserves the space for group alignment.
+        <code>Message(a MessageAlign, avatar func(), content func()) ui.Element</code> draws the row; a nil avatar
+        leaves no slot, while an empty <code>MessageAvatar("")</code> reserves the space for group alignment.
       </p>
       <ApiTable
         rows={[
@@ -288,21 +288,21 @@ export function MessagePage() {
       />
       <h3>MessageGroup</h3>
       <p>
-        <code>MessageGroup(c, content func()) ui.Element</code> stacks consecutive rows with 8 between them.
+        <code>MessageGroup(content func()) ui.Element</code> stacks consecutive rows with 8 between them.
       </p>
       <h3>MessageAvatar</h3>
       <p>
-        <code>MessageAvatar(c, initials string) ui.Element</code> draws the round 32px avatar, aligned to the row's foot.
+        <code>MessageAvatar(initials string) ui.Element</code> draws the round 32px avatar, aligned to the row's foot.
       </p>
       <h3>MessageContent</h3>
       <p>
-        <code>MessageContent(c, a MessageAlign, content func()) ui.Element</code> wraps the header, surface, and footer,
+        <code>MessageContent(a MessageAlign, content func()) ui.Element</code> wraps the header, surface, and footer,
         aligned to the row's side.
       </p>
       <h3>MessageHeader / MessageFooter / MessageFooterWith</h3>
       <p>
-        <code>MessageHeader(c, text)</code> and <code>MessageFooter(c, text)</code> draw the small muted lines above and
-        below the surface; <code>MessageFooterWith(c, content)</code> builds a footer of actions and status.
+        <code>MessageHeader(text)</code> and <code>MessageFooter(text)</code> draw the small muted lines above and
+        below the surface; <code>MessageFooterWith(content)</code> builds a footer of actions and status.
       </p>
     </DocsPage>
   )

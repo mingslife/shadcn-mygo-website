@@ -4,6 +4,7 @@ import { BrowserRouter, Outlet, Route, Routes, useLocation, useParams } from "re
 import "./index.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { DocsLayout } from "@/components/docs-layout"
+import { PreviewLayer } from "@/components/preview-pool"
 import { EmptyPage } from "@/components/docs-bits"
 import { SiteHeader } from "@/components/site-header"
 import { ButtonPage } from "@/pages/button"
@@ -203,6 +204,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="*" element={<EmptyPage title="Not Found" />} />
           </Route>
         </Routes>
+        <PreviewLayer />
       </BrowserRouter>
     </ThemeProvider>
   </StrictMode>

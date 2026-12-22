@@ -3,6 +3,7 @@ package inputgroup
 import (
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	group "github.com/mingslife/shadcn-mygo/components/inputgroup"
@@ -34,111 +35,110 @@ var (
 
 // per-demo state
 var (
-	demoQuery                                   string
-	startQuery                                  string
-	endPassword                                 string
-	blockName                                   string
-	blockScript                                 string
-	blockAmount                                 string
-	blockPost                                   string
-	iconSearch, iconEmail, iconCard1, iconCard2 string
-	textAmount, textURL, textUser, textMessage  string
-	btnQueryURL                                 string
-	btnSecure, btnQuery                         string
-	btnInfoOpen, btnFavorite                    bool
-	btnCopiedUntil                              time.Time
-	kbdQuery                                    string
-	dropFile, dropQuery                         string
-	dropFileOpen, dropQueryOpen                 bool
-	spin1, spin2, spin3, spin4                  string
-	editorCode                                  string
-	customText                                  string
-	rtlQuery, rtlSearch, rtlSave, rtlComment    string
+	demoQuery                                   = ui.NewSignal("")
+	startQuery                                  = ui.NewSignal("")
+	endPassword                                 = ui.NewSignal("")
+	blockName                                   = ui.NewSignal("")
+	blockScript                                 = ui.NewSignal("")
+	blockAmount                                 = ui.NewSignal("")
+	blockPost                                   = ui.NewSignal("")
+	iconSearch, iconEmail, iconCard1, iconCard2 = ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal("")
+	textAmount, textURL, textUser, textMessage  = ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal("")
+	btnQueryURL                                 = ui.NewSignal("")
+	btnSecure, btnQuery                         = ui.NewSignal(""), ui.NewSignal("")
+	btnInfoOpen, btnFavorite, btnCopied         = ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)
+	kbdQuery                                    = ui.NewSignal("")
+	dropFile, dropQuery                         = ui.NewSignal(""), ui.NewSignal("")
+	dropFileOpen, dropQueryOpen                 = ui.NewSignal(false), ui.NewSignal(false)
+	spin1, spin2, spin3, spin4                  = ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal("")
+	editorCode                                  = ui.NewSignal("")
+	customText                                  = ui.NewSignal("")
+	rtlQuery, rtlSearch, rtlSave, rtlComment    = ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal("")
 )
 
 // growSpacer pushes the rest of a block addon to the trailing edge, as ml-auto.
-func growSpacer(c *ui.Context) {
-	ui.Box(c).Grow(1).Height(1)
+func growSpacer() {
+	ui.Box().Style(s.Grow(1), s.Height(1))
 }
 
-func demoWidth(c *ui.Context, limit float32) float32 {
-	w, _ := c.Size()
+func demoWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width
 	return min(limit, max(1, w-40))
 }
 
-func Demo(c *ui.Context) {
-	components.InputGroup(c, &demoQuery, components.InputGroupProps{
-		Width:       demoWidth(c, 320),
+func Demo() {
+	components.InputGroup(demoQuery, components.InputGroupProps{
+		Width:       demoWidth(320),
 		Placeholder: "Search...",
-		Start:       func() { components.InputGroupIcon(c, searchIcon) },
-		End:         func() { components.InputGroupText(c, "12 results") },
+		Start:       func() { components.InputGroupIcon(searchIcon) },
+		End:         func() { components.InputGroupText("12 results") },
 	})
 }
 
-func InlineStart(c *ui.Context) {
-	components.Field(c, components.FieldProps{
+func InlineStart() {
+	components.Field(components.FieldProps{
 		Label:       "Input",
 		Description: "Icon positioned at the start.",
 	}, func() ui.Element {
 		var control ui.Element
-		components.InputGroup(c, &startQuery, components.InputGroupProps{
-			Width:       demoWidth(c, 384),
+		components.InputGroup(startQuery, components.InputGroupProps{
+			Width:       demoWidth(384),
 			Control:     &control,
 			Placeholder: "Search...",
-			Start:       func() { components.InputGroupIcon(c, searchIcon) },
+			Start:       func() { components.InputGroupIcon(searchIcon) },
 		})
 		return control
-	}).Width(demoWidth(c, 384))
+	}).Style(s.Width(demoWidth(384)))
 }
 
-func InlineEnd(c *ui.Context) {
-	components.Field(c, components.FieldProps{
+func InlineEnd() {
+	components.Field(components.FieldProps{
 		Label:       "Input",
 		Description: "Icon positioned at the end.",
 	}, func() ui.Element {
 		var control ui.Element
-		components.InputGroup(c, &endPassword, components.InputGroupProps{
-			Width:       demoWidth(c, 384),
+		components.InputGroup(endPassword, components.InputGroupProps{
+			Width:       demoWidth(384),
 			Control:     &control,
 			Placeholder: "Enter password",
 			Password:    true,
-			End:         func() { components.InputGroupIcon(c, eyeOffIcon) },
+			End:         func() { components.InputGroupIcon(eyeOffIcon) },
 		})
 		return control
-	}).Width(demoWidth(c, 384))
+	}).Style(s.Width(demoWidth(384)))
 }
 
-func BlockStart(c *ui.Context) {
-	tk := theme.TokensOf(c)
-	ui.Column(c).Width(demoWidth(c, 384)).Children(func() {
-		components.FieldGroup(c, func() {
-			components.Field(c, components.FieldProps{
+func BlockStart() {
+	tk := theme.TokensOf()
+	ui.Column().Style(s.Width(demoWidth(384))).Children(func() {
+		components.FieldGroup(func() {
+			components.Field(components.FieldProps{
 				Label:       "Input",
 				Description: "Header positioned above the input.",
 			}, func() ui.Element {
 				var control ui.Element
-				components.InputGroup(c, &blockName, components.InputGroupProps{
+				components.InputGroup(blockName, components.InputGroupProps{
 					Control:     &control,
 					Placeholder: "Enter your name",
-					BlockStart:  func() { components.InputGroupText(c, "Full Name") },
+					BlockStart:  func() { components.InputGroupText("Full Name") },
 				})
 				return control
 			})
-			components.Field(c, components.FieldProps{
+			components.Field(components.FieldProps{
 				Label:       "Textarea",
 				Description: "Header positioned above the textarea.",
 			}, func() ui.Element {
 				var control ui.Element
-				components.InputGroup(c, &blockScript, components.InputGroupProps{
+				components.InputGroup(blockScript, components.InputGroupProps{
 					Control:     &control,
 					Placeholder: "console.log('Hello, world!');",
 					Textarea:    true,
 					Mono:        true,
 					BlockStart: func() {
-						components.InputGroupIcon(c, fileCodeIcon)
-						ui.Text(c, "script.js").Font("monospace").FontSize(14).TextColor(tk.MutedForeground)
-						growSpacer(c)
-						components.Button(c, "", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIconXS, Icon: copyIcon, Title: "Copy"})
+						components.InputGroupIcon(fileCodeIcon)
+						ui.Text("script.js").Style(s.Font("monospace"), s.FontSize(14), s.TextColor(tk.MutedForeground))
+						growSpacer()
+						components.Button("", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIconXS, Icon: copyIcon, Title: "Copy"})
 					},
 				})
 				return control
@@ -147,34 +147,34 @@ func BlockStart(c *ui.Context) {
 	})
 }
 
-func BlockEnd(c *ui.Context) {
-	ui.Column(c).Width(demoWidth(c, 384)).Children(func() {
-		components.FieldGroup(c, func() {
-			components.Field(c, components.FieldProps{
+func BlockEnd() {
+	ui.Column().Style(s.Width(demoWidth(384))).Children(func() {
+		components.FieldGroup(func() {
+			components.Field(components.FieldProps{
 				Label:       "Input",
 				Description: "Footer positioned below the input.",
 			}, func() ui.Element {
 				var control ui.Element
-				components.InputGroup(c, &blockAmount, components.InputGroupProps{
+				components.InputGroup(blockAmount, components.InputGroupProps{
 					Control:     &control,
 					Placeholder: "Enter amount",
-					BlockEnd:    func() { components.InputGroupText(c, "USD") },
+					BlockEnd:    func() { components.InputGroupText("USD") },
 				})
 				return control
 			})
-			components.Field(c, components.FieldProps{
+			components.Field(components.FieldProps{
 				Label:       "Textarea",
 				Description: "Footer positioned below the textarea.",
 			}, func() ui.Element {
 				var control ui.Element
-				components.InputGroup(c, &blockPost, components.InputGroupProps{
+				components.InputGroup(blockPost, components.InputGroupProps{
 					Control:     &control,
 					Placeholder: "Write a comment...",
 					Textarea:    true,
 					BlockEnd: func() {
-						components.InputGroupText(c, "0/280")
-						growSpacer(c)
-						components.Button(c, "Post", components.ButtonProps{Size: components.ButtonSizeSM})
+						components.InputGroupText("0/280")
+						growSpacer()
+						components.Button("Post", components.ButtonProps{Size: components.ButtonSizeSM})
 					},
 				})
 				return control
@@ -183,199 +183,203 @@ func BlockEnd(c *ui.Context) {
 	})
 }
 
-func Icon(c *ui.Context) {
-	ui.Column(c).Width(demoWidth(c, 384)).Gap(24).Children(func() {
-		components.InputGroup(c, &iconSearch, components.InputGroupProps{
+func Icon() {
+	ui.Column().Style(s.Width(demoWidth(384)), s.Gap(24)).Children(func() {
+		components.InputGroup(iconSearch, components.InputGroupProps{
 			Placeholder: "Search...",
-			Start:       func() { components.InputGroupIcon(c, searchIcon) },
+			Start:       func() { components.InputGroupIcon(searchIcon) },
 		})
-		components.InputGroup(c, &iconEmail, components.InputGroupProps{
+		components.InputGroup(iconEmail, components.InputGroupProps{
 			Placeholder: "Enter your email",
-			Start:       func() { components.InputGroupIcon(c, mailIcon) },
+			Start:       func() { components.InputGroupIcon(mailIcon) },
 		})
-		components.InputGroup(c, &iconCard1, components.InputGroupProps{
+		components.InputGroup(iconCard1, components.InputGroupProps{
 			Placeholder: "Card number",
-			Start:       func() { components.InputGroupIcon(c, cardIcon) },
-			End:         func() { components.InputGroupIcon(c, checkIcon) },
+			Start:       func() { components.InputGroupIcon(cardIcon) },
+			End:         func() { components.InputGroupIcon(checkIcon) },
 		})
-		components.InputGroup(c, &iconCard2, components.InputGroupProps{
+		components.InputGroup(iconCard2, components.InputGroupProps{
 			Placeholder: "Card number",
 			End: func() {
-				components.InputGroupIcon(c, starIcon)
-				components.InputGroupIcon(c, infoIcon)
+				components.InputGroupIcon(starIcon)
+				components.InputGroupIcon(infoIcon)
 			},
 		})
 	})
 }
 
-func Text(c *ui.Context) {
-	tk := theme.TokensOf(c)
-	ui.Column(c).Width(demoWidth(c, 384)).Gap(24).Children(func() {
-		components.InputGroup(c, &textAmount, components.InputGroupProps{
+func Text() {
+	tk := theme.TokensOf()
+	ui.Column().Style(s.Width(demoWidth(384)), s.Gap(24)).Children(func() {
+		components.InputGroup(textAmount, components.InputGroupProps{
 			Placeholder: "0.00",
-			Start:       func() { components.InputGroupText(c, "$") },
-			End:         func() { components.InputGroupText(c, "USD") },
+			Start:       func() { components.InputGroupText("$") },
+			End:         func() { components.InputGroupText("USD") },
 		})
-		components.InputGroup(c, &textURL, components.InputGroupProps{
+		components.InputGroup(textURL, components.InputGroupProps{
 			Placeholder: "example.com",
-			Start:       func() { components.InputGroupText(c, "https://") },
-			End:         func() { components.InputGroupText(c, ".com") },
+			Start:       func() { components.InputGroupText("https://") },
+			End:         func() { components.InputGroupText(".com") },
 		})
-		components.InputGroup(c, &textUser, components.InputGroupProps{
+		components.InputGroup(textUser, components.InputGroupProps{
 			Placeholder: "Enter your username",
-			End:         func() { components.InputGroupText(c, "@company.com") },
+			End:         func() { components.InputGroupText("@company.com") },
 		})
-		components.InputGroup(c, &textMessage, components.InputGroupProps{
+		components.InputGroup(textMessage, components.InputGroupProps{
 			Placeholder: "Enter your message",
 			Textarea:    true,
 			BlockEnd: func() {
-				ui.Text(c, "120 characters left").FontSize(12).TextColor(tk.MutedForeground)
+				ui.Text("120 characters left").Style(s.FontSize(12), s.TextColor(tk.MutedForeground))
 			},
 		})
 	})
 }
 
-func Button(c *ui.Context) {
-	tk := theme.TokensOf(c)
+func Button() {
+	c := ui.Current()
+	tk := theme.TokensOf()
 	// The docs' InputGroupButton: 24px tall, radius-3 corners, 16px glyphs
 	// taking the addon's muted color; the pill group rounds them fully.
-	groupButton := func(title string, variant components.ButtonVariant, radius float32, glyph *ui.SVG, color ui.Color) ui.Element {
-		b := components.Button(c, "", components.ButtonProps{
+	groupButton := func(title string, variant components.ButtonVariant, radius float32, glyph *ui.SVG, color s.Color) ui.Element {
+		b := components.Button("", components.ButtonProps{
 			Variant: variant, Size: components.ButtonSizeIconXS, Title: title,
-		}).Radius(radius)
+		}).Style(s.Radius(radius))
 		b.Children(func() {
-			icon := ui.Icon(c, glyph).FontSize(16)
-			if color != ui.Transparent {
-				icon.TextColor(color)
+			icon := ui.Icon(glyph).Style(s.FontSize(16))
+			if color != s.Transparent {
+				icon.Style(s.TextColor(color))
 			} else if variant == components.ButtonGhost {
-				icon.TextColor(tk.MutedForeground)
+				icon.Style(s.TextColor(tk.MutedForeground))
 			}
 		})
 		return b
 	}
-	ui.Column(c).Width(demoWidth(c, 384)).Gap(24).Children(func() {
+	ui.Column().Style(s.Width(demoWidth(384)), s.Gap(24)).Children(func() {
 		// Copy reports through the check glyph for a moment, as the docs' hook.
 		// The url shows as a readOnly placeholder, muted.
-		copied := c.Now().Before(btnCopiedUntil)
-		components.InputGroup(c, &btnQueryURL, components.InputGroupProps{
+		components.InputGroup(btnQueryURL, components.InputGroupProps{
 			Placeholder: "https://x.com/shadcn",
 			End: func() {
-				glyph := copyIcon
-				if copied {
-					glyph = checkIcon
-				}
-				if groupButton("Copy", components.ButtonGhost, tk.Radius-3, glyph, ui.Transparent).Clicked() {
-					c.WriteClipboard("https://x.com/shadcn")
-					btnCopiedUntil = c.Now().Add(1500 * time.Millisecond)
-					c.After(1500 * time.Millisecond)
-				}
+				ui.Dynamic(func() {
+					glyph := copyIcon
+					if btnCopied.Get() {
+						glyph = checkIcon
+					}
+					groupButton("Copy", components.ButtonGhost, tk.Radius-3, glyph, s.Transparent).OnClick(func() {
+						c.WriteClipboard("https://x.com/shadcn")
+						btnCopied.Set(true)
+						c.After(1500*time.Millisecond, func() { btnCopied.Set(false) })
+					})
+				})
 			},
 		})
 		// The pill group swaps the radius, as [--radius:9999px].
 		var infoBtn ui.Element
-		components.InputGroup(c, &btnSecure, components.InputGroupProps{
+		components.InputGroup(btnSecure, components.InputGroupProps{
 			Radius: 999,
 			Start: func() {
-				infoBtn = groupButton("Info", components.ButtonSecondary, 999, infoIcon, ui.Transparent)
-				components.InputGroupText(c, "https://").FontWeight(500)
+				infoBtn = groupButton("Info", components.ButtonSecondary, 999, infoIcon, s.Transparent)
+				components.InputGroupText("https://").Style(s.FontWeight(500))
 			},
 			End: func() {
-				// The favorite star fills blue while the button stays ghost,
-				// as data-[favorite=true]:fill-blue-600.
-				glyph, color := starIcon, ui.Transparent
-				if btnFavorite {
-					glyph = starFilled
-					color = theme.OKLCH(0.546, 0.245, 262.881)
-				}
-				if groupButton("Favorite", components.ButtonGhost, 999, glyph, color).Clicked() {
-					btnFavorite = !btnFavorite
-				}
+				ui.Dynamic(func() {
+					// The favorite star fills blue while the button stays ghost,
+					// as data-[favorite=true]:fill-blue-600.
+					glyph, color := starIcon, s.Transparent
+					if btnFavorite.Get() {
+						glyph = starFilled
+						color = theme.OKLCH(0.546, 0.245, 262.881)
+					}
+					groupButton("Favorite", components.ButtonGhost, 999, glyph, color).OnClick(func() {
+						btnFavorite.Set(!btnFavorite.Peek())
+					})
+				})
 			},
 		})
-		components.Popover(c, infoBtn, &btnInfoOpen, components.PopoverProps{Width: 260}, func() {
-			ui.Column(c).Gap(4).Children(func() {
-				ui.Text(c, "Your connection is not secure.").FontSize(14).FontWeight(500)
-				ui.Text(c, "You should not enter any sensitive information on this site.").FontSize(14).TextColor(tk.MutedForeground)
+		components.Popover(infoBtn, btnInfoOpen, components.PopoverProps{Width: 260}, func() {
+			ui.Column().Style(s.Gap(4)).Children(func() {
+				ui.Text("Your connection is not secure.").Style(s.FontSize(14), s.FontWeight(500))
+				ui.Text("You should not enter any sensitive information on this site.").Style(s.FontSize(14), s.TextColor(tk.MutedForeground))
 			})
 		})
-		components.InputGroup(c, &btnQuery, components.InputGroupProps{
+		components.InputGroup(btnQuery, components.InputGroupProps{
 			Placeholder: "Type to search...",
 			End: func() {
-				components.Button(c, "Search", components.ButtonProps{
+				components.Button("Search", components.ButtonProps{
 					Variant: components.ButtonSecondary, Size: components.ButtonSizeXS,
-				}).Height(24).PaddingX(6).Radius(tk.Radius - 3).FontSize(14)
+				}).Style(s.Height(24)).Style(s.PaddingX(6)).Style(s.Radius(tk.Radius - 3)).Style(s.FontSize(14))
 			},
 		})
 	})
 }
 
-func Kbd(c *ui.Context) {
-	components.InputGroup(c, &kbdQuery, components.InputGroupProps{
-		Width:       demoWidth(c, 384),
+func Kbd() {
+	components.InputGroup(kbdQuery, components.InputGroupProps{
+		Width:       demoWidth(384),
 		Placeholder: "Search...",
-		Start:       func() { components.InputGroupIcon(c, searchIcon) },
-		End:         func() { components.Kbd(c, "⌘K") },
+		Start:       func() { components.InputGroupIcon(searchIcon) },
+		End:         func() { components.Kbd("⌘K") },
 	})
 }
 
-func Dropdown(c *ui.Context) {
-	ui.Column(c).Width(demoWidth(c, 384)).Gap(16).Children(func() {
+func Dropdown() {
+	ui.Column().Style(s.Width(demoWidth(384)), s.Gap(16)).Children(func() {
 		var moreBtn ui.Element
-		components.InputGroup(c, &dropFile, components.InputGroupProps{
+		components.InputGroup(dropFile, components.InputGroupProps{
 			Placeholder: "Enter file name",
 			End: func() {
-				moreBtn = components.Button(c, "", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIconXS, Icon: moreIcon, Title: "More"})
+				moreBtn = components.Button("", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIconXS, Icon: moreIcon, Title: "More"})
 			},
 		})
-		components.DropdownMenu(c, moreBtn, &dropFileOpen, components.DropdownMenuProps{}, func() {
-			components.DropdownMenuItem(c, "Settings", components.DropdownMenuItemProps{})
-			components.DropdownMenuItem(c, "Copy path", components.DropdownMenuItemProps{})
-			components.DropdownMenuItem(c, "Open location", components.DropdownMenuItemProps{})
+		components.DropdownMenu(moreBtn, dropFileOpen, components.DropdownMenuProps{}, func() {
+			components.DropdownMenuItem("Settings", components.DropdownMenuItemProps{})
+			components.DropdownMenuItem("Copy path", components.DropdownMenuItemProps{})
+			components.DropdownMenuItem("Open location", components.DropdownMenuItemProps{})
 		})
 		var searchInBtn ui.Element
-		components.InputGroup(c, &dropQuery, components.InputGroupProps{
+		components.InputGroup(dropQuery, components.InputGroupProps{
 			Placeholder: "Enter search query",
 			End: func() {
-				searchInBtn = components.Button(c, "Search In...", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeXS, Icon: chevronDown, IconEnd: true})
+				searchInBtn = components.Button("Search In...", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeXS, Icon: chevronDown, IconEnd: true})
 			},
 		})
-		components.DropdownMenu(c, searchInBtn, &dropQueryOpen, components.DropdownMenuProps{}, func() {
-			components.DropdownMenuItem(c, "Documentation", components.DropdownMenuItemProps{})
-			components.DropdownMenuItem(c, "Blog Posts", components.DropdownMenuItemProps{})
-			components.DropdownMenuItem(c, "Changelog", components.DropdownMenuItemProps{})
+		components.DropdownMenu(searchInBtn, dropQueryOpen, components.DropdownMenuProps{}, func() {
+			components.DropdownMenuItem("Documentation", components.DropdownMenuItemProps{})
+			components.DropdownMenuItem("Blog Posts", components.DropdownMenuItemProps{})
+			components.DropdownMenuItem("Changelog", components.DropdownMenuItemProps{})
 		})
 	})
 }
 
-func Spinner(c *ui.Context) {
-	ui.Column(c).Width(demoWidth(c, 384)).Gap(16).Children(func() {
-		components.InputGroup(c, &spin1, components.InputGroupProps{
+func Spinner() {
+	ui.Column().Style(s.Width(demoWidth(384)), s.Gap(16)).Children(func() {
+		components.InputGroup(spin1, components.InputGroupProps{
 			Placeholder: "Searching...",
-			End:         func() { components.Spinner(c) },
+			End:         func() { components.Spinner() },
 		})
-		components.InputGroup(c, &spin2, components.InputGroupProps{
+		components.InputGroup(spin2, components.InputGroupProps{
 			Placeholder: "Processing...",
-			Start:       func() { components.Spinner(c) },
+			Start:       func() { components.Spinner() },
 		})
-		components.InputGroup(c, &spin3, components.InputGroupProps{
+		components.InputGroup(spin3, components.InputGroupProps{
 			Placeholder: "Saving changes...",
 			End: func() {
-				components.InputGroupText(c, "Saving...")
-				components.Spinner(c)
+				components.InputGroupText("Saving...")
+				components.Spinner()
 			},
 		})
-		components.InputGroup(c, &spin4, components.InputGroupProps{
+		components.InputGroup(spin4, components.InputGroupProps{
 			Placeholder: "Refreshing data...",
-			Start:       func() { components.Spinner(c) },
-			End:         func() { components.InputGroupText(c, "Please wait...") },
+			Start:       func() { components.Spinner() },
+			End:         func() { components.InputGroupText("Please wait...") },
 		})
 	})
 }
 
-func Textarea(c *ui.Context) {
-	tk := theme.TokensOf(c)
-	components.InputGroup(c, &editorCode, components.InputGroupProps{
-		Width:            demoWidth(c, 448),
+func Textarea() {
+	tk := theme.TokensOf()
+	components.InputGroup(editorCode, components.InputGroupProps{
+		Width:            demoWidth(448),
 		Placeholder:      "console.log('Hello, world!');",
 		Textarea:         true,
 		Mono:             true,
@@ -383,35 +387,33 @@ func Textarea(c *ui.Context) {
 		BlockStartBorder: true,
 		BlockEndBorder:   true,
 		BlockStart: func() {
-			components.InputGroupIcon(c, jsIcon)
-			ui.Text(c, "script.js").Font("monospace").FontSize(14).FontWeight(500).TextColor(tk.MutedForeground)
-			growSpacer(c)
-			components.Button(c, "", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIconXS, Icon: refreshIcon, Title: "Refresh"})
-			components.Button(c, "", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIconXS, Icon: copyIcon, Title: "Copy"})
+			components.InputGroupIcon(jsIcon)
+			ui.Text("script.js").Style(s.Font("monospace"), s.FontSize(14), s.FontWeight(500), s.TextColor(tk.MutedForeground))
+			growSpacer()
+			components.Button("", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIconXS, Icon: refreshIcon, Title: "Refresh"})
+			components.Button("", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIconXS, Icon: copyIcon, Title: "Copy"})
 		},
 		BlockEnd: func() {
-			components.InputGroupText(c, "Line 1, Column 1")
-			growSpacer(c)
-			components.Button(c, "Run", components.ButtonProps{Size: components.ButtonSizeSM, Icon: enterIcon, IconEnd: true})
+			components.InputGroupText("Line 1, Column 1")
+			growSpacer()
+			components.Button("Run", components.ButtonProps{Size: components.ButtonSizeSM, Icon: enterIcon, IconEnd: true})
 		},
 	})
 }
 
-func Custom(c *ui.Context) {
+func Custom() {
 	// Supply a custom control: its focus state drives the group ring.
-	group.Custom(c, group.Props{
-		Width:    demoWidth(c, 384),
+	group.Custom(group.Props{
+		Width:    demoWidth(384),
 		Textarea: true,
 		BlockEnd: func() {
-			growSpacer(c)
-			components.Button(c, "Submit", components.ButtonProps{Size: components.ButtonSizeSM})
+			growSpacer()
+			components.Button("Submit", components.ButtonProps{Size: components.ButtonSizeSM})
 		},
 	}, func() ui.Element {
-		return ui.TextAreaBase(c, &customText).
-			Lines(3, 1<<20).MinHeight(64).FillWidth().Padding(8, 10).
-			Placeholder("Autoresize textarea...").FontSize(14).
-			TextColor(theme.TokensOf(c).Foreground).
-			FocusRing(false).Border(0, ui.Transparent).Background(ui.Transparent)
+		return ui.TextAreaBase(customText).
+			Lines(3, 1<<20).
+			Placeholder("Autoresize textarea...").Style(s.MinHeight(64), s.Width(s.Fill), s.Padding(8, 10), s.FontSize(14), s.TextColor(theme.TokensOf().Foreground), s.BorderWidth(0), s.BorderColor(s.Transparent), s.Background(s.Transparent)).FocusRing(false)
 	})
 }
 
@@ -426,67 +428,68 @@ var rtlLocales = []rtlLocale{
 	{"חפש...", "12 תוצאות", "מחפש...", "שומר...", "שומר שינויים...", "אזור טקסט", "כתוב תגובה...", "0/280", "פרסם", "כותרת תחתונה ממוקמת מתחת לאזור הטקסט."},
 }
 
-func RTL(c *ui.Context) {
+func RTL() {
 	languages := []string{"English", "Arabic (العربية)", "Hebrew (עברית)"}
-	page := ui.Column(c).Fill()
-	selected := ui.Local(page, "language", func() string { return languages[1] })
+	page := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill))
+	selected := ui.NewSignal(languages[1])
 	page.Children(func() {
-		tk := theme.TokensOf(c)
-		ui.Row(c).Direction(ui.LeftToRight).Height(64).Shrink(0).FillWidth().
-			PaddingX(16).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(tk.Border).
+		ui.Row().Direction(ui.LeftToRight).Style(s.Height(64), s.NoShrink(true), s.Width(s.Fill), s.Padding(0, 16, 0, 16), s.Align(s.Center),
+			s.BorderColor(func() s.Color { return theme.TokensOf().Border }), s.BorderWidth(0, 0, 1, 0)).
 			Children(func() {
-				components.Select(c, selected, components.SelectProps{Options: languages, Width: 144, Title: "Language"})
+				components.Select(selected, components.SelectProps{Options: languages, Width: 144, Title: "Language"})
 			})
-		index := 0
-		for i, lang := range languages {
-			if lang == *selected {
-				index = i
+		ui.Dynamic(func() {
+			index := 0
+			for i, lang := range languages {
+				if lang == selected.Get() {
+					index = i
+				}
 			}
-		}
-		locale := rtlLocales[index]
-		dir := components.DirectionLeftToRight
-		if index != 0 {
-			dir = components.DirectionRightToLeft
-		}
-		components.DirectionProvider(c, dir, func() {
-			ui.Column(c).Fill().Center().Children(func() {
-				ui.Column(c).Width(demoWidth(c, 384)).Gap(24).Children(func() {
-					components.InputGroup(c, &rtlQuery, components.InputGroupProps{
-						Width:       demoWidth(c, 320),
-						Placeholder: locale.search,
-						Start:       func() { components.InputGroupIcon(c, searchIcon) },
-						End:         func() { components.InputGroupText(c, locale.results) },
-					})
-					components.InputGroup(c, &rtlSearch, components.InputGroupProps{
-						Placeholder: locale.searching,
-						End:         func() { components.Spinner(c) },
-					})
-					components.InputGroup(c, &rtlSave, components.InputGroupProps{
-						Placeholder: locale.savingChanges,
-						End: func() {
-							components.InputGroupText(c, locale.saving)
-							components.Spinner(c)
-						},
-					})
-					components.Field(c, components.FieldProps{
-						Label:       locale.label,
-						Description: locale.description,
-					}, func() ui.Element {
-						var control ui.Element
-						components.InputGroup(c, &rtlComment, components.InputGroupProps{
-							Control:     &control,
-							Placeholder: locale.placeholder,
-							Textarea:    true,
-							BlockEnd: func() {
-								components.InputGroupText(c, locale.count)
-								growSpacer(c)
-								components.Button(c, locale.post, components.ButtonProps{Size: components.ButtonSizeSM})
+			locale := rtlLocales[index]
+			dir := components.DirectionLeftToRight
+			if index != 0 {
+				dir = components.DirectionRightToLeft
+			}
+			components.DirectionProvider(dir, func() {
+				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+					ui.Column().Style(s.Width(demoWidth(384)), s.Gap(24)).Children(func() {
+						components.InputGroup(rtlQuery, components.InputGroupProps{
+							Width:       demoWidth(320),
+							Placeholder: locale.search,
+							Start:       func() { components.InputGroupIcon(searchIcon) },
+							End:         func() { components.InputGroupText(locale.results) },
+						})
+						components.InputGroup(rtlSearch, components.InputGroupProps{
+							Placeholder: locale.searching,
+							End:         func() { components.Spinner() },
+						})
+						components.InputGroup(rtlSave, components.InputGroupProps{
+							Placeholder: locale.savingChanges,
+							End: func() {
+								components.InputGroupText(locale.saving)
+								components.Spinner()
 							},
 						})
-						return control
+						components.Field(components.FieldProps{
+							Label:       locale.label,
+							Description: locale.description,
+						}, func() ui.Element {
+							var control ui.Element
+							components.InputGroup(rtlComment, components.InputGroupProps{
+								Control:     &control,
+								Placeholder: locale.placeholder,
+								Textarea:    true,
+								BlockEnd: func() {
+									components.InputGroupText(locale.count)
+									growSpacer()
+									components.Button(locale.post, components.ButtonProps{Size: components.ButtonSizeSM})
+								},
+							})
+							return control
+						})
 					})
 				})
-			})
-		}).FillWidth().Grow(1)
+			}).Style(s.Width(s.Fill)).Style(s.Grow(1))
+		})
 	})
 }

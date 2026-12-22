@@ -133,7 +133,7 @@ export function AvatarPage() {
         lang="go"
         code={`import "github.com/mingslife/shadcn-mygo/components"
 
-components.Avatar(c, components.AvatarProps{Image: bitmap, Fallback: "CN"})`}
+components.Avatar(components.AvatarProps{Image: bitmap, Fallback: "CN"})`}
       />
 
       <DocHeading id="composition">Composition</DocHeading>
@@ -186,9 +186,9 @@ components.Avatar(c, components.AvatarProps{Image: bitmap, Fallback: "CN"})`}
       </p>
       <CodeBlock
         lang="go"
-        code={`components.Avatar(c, components.AvatarProps{
+        code={`components.Avatar(components.AvatarProps{
 	Image: bitmap, Fallback: "CN",
-	Badge: true, BadgeColor: ui.RGB(22, 163, 74), // green-600, green-800 in dark
+	Badge: true, BadgeColor: s.RGB(22, 163, 74), // green-600, green-800 in dark
 })`}
       />
 
@@ -308,7 +308,7 @@ components.Avatar(c, components.AvatarProps{Image: bitmap, Fallback: "CN"})`}
           ["Fallback", "string", '""'],
           ["Badge", "bool", "false"],
           ["BadgeIcon", "*ui.SVG", "nil"],
-          ["BadgeColor", "ui.Color", "primary"],
+          ["BadgeColor", "s.Color", "primary"],
           ["Ring", "bool", "false"],
         ]}
       />

@@ -74,7 +74,7 @@ export function KbdPage() {
 
       <DocHeading id="usage">Usage</DocHeading>
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
-      <CodeBlock lang="go" code={`components.Kbd(c, "Ctrl")`} />
+      <CodeBlock lang="go" code={`components.Kbd("Ctrl")`} />
 
       <DocHeading id="composition">Composition</DocHeading>
       <p>
@@ -184,7 +184,7 @@ components.KbdGroup
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Kbd</h3>
       <p>
-        <code>Kbd(c, label string) ui.Element</code> draws a key cap. <code>KbdWith(c, label, KbdProps)</code> adds{" "}
+        <code>Kbd(label string) ui.Element</code> draws a key cap. <code>KbdWith(label, KbdProps)</code> adds{" "}
         <code>InTooltip</code> to dress the cap for a tooltip's surface.
       </p>
       <ApiTable
@@ -195,7 +195,7 @@ components.KbdGroup
       />
       <h3>KbdGroup</h3>
       <p>
-        <code>KbdGroup(c, content func()) ui.Element</code> groups key caps on a row with 4 between them; build{" "}
+        <code>KbdGroup(content func()) ui.Element</code> groups key caps on a row with 4 between them; build{" "}
         <code>Kbd</code> and any separators inside <code>content</code>.
       </p>
     </DocsPage>

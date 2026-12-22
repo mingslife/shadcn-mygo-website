@@ -114,7 +114,7 @@ export function BreadcrumbPage() {
         lang="go"
         code={`import "github.com/mingslife/shadcn-mygo/components"
 
-components.Breadcrumb(c, components.BreadcrumbProps{Items: []components.BreadcrumbItem{
+components.Breadcrumb(components.BreadcrumbProps{Items: []components.BreadcrumbItem{
 	{Label: "Home", Link: true},
 	{Label: "Components", Link: true},
 	{Label: "Breadcrumb"},

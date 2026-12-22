@@ -1,6 +1,7 @@
 package card
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -8,21 +9,21 @@ import (
 
 // Image puts a full-bleed cover above the header, as an <img> first child:
 // the card's top padding goes, the Clip rounds the image's corners.
-func Image(c *ui.Context) {
-	tk := theme.TokensOf(c)
-	cover := ui.Hex("#3F3F3F")
+func Image() {
+	tk := theme.TokensOf()
+	cover := s.Hex("#3F3F3F")
 	if tk.Dark {
-		cover = ui.Hex("#262626")
+		cover = s.Hex("#262626")
 	}
-	card := components.Card(c, func() {
-		ui.Box(c).FillWidth().AspectRatio(16.0 / 9.0).Background(cover)
-		components.CardHeaderAction(c, "Design systems meetup",
+	card := components.Card(func() {
+		ui.Box().Style(s.Width(s.Fill), s.AspectRatio(16.0/9.0), s.Background(cover))
+		components.CardHeaderAction("Design systems meetup",
 			"A practical talk on component APIs, accessibility, and shipping faster.", func() {
-				components.Badge(c, "Featured", components.BadgeProps{Variant: components.BadgeSecondary})
+				components.Badge("Featured", components.BadgeProps{Variant: components.BadgeSecondary})
 			})
-		components.CardFooterCorners(c, components.CardFooter(c, func() {
-			components.Button(c, "View Event", components.ButtonProps{}).FillWidth()
-		})).FillWidth()
+		components.CardFooterCorners(components.CardFooter(func() {
+			components.Button("View Event", components.ButtonProps{}).Style(s.Width(s.Fill))
+		})).Style(s.Width(s.Fill))
 	})
-	components.CardWithFooter(c, card).Padding(0, 0, 0, 0).Width(384)
+	components.CardWithFooter(card).Style(s.Padding(0, 0, 0, 0)).Style(s.Width(384))
 }

@@ -103,11 +103,11 @@ export function ToggleGroupPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`var bold, italic, underline bool
-components.ToggleGroup(c, components.ToggleGroupProps{}, func() {
-    components.ToggleGroupItem(c, &bold, "", boldIcon).Label("Toggle bold")
-    components.ToggleGroupItem(c, &italic, "", italicIcon).Label("Toggle italic")
-    components.ToggleGroupItem(c, &underline, "", underlineIcon).Label("Toggle underline")
+        code={`bold, italic, underline := ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)
+components.ToggleGroup(components.ToggleGroupProps{}, func() {
+    components.ToggleGroupItem(bold, "Toggle bold", boldIcon)
+    components.ToggleGroupItem(italic, "Toggle italic", italicIcon)
+    components.ToggleGroupItem(underline, "Toggle underline", underlineIcon)
 })`}
       />
 
@@ -122,8 +122,8 @@ components.ToggleGroup(c, components.ToggleGroupProps{}, func() {
 └── components.ToggleGroupItem`}
       />
       <p>
-        Items toggle their own flags. For single selection, bind each item to <code>selected == value</code> and set{" "}
-        <code>selected</code> when <code>Changed</code> reports a press.
+        Items toggle their own signals. For single selection, derive each item&apos;s signal from one selected
+        value and update it in the item&apos;s click handler.
       </p>
 
       <DocHeading id="outline">Outline</DocHeading>
@@ -270,7 +270,7 @@ components.ToggleGroup(c, components.ToggleGroupProps{}, func() {
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>ToggleGroup</h3>
       <p>
-        <code>ToggleGroup(c, ToggleGroupProps, content func()) ui.Element</code> lays the items built in content with
+        <code>ToggleGroup(ToggleGroupProps, content func()) ui.Element</code> lays the items built in content with
         the shared variant, size and spacing.
       </p>
       <ApiTable
@@ -284,9 +284,9 @@ components.ToggleGroup(c, components.ToggleGroupProps{}, func() {
       />
       <h3>ToggleGroupItem / ToggleGroupItemContent</h3>
       <p>
-        <code>ToggleGroupItem(c, on *bool, label string, icon *ui.SVG)</code> draws one toggle;{" "}
-        <code>ToggleGroupItemContent(c, on, content func())</code> takes custom content. Name icon-only items with{" "}
-        <code>.Label</code>.
+        <code>ToggleGroupItem(on *ui.Signal[bool], label string, icon *ui.SVG)</code> draws one toggle;{" "}
+        <code>ToggleGroupItemContent(on, content func())</code> takes custom content. The <code>label</code>
+        names icon-only items for assistive technology.
       </p>
 
       <DocHeading id="changelog">Changelog</DocHeading>

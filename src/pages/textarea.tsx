@@ -46,8 +46,8 @@ export function TextareaPage() {
 
       <DocHeading id="usage">Usage</DocHeading>
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
-      <CodeBlock lang="go" code={`var message string
-components.Textarea(c, &message, components.TextareaProps{Placeholder: "Type your message here."})`} />
+      <CodeBlock lang="go" code={`message := ui.NewSignal("")
+components.Textarea(message, components.TextareaProps{Placeholder: "Type your message here."})`} />
 
       <DocHeading id="field">Field</DocHeading>
       <p>Use <code>FieldLabel</code> and <code>FieldDescription</code> to associate a label and description with the textarea.</p>
@@ -130,12 +130,12 @@ components.Textarea(c, &message, components.TextareaProps{Placeholder: "Type you
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Textarea</h3>
       <p>
-        <code>components.Textarea(c, value, props) ui.Element</code> edits the caller-owned string and returns the
+        <code>components.Textarea(value, props) ui.Element</code> edits the caller-owned string signal and returns the
         control element. It is at least 64 DIPs tall and grows with its content by default.
         Set <code>MaxRows</code> to cap growth and scroll beyond it, or <code>Height</code> to fix the height in DIPs.
       </p>
       <ApiTable rows={[
-        ["value", "*string", "—"],
+        ["value", "*ui.Signal[string]", "—"],
         ["Placeholder", "string", '""'],
         ["Disabled", "bool", "false"],
         ["Invalid", "bool", "false"],

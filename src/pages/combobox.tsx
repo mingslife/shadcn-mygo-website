@@ -76,11 +76,11 @@ export function ComboboxPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`var value string
-var open bool
-state := components.ComboboxState{Highlighted: -1}
+        code={`value := ui.NewSignal("")
+open := ui.NewSignal(false)
+state := components.ComboboxNewState()
 
-components.Combobox(c, &value, &open, &state, components.ComboboxProps{
+components.Combobox(value, open, state, components.ComboboxProps{
     Options:     []string{"Next.js", "SvelteKit", "Nuxt.js", "Remix", "Astro"},
     Placeholder: "Select a framework",
 })`}
@@ -96,7 +96,7 @@ components.Combobox(c, &value, &open, &state, components.ComboboxProps{
         code={`components.Combobox            (ComboboxInput + ComboboxContent)
 ├── Options / Groups           (ComboboxList / ComboboxGroup + ComboboxLabel)
 ├── Empty                      (ComboboxEmpty)
-├── Item func(c, opt)          (custom ComboboxItem content)
+├── Item func(opt)          (custom ComboboxItem content)
 └── ShowClear / Addon / Popup  (clear ×, InputGroupAddon, button trigger)
 
 components.ComboboxMultiple    (ComboboxChips + ComboboxChip + ComboboxChipsInput)`}
@@ -109,9 +109,9 @@ components.ComboboxMultiple    (ComboboxChips + ComboboxChip + ComboboxChipsInpu
       </p>
       <CodeBlock
         lang="go"
-        code={`components.Combobox(c, &value, &open, &state, components.ComboboxProps{
+        code={`components.Combobox(value, open, state, components.ComboboxProps{
     Options: labels, // itemToStringValue for each item
-    Item: func(c *ui.Context, label string) {
+    Item: func(label string) {
         // draw the item's own row content for this label
     },
 })`}
@@ -119,13 +119,13 @@ components.ComboboxMultiple    (ComboboxChips + ComboboxChip + ComboboxChipsInpu
 
       <DocHeading id="multiple-selection">Multiple Selection</DocHeading>
       <p>
-        <code>ComboboxMultiple</code> binds a <code>*[]string</code>: chosen options
+        <code>ComboboxMultiple</code> binds a <code>*ui.Signal[[]string]</code>: chosen options
         sit as removable chips, and choosing toggles membership without closing.
       </p>
       <CodeBlock
         lang="go"
-        code={`var values []string
-components.ComboboxMultiple(c, &values, &open, &state, components.ComboboxProps{
+        code={`values := ui.NewSignalFunc([]string(nil), slices.Equal)
+components.ComboboxMultiple(values, open, state, components.ComboboxProps{
     Options: frameworks,
 })`}
       />

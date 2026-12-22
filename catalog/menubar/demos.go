@@ -1,6 +1,7 @@
 package menubar
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 )
@@ -20,347 +21,269 @@ var (
 
 // per-demo state
 var (
-	dFile, dEdit, dView, dProfiles bool
-	dShare, dFind                  bool
-	dBookmarks                     bool
-	dFullURLs                      = true
-	dProfile                       = "Benoit"
+	dFile, dEdit, dView, dProfiles = ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)
+	dShare, dFind                  = ui.NewSignal(false), ui.NewSignal(false)
+	dBookmarks                     = ui.NewSignal(false)
+	dFullURLs                      = ui.NewSignal(true)
+	dProfile                       = ui.NewSignal("Benoit")
 
-	cView, cFormat bool
-	cBookmarks     bool
-	cURLs          = true
-	cStrike        = true
-	cCode, cSuper  bool
+	cView, cFormat    = ui.NewSignal(false), ui.NewSignal(false)
+	cBookmarks        = ui.NewSignal(false)
+	cURLs             = ui.NewSignal(true)
+	cStrike           = ui.NewSignal(true)
+	cCode, cSuper     = ui.NewSignal(false), ui.NewSignal(false)
+	rProfiles, rTheme = ui.NewSignal(false), ui.NewSignal(false)
+	rUser             = ui.NewSignal("Benoit")
+	rAppearance       = ui.NewSignal("System")
+	sFile, sEdit      = ui.NewSignal(false), ui.NewSignal(false)
+	sShare, sFind     = ui.NewSignal(false), ui.NewSignal(false)
+	iFile, iMore      = ui.NewSignal(false), ui.NewSignal(false)
+	tFile, tEdit      = ui.NewSignal(false), ui.NewSignal(false)
+	tView, tProfiles  = ui.NewSignal(false), ui.NewSignal(false)
+	tShare, tFind     = ui.NewSignal(false), ui.NewSignal(false)
 
-	rProfiles, rTheme bool
-	rUser             = "Benoit"
-	rAppearance       = "System"
-
-	sFile, sEdit  bool
-	sShare, sFind bool
-
-	iFile, iMore bool
-
-	tFile, tEdit, tView, tProfiles bool
-	tShare, tFind                  bool
-	tBookmarks                     bool
-	tFullURLs                      = true
-	tProfile                       = "Benoit"
+	tBookmarks = ui.NewSignal(false)
+	tFullURLs  = ui.NewSignal(true)
+	tProfile   = ui.NewSignal("Benoit")
 )
 
 // lift holds the bar high in the preview so its panel opens fully below it.
-func lift(c *ui.Context, content func()) {
-	ui.Column(c).Fill().PaddingBottom(240).Center().Children(content)
+func lift(content func()) {
+	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Padding(0, 0, 240, 0), s.Align(s.Center), s.Justify(s.Center)).Children(content)
 }
 
 // closeAll closes every flag after a choice, as picking an item dismisses
 // the bar.
-func closeAll(flags ...*bool) {
-	for _, f := range flags {
-		*f = false
+func closeAll(flags ...*ui.Signal[bool]) func() {
+	return func() {
+		for _, f := range flags {
+			if f != nil {
+				f.Set(false)
+			}
+		}
 	}
 }
 
-func Demo(c *ui.Context) {
-	lift(c, func() {
-		components.MenubarWidth(c, 288, []components.MenubarMenu{
-			{Title: "File", Open: &dFile, Content: func() {
-				_, a := components.MenubarItem(c, "New Tab", components.MenubarItemProps{Shortcut: "⌘T"})
-				_, b := components.MenubarItem(c, "New Window", components.MenubarItemProps{Shortcut: "⌘N"})
-				components.MenubarItem(c, "New Incognito Window", components.MenubarItemProps{Disabled: true})
-				if a || b {
-					closeAll(&dFile)
-				}
-				components.MenubarSeparator(c)
-				components.MenubarSubMenu(c, "Share", &dShare, func() {
-					_, a := components.MenubarItem(c, "Email link", components.MenubarItemProps{})
-					_, b := components.MenubarItem(c, "Messages", components.MenubarItemProps{})
-					_, d := components.MenubarItem(c, "Notes", components.MenubarItemProps{})
-					if a || b || d {
-						closeAll(&dFile, &dShare)
-					}
+func item(label string, props components.MenubarItemProps, close ...*ui.Signal[bool]) ui.Element {
+	e := components.MenubarItem(label, props)
+	if len(close) > 0 {
+		e.OnClick(closeAll(close...))
+	}
+	return e
+}
+
+func checkItem(label string, on *ui.Signal[bool]) ui.Element {
+	return components.MenubarCheckItem(label, func() bool { return on.Get() }).OnClick(func() {
+		on.Set(!on.Peek())
+	})
+}
+
+func radioItem(label string, on *ui.Signal[string], value string, close *ui.Signal[bool]) ui.Element {
+	return components.MenubarRadioItem(label, func() bool { return on.Get() == value }, components.MenubarItemProps{}).OnClick(func() {
+		on.Set(value)
+		if close != nil {
+			close.Set(false)
+		}
+	})
+}
+
+func Demo() {
+	lift(func() {
+		components.MenubarWidth(288, []components.MenubarMenu{
+			{Title: "File", Open: dFile, Content: func() {
+				item("New Tab", components.MenubarItemProps{Shortcut: "⌘T"}, dFile)
+				item("New Window", components.MenubarItemProps{Shortcut: "⌘N"}, dFile)
+				components.MenubarItem("New Incognito Window", components.MenubarItemProps{Disabled: true})
+				components.MenubarSeparator()
+				components.MenubarSubMenu("Share", dShare, func() {
+					item("Email link", components.MenubarItemProps{}, dFile, dShare)
+					item("Messages", components.MenubarItemProps{}, dFile, dShare)
+					item("Notes", components.MenubarItemProps{}, dFile, dShare)
 				})
-				components.MenubarSeparator(c)
-				if _, ok := components.MenubarItem(c, "Print...", components.MenubarItemProps{Shortcut: "⌘P"}); ok {
-					closeAll(&dFile)
-				}
+				components.MenubarSeparator()
+				item("Print...", components.MenubarItemProps{Shortcut: "⌘P"}, dFile)
 			}},
-			{Title: "Edit", Open: &dEdit, Content: func() {
-				_, a := components.MenubarItem(c, "Undo", components.MenubarItemProps{Shortcut: "⌘Z"})
-				_, b := components.MenubarItem(c, "Redo", components.MenubarItemProps{Shortcut: "⇧⌘Z"})
-				if a || b {
-					closeAll(&dEdit)
-				}
-				components.MenubarSeparator(c)
-				components.MenubarSubMenu(c, "Find", &dFind, func() {
-					_, a := components.MenubarItem(c, "Search the web", components.MenubarItemProps{})
-					if a {
-						closeAll(&dEdit, &dFind)
-					}
-					components.MenubarSeparator(c)
-					_, b := components.MenubarItem(c, "Find...", components.MenubarItemProps{})
-					_, d := components.MenubarItem(c, "Find Next", components.MenubarItemProps{})
-					_, e := components.MenubarItem(c, "Find Previous", components.MenubarItemProps{})
-					if b || d || e {
-						closeAll(&dEdit, &dFind)
-					}
+			{Title: "Edit", Open: dEdit, Content: func() {
+				item("Undo", components.MenubarItemProps{Shortcut: "⌘Z"}, dEdit)
+				item("Redo", components.MenubarItemProps{Shortcut: "⇧⌘Z"}, dEdit)
+				components.MenubarSeparator()
+				components.MenubarSubMenu("Find", dFind, func() {
+					item("Search the web", components.MenubarItemProps{}, dEdit, dFind)
+					components.MenubarSeparator()
+					item("Find...", components.MenubarItemProps{}, dEdit, dFind)
+					item("Find Next", components.MenubarItemProps{}, dEdit, dFind)
+					item("Find Previous", components.MenubarItemProps{}, dEdit, dFind)
 				})
-				components.MenubarSeparator(c)
-				_, x := components.MenubarItem(c, "Cut", components.MenubarItemProps{})
-				_, y := components.MenubarItem(c, "Copy", components.MenubarItemProps{})
-				_, z := components.MenubarItem(c, "Paste", components.MenubarItemProps{})
-				if x || y || z {
-					closeAll(&dEdit)
-				}
+				components.MenubarSeparator()
+				item("Cut", components.MenubarItemProps{}, dEdit)
+				item("Copy", components.MenubarItemProps{}, dEdit)
+				item("Paste", components.MenubarItemProps{}, dEdit)
 			}},
-			{Title: "View", Open: &dView, Width: 176, Content: func() {
-				if _, ok := components.MenubarCheckItem(c, "Bookmarks Bar", dBookmarks); ok {
-					dBookmarks = !dBookmarks
-				}
-				if _, ok := components.MenubarCheckItem(c, "Full URLs", dFullURLs); ok {
-					dFullURLs = !dFullURLs
-				}
-				components.MenubarSeparator(c)
-				_, a := components.MenubarItem(c, "Reload", components.MenubarItemProps{Shortcut: "⌘R", Inset: true})
-				components.MenubarItem(c, "Force Reload", components.MenubarItemProps{Shortcut: "⇧⌘R", Disabled: true, Inset: true})
-				components.MenubarSeparator(c)
-				_, b := components.MenubarItem(c, "Toggle Fullscreen", components.MenubarItemProps{Inset: true})
-				components.MenubarSeparator(c)
-				_, d := components.MenubarItem(c, "Hide Sidebar", components.MenubarItemProps{Inset: true})
-				if a || b || d {
-					closeAll(&dView)
-				}
+			{Title: "View", Open: dView, Width: 176, Content: func() {
+				checkItem("Bookmarks Bar", dBookmarks)
+				checkItem("Full URLs", dFullURLs)
+				components.MenubarSeparator()
+				item("Reload", components.MenubarItemProps{Shortcut: "⌘R", Inset: true}, dView)
+				components.MenubarItem("Force Reload", components.MenubarItemProps{Shortcut: "⇧⌘R", Disabled: true, Inset: true})
+				components.MenubarSeparator()
+				item("Toggle Fullscreen", components.MenubarItemProps{Inset: true}, dView)
+				components.MenubarSeparator()
+				item("Hide Sidebar", components.MenubarItemProps{Inset: true}, dView)
 			}},
-			{Title: "Profiles", Open: &dProfiles, Content: func() {
+			{Title: "Profiles", Open: dProfiles, Content: func() {
 				for _, p := range []string{"Andy", "Benoit", "Luis"} {
-					if _, ok := components.MenubarRadioItem(c, p, dProfile == p, components.MenubarItemProps{}); ok {
-						dProfile, dProfiles = p, false
-					}
+					radioItem(p, dProfile, p, dProfiles)
 				}
-				components.MenubarSeparator(c)
-				_, a := components.MenubarItem(c, "Edit...", components.MenubarItemProps{Inset: true})
-				components.MenubarSeparator(c)
-				_, b := components.MenubarItem(c, "Add Profile...", components.MenubarItemProps{Inset: true})
-				if a || b {
-					closeAll(&dProfiles)
-				}
+				components.MenubarSeparator()
+				item("Edit...", components.MenubarItemProps{Inset: true}, dProfiles)
+				components.MenubarSeparator()
+				item("Add Profile...", components.MenubarItemProps{Inset: true}, dProfiles)
 			}},
 		})
 	})
 }
 
-func Checkbox(c *ui.Context) {
-	lift(c, func() {
-		components.MenubarWidth(c, 288, []components.MenubarMenu{
-			{Title: "View", Open: &cView, Width: 256, Content: func() {
-				if _, ok := components.MenubarCheckItem(c, "Always Show Bookmarks Bar", cBookmarks); ok {
-					cBookmarks = !cBookmarks
-				}
-				if _, ok := components.MenubarCheckItem(c, "Always Show Full URLs", cURLs); ok {
-					cURLs = !cURLs
-				}
-				components.MenubarSeparator(c)
-				if _, ok := components.MenubarItem(c, "Reload", components.MenubarItemProps{Shortcut: "⌘R", Inset: true}); ok {
-					closeAll(&cView)
-				}
-				components.MenubarItem(c, "Force Reload", components.MenubarItemProps{Shortcut: "⇧⌘R", Disabled: true, Inset: true})
+func Checkbox() {
+	lift(func() {
+		components.MenubarWidth(288, []components.MenubarMenu{
+			{Title: "View", Open: cView, Width: 256, Content: func() {
+				checkItem("Always Show Bookmarks Bar", cBookmarks)
+				checkItem("Always Show Full URLs", cURLs)
+				components.MenubarSeparator()
+				item("Reload", components.MenubarItemProps{Shortcut: "⌘R", Inset: true}, cView)
+				components.MenubarItem("Force Reload", components.MenubarItemProps{Shortcut: "⇧⌘R", Disabled: true, Inset: true})
 			}},
-			{Title: "Format", Open: &cFormat, Content: func() {
-				if _, ok := components.MenubarCheckItem(c, "Strikethrough", cStrike); ok {
-					cStrike = !cStrike
-				}
-				if _, ok := components.MenubarCheckItem(c, "Code", cCode); ok {
-					cCode = !cCode
-				}
-				if _, ok := components.MenubarCheckItem(c, "Superscript", cSuper); ok {
-					cSuper = !cSuper
-				}
+			{Title: "Format", Open: cFormat, Content: func() {
+				checkItem("Strikethrough", cStrike)
+				checkItem("Code", cCode)
+				checkItem("Superscript", cSuper)
 			}},
 		})
 	})
 }
 
-func Radio(c *ui.Context) {
-	lift(c, func() {
-		components.MenubarWidth(c, 288, []components.MenubarMenu{
-			{Title: "Profiles", Open: &rProfiles, Content: func() {
+func Radio() {
+	lift(func() {
+		components.MenubarWidth(288, []components.MenubarMenu{
+			{Title: "Profiles", Open: rProfiles, Content: func() {
 				for _, p := range []string{"Andy", "Benoit", "Luis"} {
-					if _, ok := components.MenubarRadioItem(c, p, rUser == p, components.MenubarItemProps{}); ok {
-						rUser, rProfiles = p, false
-					}
+					radioItem(p, rUser, p, rProfiles)
 				}
-				components.MenubarSeparator(c)
-				_, a := components.MenubarItem(c, "Edit...", components.MenubarItemProps{Inset: true})
-				_, b := components.MenubarItem(c, "Add Profile...", components.MenubarItemProps{Inset: true})
-				if a || b {
-					closeAll(&rProfiles)
-				}
+				components.MenubarSeparator()
+				item("Edit...", components.MenubarItemProps{Inset: true}, rProfiles)
+				item("Add Profile...", components.MenubarItemProps{Inset: true}, rProfiles)
 			}},
-			{Title: "Theme", Open: &rTheme, Content: func() {
+			{Title: "Theme", Open: rTheme, Content: func() {
 				for _, t := range []string{"Light", "Dark", "System"} {
-					if _, ok := components.MenubarRadioItem(c, t, rAppearance == t, components.MenubarItemProps{}); ok {
-						rAppearance, rTheme = t, false
-					}
+					radioItem(t, rAppearance, t, rTheme)
 				}
 			}},
 		})
 	})
 }
 
-func Submenu(c *ui.Context) {
-	lift(c, func() {
-		components.MenubarWidth(c, 288, []components.MenubarMenu{
-			{Title: "File", Open: &sFile, Content: func() {
-				components.MenubarSubMenu(c, "Share", &sShare, func() {
-					_, a := components.MenubarItem(c, "Email link", components.MenubarItemProps{})
-					_, b := components.MenubarItem(c, "Messages", components.MenubarItemProps{})
-					_, d := components.MenubarItem(c, "Notes", components.MenubarItemProps{})
-					if a || b || d {
-						closeAll(&sFile, &sShare)
-					}
+func Submenu() {
+	lift(func() {
+		components.MenubarWidth(288, []components.MenubarMenu{
+			{Title: "File", Open: sFile, Content: func() {
+				components.MenubarSubMenu("Share", sShare, func() {
+					item("Email link", components.MenubarItemProps{}, sFile, sShare)
+					item("Messages", components.MenubarItemProps{}, sFile, sShare)
+					item("Notes", components.MenubarItemProps{}, sFile, sShare)
 				})
-				components.MenubarSeparator(c)
-				if _, ok := components.MenubarItem(c, "Print...", components.MenubarItemProps{Shortcut: "⌘P"}); ok {
-					closeAll(&sFile)
-				}
+				components.MenubarSeparator()
+				item("Print...", components.MenubarItemProps{Shortcut: "⌘P"}, sFile)
 			}},
-			{Title: "Edit", Open: &sEdit, Content: func() {
-				_, a := components.MenubarItem(c, "Undo", components.MenubarItemProps{Shortcut: "⌘Z"})
-				_, b := components.MenubarItem(c, "Redo", components.MenubarItemProps{Shortcut: "⇧⌘Z"})
-				if a || b {
-					closeAll(&sEdit)
-				}
-				components.MenubarSeparator(c)
-				components.MenubarSubMenu(c, "Find", &sFind, func() {
-					_, a := components.MenubarItem(c, "Find...", components.MenubarItemProps{})
-					_, b := components.MenubarItem(c, "Find Next", components.MenubarItemProps{})
-					_, d := components.MenubarItem(c, "Find Previous", components.MenubarItemProps{})
-					if a || b || d {
-						closeAll(&sEdit, &sFind)
-					}
+			{Title: "Edit", Open: sEdit, Content: func() {
+				item("Undo", components.MenubarItemProps{Shortcut: "⌘Z"}, sEdit)
+				item("Redo", components.MenubarItemProps{Shortcut: "⇧⌘Z"}, sEdit)
+				components.MenubarSeparator()
+				components.MenubarSubMenu("Find", sFind, func() {
+					item("Find...", components.MenubarItemProps{}, sEdit, sFind)
+					item("Find Next", components.MenubarItemProps{}, sEdit, sFind)
+					item("Find Previous", components.MenubarItemProps{}, sEdit, sFind)
 				})
-				components.MenubarSeparator(c)
-				_, x := components.MenubarItem(c, "Cut", components.MenubarItemProps{})
-				_, y := components.MenubarItem(c, "Copy", components.MenubarItemProps{})
-				_, z := components.MenubarItem(c, "Paste", components.MenubarItemProps{})
-				if x || y || z {
-					closeAll(&sEdit)
-				}
+				components.MenubarSeparator()
+				item("Cut", components.MenubarItemProps{}, sEdit)
+				item("Copy", components.MenubarItemProps{}, sEdit)
+				item("Paste", components.MenubarItemProps{}, sEdit)
 			}},
 		})
 	})
 }
 
-func Icons(c *ui.Context) {
-	lift(c, func() {
-		components.MenubarWidth(c, 288, []components.MenubarMenu{
-			{Title: "File", Open: &iFile, Content: func() {
-				_, a := components.MenubarItem(c, "New File", components.MenubarItemProps{Icon: fileIcon, Shortcut: "⌘N"})
-				_, b := components.MenubarItem(c, "Open Folder", components.MenubarItemProps{Icon: folderIcon})
-				components.MenubarSeparator(c)
-				_, d := components.MenubarItem(c, "Save", components.MenubarItemProps{Icon: saveIcon, Shortcut: "⌘S"})
-				if a || b || d {
-					closeAll(&iFile)
-				}
+func Icons() {
+	lift(func() {
+		components.MenubarWidth(288, []components.MenubarMenu{
+			{Title: "File", Open: iFile, Content: func() {
+				item("New File", components.MenubarItemProps{Icon: fileIcon, Shortcut: "⌘N"}, iFile)
+				item("Open Folder", components.MenubarItemProps{Icon: folderIcon}, iFile)
+				components.MenubarSeparator()
+				item("Save", components.MenubarItemProps{Icon: saveIcon, Shortcut: "⌘S"}, iFile)
 			}},
-			{Title: "More", Open: &iMore, Content: func() {
-				_, a := components.MenubarItem(c, "Settings", components.MenubarItemProps{Icon: settingsIcon})
-				_, b := components.MenubarItem(c, "Help", components.MenubarItemProps{Icon: helpIcon})
-				components.MenubarSeparator(c)
-				_, d := components.MenubarItem(c, "Delete", components.MenubarItemProps{Icon: trashIcon, Destructive: true})
-				if a || b || d {
-					closeAll(&iMore)
-				}
+			{Title: "More", Open: iMore, Content: func() {
+				item("Settings", components.MenubarItemProps{Icon: settingsIcon}, iMore)
+				item("Help", components.MenubarItemProps{Icon: helpIcon}, iMore)
+				components.MenubarSeparator()
+				item("Delete", components.MenubarItemProps{Icon: trashIcon, Destructive: true}, iMore)
 			}},
 		})
 	})
 }
 
-func RTL(c *ui.Context) {
-	ui.Column(c).Fill().Center().Children(func() {
-		components.DirectionProvider(c, components.DirectionRightToLeft, func() {
-			lift(c, func() {
-				components.MenubarWidth(c, 288, []components.MenubarMenu{
-					{Title: "ملف", Open: &tFile, Content: func() {
-						_, a := components.MenubarItem(c, "علامة تبويب جديدة", components.MenubarItemProps{Shortcut: "⌘T"})
-						_, b := components.MenubarItem(c, "نافذة جديدة", components.MenubarItemProps{Shortcut: "⌘N"})
-						components.MenubarItem(c, "نافذة التصفح المتخفي الجديدة", components.MenubarItemProps{Disabled: true})
-						if a || b {
-							closeAll(&tFile)
-						}
-						components.MenubarSeparator(c)
-						components.MenubarSubMenu(c, "مشاركة", &tShare, func() {
-							_, a := components.MenubarItem(c, "رابط البريد الإلكتروني", components.MenubarItemProps{})
-							_, b := components.MenubarItem(c, "الرسائل", components.MenubarItemProps{})
-							_, d := components.MenubarItem(c, "الملاحظات", components.MenubarItemProps{})
-							if a || b || d {
-								closeAll(&tFile, &tShare)
-							}
+func RTL() {
+	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+		components.DirectionProvider(components.DirectionRightToLeft, func() {
+			lift(func() {
+				components.MenubarWidth(288, []components.MenubarMenu{
+					{Title: "ملف", Open: tFile, Content: func() {
+						item("علامة تبويب جديدة", components.MenubarItemProps{Shortcut: "⌘T"}, tFile)
+						item("نافذة جديدة", components.MenubarItemProps{Shortcut: "⌘N"}, tFile)
+						components.MenubarItem("نافذة التصفح المتخفي الجديدة", components.MenubarItemProps{Disabled: true})
+						components.MenubarSeparator()
+						components.MenubarSubMenu("مشاركة", tShare, func() {
+							item("رابط البريد الإلكتروني", components.MenubarItemProps{}, tFile, tShare)
+							item("الرسائل", components.MenubarItemProps{}, tFile, tShare)
+							item("الملاحظات", components.MenubarItemProps{}, tFile, tShare)
 						})
-						components.MenubarSeparator(c)
-						if _, ok := components.MenubarItem(c, "طباعة...", components.MenubarItemProps{Shortcut: "⌘P"}); ok {
-							closeAll(&tFile)
-						}
+						components.MenubarSeparator()
+						item("طباعة...", components.MenubarItemProps{Shortcut: "⌘P"}, tFile)
 					}},
-					{Title: "تعديل", Open: &tEdit, Content: func() {
-						_, a := components.MenubarItem(c, "تراجع", components.MenubarItemProps{Shortcut: "⌘Z"})
-						_, b := components.MenubarItem(c, "إعادة", components.MenubarItemProps{Shortcut: "⇧⌘Z"})
-						if a || b {
-							closeAll(&tEdit)
-						}
-						components.MenubarSeparator(c)
-						components.MenubarSubMenu(c, "بحث", &tFind, func() {
-							_, a := components.MenubarItem(c, "البحث على الويب", components.MenubarItemProps{})
-							if a {
-								closeAll(&tEdit, &tFind)
-							}
-							components.MenubarSeparator(c)
-							_, b := components.MenubarItem(c, "بحث...", components.MenubarItemProps{})
-							_, d := components.MenubarItem(c, "البحث التالي", components.MenubarItemProps{})
-							_, e := components.MenubarItem(c, "البحث السابق", components.MenubarItemProps{})
-							if b || d || e {
-								closeAll(&tEdit, &tFind)
-							}
+					{Title: "تعديل", Open: tEdit, Content: func() {
+						item("تراجع", components.MenubarItemProps{Shortcut: "⌘Z"}, tEdit)
+						item("إعادة", components.MenubarItemProps{Shortcut: "⇧⌘Z"}, tEdit)
+						components.MenubarSeparator()
+						components.MenubarSubMenu("بحث", tFind, func() {
+							item("البحث على الويب", components.MenubarItemProps{}, tEdit, tFind)
+							components.MenubarSeparator()
+							item("بحث...", components.MenubarItemProps{}, tEdit, tFind)
+							item("البحث التالي", components.MenubarItemProps{}, tEdit, tFind)
+							item("البحث السابق", components.MenubarItemProps{}, tEdit, tFind)
 						})
-						components.MenubarSeparator(c)
-						_, x := components.MenubarItem(c, "قص", components.MenubarItemProps{})
-						_, y := components.MenubarItem(c, "نسخ", components.MenubarItemProps{})
-						_, z := components.MenubarItem(c, "لصق", components.MenubarItemProps{})
-						if x || y || z {
-							closeAll(&tEdit)
-						}
+						components.MenubarSeparator()
+						item("قص", components.MenubarItemProps{}, tEdit)
+						item("نسخ", components.MenubarItemProps{}, tEdit)
+						item("لصق", components.MenubarItemProps{}, tEdit)
 					}},
-					{Title: "عرض", Open: &tView, Width: 200, Content: func() {
-						if _, ok := components.MenubarCheckItem(c, "شريط الإشارات المرجعية", tBookmarks); ok {
-							tBookmarks = !tBookmarks
-						}
-						if _, ok := components.MenubarCheckItem(c, "عناوين URL الكاملة", tFullURLs); ok {
-							tFullURLs = !tFullURLs
-						}
-						components.MenubarSeparator(c)
-						_, a := components.MenubarItem(c, "إعادة تحميل", components.MenubarItemProps{Shortcut: "⌘R", Inset: true})
-						components.MenubarItem(c, "إعادة تحميل قسري", components.MenubarItemProps{Shortcut: "⇧⌘R", Disabled: true, Inset: true})
-						components.MenubarSeparator(c)
-						_, b := components.MenubarItem(c, "تبديل وضع ملء الشاشة", components.MenubarItemProps{Inset: true})
-						components.MenubarSeparator(c)
-						_, d := components.MenubarItem(c, "إخفاء الشريط الجانبي", components.MenubarItemProps{Inset: true})
-						if a || b || d {
-							closeAll(&tView)
-						}
+					{Title: "عرض", Open: tView, Width: 200, Content: func() {
+						checkItem("شريط الإشارات المرجعية", tBookmarks)
+						checkItem("عناوين URL الكاملة", tFullURLs)
+						components.MenubarSeparator()
+						item("إعادة تحميل", components.MenubarItemProps{Shortcut: "⌘R", Inset: true}, tView)
+						components.MenubarItem("إعادة تحميل قسري", components.MenubarItemProps{Shortcut: "⇧⌘R", Disabled: true, Inset: true})
+						components.MenubarSeparator()
+						item("تبديل وضع ملء الشاشة", components.MenubarItemProps{Inset: true}, tView)
+						components.MenubarSeparator()
+						item("إخفاء الشريط الجانبي", components.MenubarItemProps{Inset: true}, tView)
 					}},
-					{Title: "الملفات الشخصية", Open: &tProfiles, Content: func() {
+					{Title: "الملفات الشخصية", Open: tProfiles, Content: func() {
 						for _, p := range []string{"Andy", "Benoit", "Luis"} {
-							if _, ok := components.MenubarRadioItem(c, p, tProfile == p, components.MenubarItemProps{}); ok {
-								tProfile, tProfiles = p, false
-							}
+							radioItem(p, tProfile, p, tProfiles)
 						}
-						components.MenubarSeparator(c)
-						_, a := components.MenubarItem(c, "تعديل...", components.MenubarItemProps{Inset: true})
-						components.MenubarSeparator(c)
-						_, b := components.MenubarItem(c, "إضافة ملف شخصي...", components.MenubarItemProps{Inset: true})
-						if a || b {
-							closeAll(&tProfiles)
-						}
+						components.MenubarSeparator()
+						item("تعديل...", components.MenubarItemProps{Inset: true}, tProfiles)
+						components.MenubarSeparator()
+						item("إضافة ملف شخصي...", components.MenubarItemProps{Inset: true}, tProfiles)
 					}},
 				})
 			})

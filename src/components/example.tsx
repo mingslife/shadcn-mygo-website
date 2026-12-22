@@ -1,5 +1,6 @@
 import * as React from "react"
 import { CodeBlock } from "@/components/code-block"
+import { usePreviewSlot } from "@/components/preview-pool"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -25,6 +26,26 @@ export function useWasmReady() {
     },
     () => wasmReady
   )
+}
+
+// Mounts the pooled WASM frame only while the example is near the viewport and
+// releases it when it scrolls away, so a long page never pins more frames than
+// the screen can show.
+function useNearViewport<T extends Element>(margin = "300px 0px") {
+  const ref = React.useRef<T>(null)
+  const [near, setNear] = React.useState(false)
+  React.useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (typeof IntersectionObserver === "undefined") {
+      setNear(true)
+      return
+    }
+    const io = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: margin })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [margin])
+  return [ref, near] as const
 }
 
 // One documentation example as on ui.shadcn.com: a rounded-2xl card with the
@@ -54,8 +75,8 @@ export function Example({
 }) {
   const [codeVisible, setCodeVisible] = React.useState(false)
   const ready = useWasmReady()
-  const showWasm = ready && !!demo
-  const scrollFlag = scroll ? "&scroll=1" : ""
+  const [previewRef, nearViewport] = useNearViewport<HTMLDivElement>()
+  usePreviewSlot(demo, scroll, source ? "15px 15px 0 0" : "15px", previewRef, ready && nearViewport)
   const teaser = (source ?? "").split("\n").slice(0, 3).join("\n")
   return (
     <div
@@ -68,6 +89,7 @@ export function Example({
       )}
     >
       <div
+        ref={previewRef}
         data-slot="preview"
         className={cn(
           "relative flex w-full justify-center p-10",
@@ -75,15 +97,7 @@ export function Example({
         )}
         style={{ height }}
       >
-        {showWasm ? (
-          <iframe
-            src={`/mygo/index.html?demo=${encodeURIComponent(demo!)}${scrollFlag}`}
-            title={demo}
-            className="absolute inset-0 h-full w-full border-0"
-          />
-        ) : (
-          preview
-        )}
+        {preview}
       </div>
       {source && (
         <div

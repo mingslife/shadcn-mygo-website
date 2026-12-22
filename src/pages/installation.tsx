@@ -55,7 +55,7 @@ export function InstallationPage() {
       <p>Add shadcn-mygo to a MyGo app with a single command:</p>
       <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
       <p>
-        Requires Go 1.27 or later. MyGo v0.11.1 is pulled in as a dependency.
+        Requires Go 1.27 or later. MyGo v1.0.0-beta.14 is pulled in as a dependency.
       </p>
       <p>
         Available for macOS, Linux, Windows, iOS, and Android, plus the web through
@@ -91,9 +91,9 @@ export function InstallationPage() {
     "github.com/mingslife/shadcn-mygo/theme"
 )
 
-func view(c *ui.Context) {
-    theme.Apply(c)
-    components.Button(c, "Button", components.ButtonProps{})
+func view() {
+    theme.Apply()
+    components.Button("Button", components.ButtonProps{})
 }`}
       />
       <p>
@@ -111,9 +111,9 @@ func view(c *ui.Context) {
     "github.com/mingslife/shadcn-mygo/theme"
 )
 
-func view(c *ui.Context) {
-    theme.Apply(c)
-    button.Button(c, "Button", button.ButtonProps{})
+func view() {
+    theme.Apply()
+    button.Button("Button", button.ButtonProps{})
 }`}
       />
       <p>

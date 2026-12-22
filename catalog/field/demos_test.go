@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/components"
@@ -19,10 +20,10 @@ func tester(t *testing.T, name string, width, height int) *ui.Tester {
 	if !ok {
 		t.Fatalf("field/%s is not registered", name)
 	}
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { view(c) })
-	}, width, height)
+	return ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { view() })
+	}, float32(width), float32(height))
 }
 
 func TestExamplesFit(t *testing.T) {
@@ -81,14 +82,14 @@ func TestSetHeadingAndDescriptionSpacing(t *testing.T) {
 			if !ok {
 				t.Fatal("description not found")
 			}
-			headingOnly := ui.NewTester(func(c *ui.Context) {
-				theme.Apply(c)
+			headingOnly := ui.NewTester(func() {
+				theme.Apply()
 				if tc.label {
-					components.FieldTitle(c, tc.title).FixedLineHeight(20)
+					components.FieldTitle(tc.title).Style(s.FixedLineHeight(20))
 				} else {
-					components.FieldLegend(c, tc.title).FixedLineHeight(24)
+					components.FieldLegend(tc.title).Style(s.FixedLineHeight(24))
 				}
-			}, 638, 100)
+			}, float32(638), float32(100))
 			title, ok := headingOnly.Find(tc.title)
 			if !ok {
 				t.Fatal("heading not found")
@@ -115,25 +116,27 @@ func click(t *testing.T, tt *ui.Tester, text string) {
 
 func TestInteractions(t *testing.T) {
 	t.Run("input label focuses", func(t *testing.T) {
-		username = ""
+		username.Set("")
 		tt := tester(t, "input", 320, 380)
 		click(t, tt, "Username")
 		tt.Type("Alice")
 		tt.Advance(100 * time.Millisecond)
-		if username != "Alice" {
+		if username.Get() != "Alice" {
 			t.Fatalf("input = %q", username)
 		}
 	})
 	t.Run("checkbox", func(t *testing.T) {
-		desktop = [4]bool{}
+		for _, d := range desktop {
+			d.Set(false)
+		}
 		tt := tester(t, "checkbox", 320, 500)
 		click(t, tt, "Hard disks")
-		if !desktop[0] {
+		if !desktop[0].Get() {
 			t.Fatal("checkbox was not checked")
 		}
 	})
 	t.Run("radio", func(t *testing.T) {
-		plan = "monthly"
+		plan.Set("monthly")
 		tt := tester(t, "radio", 320, 380)
 		if _, ok := tt.AccessByRole(ui.RoleRadioGroup, "Subscription Plan"); !ok {
 			t.Fatal("radio group has no accessible name")
@@ -143,7 +146,7 @@ func TestInteractions(t *testing.T) {
 			t.Fatal("monthly plan should be selected initially")
 		}
 		click(t, tt, "Yearly ($99.99/year)")
-		if plan != "yearly" {
+		if plan.Get() != "yearly" {
 			t.Fatalf("plan = %q", plan)
 		}
 		yearly, ok := tt.AccessByRole(ui.RoleRadio, "Yearly ($99.99/year)")
@@ -153,24 +156,25 @@ func TestInteractions(t *testing.T) {
 		}
 	})
 	t.Run("select", func(t *testing.T) {
-		department = ""
+		department.Set("")
 		tt := tester(t, "select", 320, 300)
 		click(t, tt, "Choose department")
 		click(t, tt, "Design")
-		if department != "Design" {
+		if department.Get() != "Design" {
 			t.Fatalf("department = %q", department)
 		}
 	})
 	t.Run("switch", func(t *testing.T) {
-		twoFactor = false
+		twoFactor.Set(false)
 		tt := tester(t, "switch", 320, 300)
 		click(t, tt, "Multi-factor authentication")
-		if !twoFactor {
+		if !twoFactor.Get() {
 			t.Fatal("switch was not enabled")
 		}
 	})
 	t.Run("slider", func(t *testing.T) {
-		low, high = 200, 800
+		low.Set(200)
+		high.Set(800)
 		tt := tester(t, "slider", 320, 300)
 		minimum, minOK := tt.AccessByRole(ui.RoleSlider, "Price Range minimum")
 		maximum, maxOK := tt.AccessByRole(ui.RoleSlider, "Price Range maximum")
@@ -181,40 +185,42 @@ func TestInteractions(t *testing.T) {
 		if minimum.Bounds.Y != maximum.Bounds.Y {
 			t.Fatal("the range thumbs are not on the same track")
 		}
-		tt.ClickAt(track.Bounds.X+track.Bounds.W*0.45, track.Bounds.Y+track.Bounds.H/2)
+		tt.ClickAt(ui.Point{X: track.Bounds.X + track.Bounds.W*0.45, Y: track.Bounds.Y + track.Bounds.H/2})
 		tt.Advance(100 * time.Millisecond)
-		if low <= 200 || low > high || math.Mod(low, 10) != 0 {
-			t.Fatalf("minimum did not snap: %v - %v", low, high)
+		if low.Get() <= 200 || low.Get() > high.Get() || math.Mod(low.Get(), 10) != 0 {
+			t.Fatalf("minimum did not snap: %v - %v", low.Get(), high.Get())
 		}
-		tt.ClickAt(track.Bounds.X+track.Bounds.W*0.9, track.Bounds.Y+track.Bounds.H/2)
+		tt.ClickAt(ui.Point{X: track.Bounds.X + track.Bounds.W*0.9, Y: track.Bounds.Y + track.Bounds.H/2})
 		tt.Advance(100 * time.Millisecond)
-		if high <= 800 || low > high || math.Mod(high, 10) != 0 {
-			t.Fatalf("maximum did not snap: %v - %v", low, high)
+		if high.Get() <= 800 || low.Get() > high.Get() || math.Mod(high.Get(), 10) != 0 {
+			t.Fatalf("maximum did not snap: %v - %v", low.Get(), high.Get())
 		}
 		tt.Key(0, ui.KeyHome)
-		if high != low {
-			t.Fatalf("maximum crossed minimum: %v - %v", low, high)
+		if high.Get() != low.Get() {
+			t.Fatalf("maximum crossed minimum: %v - %v", low.Get(), high.Get())
 		}
-		low, high = 200, 800
+		low.Set(200)
+		high.Set(800)
 		tt.Advance(100 * time.Millisecond)
 		x := func(v float32) float32 { return track.Bounds.X + 10 + (track.Bounds.W-20)*v/1000 }
 		y := track.Bounds.Y + track.Bounds.H/2
-		tt.Press(x(200), y)
-		tt.Move(x(350), y)
-		tt.Release(x(350), y)
-		if low != 350 || high != 800 {
-			t.Fatalf("dragging minimum: %v - %v", low, high)
+		tt.Press(ui.Point{X: x(200), Y: y}, 0)
+		tt.MoveTo(ui.Point{X: x(350), Y: y})
+		tt.Release(ui.Point{X: x(350), Y: y})
+		if low.Get() != 350 || high.Get() != 800 {
+			t.Fatalf("dragging minimum: %v - %v", low.Get(), high.Get())
 		}
-		tt.Press(x(800), y)
-		tt.Move(x(900), y)
-		tt.Release(x(900), y)
-		if low != 350 || high != 900 {
-			t.Fatalf("dragging maximum: %v - %v", low, high)
+		tt.Press(ui.Point{X: x(800), Y: y}, 0)
+		tt.MoveTo(ui.Point{X: x(900), Y: y})
+		tt.Release(ui.Point{X: x(900), Y: y})
+		if low.Get() != 350 || high.Get() != 900 {
+			t.Fatalf("dragging maximum: %v - %v", low.Get(), high.Get())
 		}
-		low, high = 200, 800
+		low.Set(200)
+		high.Set(800)
 	})
 	t.Run("choice card", func(t *testing.T) {
-		environment = "kubernetes"
+		environment.Set("kubernetes")
 		tt := tester(t, "choice-card", 320, 500)
 		title, titleOK := tt.Find("Kubernetes")
 		low, lowOK := tt.AccessByRole(ui.RoleRadio, "Kubernetes")
@@ -240,46 +246,46 @@ func TestInteractions(t *testing.T) {
 			t.Fatalf("selected card should have a tinted background: selected=%v unselected=%v", selectedBG, otherBG)
 		}
 		click(t, tt, "Access a cluster to run GPU workloads.")
-		if environment != "vm" {
-			t.Fatalf("clicking the card description did not select it: %q", environment)
+		if environment.Get() != "vm" {
+			t.Fatalf("clicking the card description did not select it: %q", environment.Get())
 		}
 		low, _ = tt.AccessByRole(ui.RoleRadio, "Kubernetes")
 		high, _ = tt.AccessByRole(ui.RoleRadio, "Virtual Machine")
 		if low.Checked || !high.Checked {
 			t.Fatal("accessible selection did not update")
 		}
-		tt.ClickAt(low.Bounds.X+low.Bounds.W/2, low.Bounds.Y+low.Bounds.H/2)
-		if environment != "kubernetes" {
+		tt.ClickAt(ui.Point{X: low.Bounds.X + low.Bounds.W/2, Y: low.Bounds.Y + low.Bounds.H/2})
+		if environment.Get() != "kubernetes" {
 			t.Fatal("clicking the radio did not select it")
 		}
 		tt.Key(0, ui.KeyTab)
 		tt.Key(0, ui.KeySpace)
-		if environment != "vm" {
+		if environment.Get() != "vm" {
 			t.Fatal("keyboard did not select the other card")
 		}
 	})
 	t.Run("payment validation and cancel", func(t *testing.T) {
-		paymentDemo = paymentState{sameAddress: true}
+		paymentDemo = newPaymentState()
 		tt := tester(t, "demo", 638, 880)
 		click(t, tt, "Submit")
-		if paymentDemo.result != english.required {
+		if paymentDemo.result.Get() != english.required {
 			t.Fatal("required fields not validated")
 		}
 		click(t, tt, "Name on Card *")
 		tt.Type("Alice")
 		tt.Advance(100 * time.Millisecond)
-		if paymentDemo.name != "Alice" {
-			t.Fatalf("name = %q", paymentDemo.name)
+		if paymentDemo.name.Get() != "Alice" {
+			t.Fatalf("name = %q", paymentDemo.name.Get())
 		}
 		click(t, tt, "Cancel")
-		if paymentDemo.name != "" || paymentDemo.result != "" || !paymentDemo.sameAddress {
-			t.Fatalf("reset failed: %+v", paymentDemo)
+		if paymentDemo.name.Get() != "" || paymentDemo.result.Get() != "" || !paymentDemo.sameAddress.Get() {
+			t.Fatalf("reset failed")
 		}
 	})
 }
 
 func TestRTLOrder(t *testing.T) {
-	rtlLanguage = "Arabic (العربية)"
+	rtlLanguage.Set("Arabic (العربية)")
 	tt := tester(t, "rtl", 638, 880)
 	submit, ok1 := tt.Find("إرسال")
 	cancel, ok2 := tt.Find("إلغاء")
@@ -298,5 +304,5 @@ func TestRTLOrder(t *testing.T) {
 	if _, ok := tt.Find("אמצעי תשלום"); !ok {
 		t.Fatal("Hebrew translation missing")
 	}
-	rtlLanguage = "Arabic (العربية)"
+	rtlLanguage.Set("Arabic (العربية)")
 }

@@ -125,13 +125,13 @@ export function TabsPage() {
 
       <DocHeading id="usage">Usage</DocHeading>
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components/tabs"`} />
-      <CodeBlock lang="go" code={`var selected int
+      <CodeBlock lang="go" code={`selected := ui.NewSignal(0)
 
-tabs.WithProps(c, &selected, []tabs.Item{
+tabs.WithProps(selected, []tabs.Item{
     {Label: "Account"},
     {Label: "Password"},
 }, tabs.Props{})
-if selected == 0 {
+if selected.Get() == 0 {
     // Render the account panel.
 } else {
     // Render the password panel.
@@ -168,9 +168,10 @@ if selected == 0 {
       <DocHeading id="api-reference">API Reference</DocHeading>
       <p>See the <a href="https://base-ui.com/react/components/tabs#api-reference">Base UI Tabs API reference</a> for the upstream component.</p>
       <h3>tabs.WithProps</h3>
-      <p><code>tabs.WithProps(c, selected, items, props)</code> draws the tab list and updates the caller-owned selected index.</p>
+      <p><code>tabs.WithProps(selected, items, props)</code> draws the tab list and updates the caller-owned selected
+        signal.</p>
       <ApiTable rows={[
-        ["selected", "*int", "—"],
+        ["selected", "*ui.Signal[int]", "—"],
         ["items", "[]tabs.Item", "—"],
         ["Label", "string", '""'],
         ["Disabled", "bool", "false"],
@@ -179,9 +180,9 @@ if selected == 0 {
         ["Vertical", "bool", "false"],
       ]} />
       <h3>components.Tabs</h3>
-      <p>The existing <code>components.Tabs(c, selected, labels)</code> remains available for a simple list of labels. Arrows, Home and End move the choice while the list has keyboard focus.</p>
+      <p>The existing <code>components.Tabs(selected, labels)</code> remains available for a simple list of labels. Arrows, Home and End move the choice while the list has keyboard focus.</p>
       <ApiTable rows={[
-        ["selected", "*int", "—"],
+        ["selected", "*ui.Signal[int]", "—"],
         ["labels", "[]string", "—"],
       ]} />
     </DocsPage>

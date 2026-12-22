@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -13,76 +14,92 @@ import (
 const dateLayout = "January 02, 2006"
 
 type dateInput struct {
-	value       string
-	date, month time.Time
-	open        bool
-	dropdowns   components.CalendarDropdownState
+	value     *ui.Signal[string]
+	date      *ui.Signal[time.Time]
+	month     *ui.Signal[time.Time]
+	open      *ui.Signal[bool]
+	dropdowns *components.CalendarDropdownState
 }
 
-func Input(c *ui.Context) {
-	root := ui.Column(c).Width(192)
-	s := ui.Local(root, "subscription", func() dateInput {
-		date := time.Date(2025, time.June, 1, 0, 0, 0, 0, time.Local)
-		return dateInput{value: date.Format(dateLayout), date: date, month: date}
-	})
+func newDateInput(value string, date time.Time) *dateInput {
+	return &dateInput{
+		value:     ui.NewSignal(value),
+		date:      ui.NewSignal(date),
+		month:     ui.NewSignal(date),
+		open:      ui.NewSignal(false),
+		dropdowns: components.CalendarNewDropdownState(),
+	}
+}
+
+func Input() {
+	root := ui.Column().Style(style.Width(192))
+	date := time.Date(2025, time.June, 1, 0, 0, 0, 0, time.Local)
+	s := newDateInput(date.Format(dateLayout), date)
 	root.Children(func() {
-		components.Field(c, components.FieldProps{Label: "Subscription Date"}, func() ui.Element {
-			return s.field(c, "June 01, 2025", components.CalendarProps{}, parseDate)
+		components.Field(components.FieldProps{Label: "Subscription Date"}, func() ui.Element {
+			return s.field("June 01, 2025", components.CalendarProps{}, parseDate)
 		})
 	})
 }
 
-func NaturalLanguage(c *ui.Context) {
-	root := ui.Column(c).Width(320).MaxWidthPercent(100).Gap(6)
-	s := ui.Local(root, "schedule", func() dateInput {
-		date := parseSchedule("In 2 days", time.Now())
-		return dateInput{value: "In 2 days", date: date, month: date}
-	})
+func NaturalLanguage() {
+	root := ui.Column().Style(style.Width(320), style.MaxWidth(style.Percent(100)), style.Gap(6))
+	date := parseSchedule("In 2 days", time.Now())
+	s := newDateInput("In 2 days", date)
 	root.Children(func() {
-		components.Field(c, components.FieldProps{Label: "Schedule Date"}, func() ui.Element {
-			return s.field(c, "Tomorrow or next week", components.CalendarProps{
+		components.Field(components.FieldProps{Label: "Schedule Date"}, func() ui.Element {
+			return s.field("Tomorrow or next week", components.CalendarProps{
 				Caption: components.CalendarDropdown, CellSize: 32,
 			}, parseSchedule)
 		})
-		if !s.date.IsZero() {
-			ui.Text(c, "Your post will be published on "+s.date.Format(dateLayout)+".").
-				FontSize(14).TextColor(theme.TokensOf(c).MutedForeground).PaddingX(4)
-		}
+		ui.Dynamic(func() {
+			if d := s.date.Get(); !d.IsZero() {
+				ui.Text("Your post will be published on "+d.Format(dateLayout)+".").
+					Style(style.FontSize(14), style.TextColor(theme.TokensOf().MutedForeground), style.Padding(0, 4, 0, 4))
+			}
+		})
 	})
 }
 
-func (s *dateInput) field(c *ui.Context, placeholder string, props components.CalendarProps, parse func(string, time.Time) time.Time) ui.Element {
-	before := s.value
+func (s *dateInput) field(placeholder string, props components.CalendarProps, parse func(string, time.Time) time.Time) ui.Element {
 	var trigger ui.Element
-	group := components.InputGroup(c, &s.value, components.InputGroupProps{
+	group := components.InputGroup(s.value, components.InputGroupProps{
 		Placeholder: placeholder,
 		End: func() {
-			trigger = components.Button(c, "", components.ButtonProps{
+			trigger = components.Button("", components.ButtonProps{
 				Variant: components.ButtonGhost, Size: components.ButtonSizeIconXS,
 				Icon: calendarIcon, Title: "Select date",
 			})
 		},
 	})
-	if before != s.value {
-		s.date = parse(s.value, time.Now())
-		if !s.date.IsZero() {
-			s.month = s.date
+	ui.Watch(s.value.Get, func(value, _ string) {
+		if d := parse(value, time.Now()); !d.IsZero() {
+			s.date.Set(d)
+			s.month.Set(d)
 		}
-	}
-	if group.Shortcut(0, ui.KeyDown) {
-		s.open = true
-	}
-	if !s.open {
-		s.dropdowns = components.CalendarDropdownState{}
-	}
-	components.Popover(c, trigger, &s.open, components.PopoverProps{Align: ui.End, Padding: 8}, func() {
-		props.Month, props.Dropdowns, props.Flush = &s.month, &s.dropdowns, true
-		props.OnSelect = func(day time.Time) {
-			s.value = day.Format(dateLayout)
-			s.open = false
-			c.Invalidate()
+	})
+	group.OnKey(func(k ui.KeyEvent) bool {
+		if k.Key == ui.KeyDown && k.Mods == 0 {
+			s.open.Set(true)
+			return true
 		}
-		components.Calendar(c, &s.date, props)
+		return false
+	})
+	ui.Watch(s.open.Get, func(isOpen, _ bool) {
+		if !isOpen {
+			s.month.Set(s.date.Peek())
+			s.dropdowns.MonthOpen.Set(false)
+			s.dropdowns.YearOpen.Set(false)
+		}
+	})
+	components.Popover(trigger, s.open, components.PopoverProps{Align: style.End, Padding: 8}, func() {
+		cp := props
+		cp.Month, cp.Dropdowns, cp.Flush = s.month, s.dropdowns, true
+		cp.OnSelect = func(day time.Time) {
+			s.value.Set(day.Format(dateLayout))
+			s.open.Set(false)
+		}
+		components.Calendar(s.date, cp)
 	})
 	return group
 }

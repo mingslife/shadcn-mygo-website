@@ -55,13 +55,13 @@ export function SheetPage() {
     "github.com/mingslife/shadcn-mygo/components"
 )
 
-trigger := components.Button(c, "Open", components.ButtonProps{Variant: components.ButtonOutline})
-open := ui.Local(trigger, "open", func() bool { return false })
-if trigger.Clicked() {
-    *open = true
-}
-components.Sheet(c, open, components.SheetProps{Title: "Are you absolutely sure?"}, func() {
-    components.SheetHeader(c, "Are you absolutely sure?", "This action cannot be undone.")
+trigger := components.Button("Open", components.ButtonProps{Variant: components.ButtonOutline})
+open := ui.NewSignal(false)
+trigger.OnClick(func() {
+    open.Set(true)
+})
+components.Sheet(open, components.SheetProps{Title: "Are you absolutely sure?"}, func() {
+    components.SheetHeader("Are you absolutely sure?", "This action cannot be undone.")
 })`} />
 
       <DocHeading id="composition">Composition</DocHeading>
@@ -87,7 +87,7 @@ Sheet
       <Example id="rtl-example" demo="sheet/rtl" source={demoSrc} height={380} scroll preview={<RTLPreview />} />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
-      <p><code>components.Sheet</code> takes an open flag and <code>components.SheetProps</code>:</p>
+      <p><code>components.Sheet</code> takes an open signal and <code>components.SheetProps</code>:</p>
       <ApiTable rows={[
         ["Side", "SheetSide", "SheetRight"],
         ["Size", "float32", "0 (75% width for left/right; 384 DIP height for top/bottom)"],

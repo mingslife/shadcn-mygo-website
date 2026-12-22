@@ -84,7 +84,7 @@ export function ScrollAreaPage() {
       <DocHeading id="usage">Usage</DocHeading>
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"
 
-components.ScrollArea(c, components.ScrollAreaProps{Height: 200, Width: 350}, func() {
+components.ScrollArea(components.ScrollAreaProps{Height: 200, Width: 350}, func() {
     // Your scrollable content.
 })`} />
 

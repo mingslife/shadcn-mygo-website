@@ -74,7 +74,7 @@ questions := []components.QuestionnaireQuestion{
         "Focused", "Complete flow",
     }},
 }
-if _, submitted := components.Questionnaire(c, questions, &state); submitted {
+if _, submitted := components.Questionnaire(questions, &state); submitted {
     // Use state.Answers.
 }`} />
 
@@ -141,8 +141,8 @@ if _, submitted := components.Questionnaire(c, questions, &state); submitted {
         ["SubmitLabel", "string", '""'],
         ["HideFirstPrevious", "bool", "false"],
         ["AnimateItems", "bool", "false"],
-        ["Progress", "func(*ui.Context, int, int)", "nil"],
-        ["Actions", "func(*ui.Context, func())", "nil"],
+        ["Progress", "func(current, total int)", "nil"],
+        ["Actions", "func(actions func())", "nil"],
       ]} />
     </DocsPage>
   )

@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -17,10 +18,10 @@ func preview(t *testing.T, name string, width int) *ui.Tester {
 	if !ok {
 		t.Fatalf("trace/%s is not registered", name)
 	}
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Padding(12).Children(func() { view(c) })
-	}, width, 700)
+	return ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Padding(12)).Children(func() { view() })
+	}, float32(width), float32(700))
 }
 
 func click(t *testing.T, tt *ui.Tester, text string) {
@@ -151,10 +152,10 @@ func TestDocumentPreviewBounds(t *testing.T) {
 		for _, tc := range tests {
 			t.Run(fmt.Sprintf("%s/%d", tc.name, width), func(t *testing.T) {
 				view, _ := registry.Get("trace/" + tc.name)
-				tt := ui.NewTester(func(c *ui.Context) {
-					theme.Apply(c)
-					ui.Column(c).Fill().Center().Padding(20).Children(func() { view(c) })
-				}, width, tc.height)
+				tt := ui.NewTester(func() {
+					theme.Apply()
+					ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { view() })
+				}, float32(width), float32(tc.height))
 				b, ok := tt.Find(tc.text)
 				if !ok || b.X < 0 || b.Y < 0 || b.X+b.W > float32(width) || b.Y+b.H > float32(tc.height) {
 					t.Fatalf("%q outside %dx%d preview: %+v, found %v", tc.text, width, tc.height, b, ok)
@@ -169,7 +170,7 @@ func TestTraceRowsAlignAtEachLevel(t *testing.T) {
 		name        string
 		texts       []string
 		compact     string
-		compactRole ui.Role
+		compactRole ui.AccessRole
 	}{
 		{"link", []string{"Read apps/v4/lib/docs.ts", "Install Astro | docs.astro.build"}, "Read apps/v4/lib/docs.ts", ui.RoleButton},
 		{"sources", []string{"Install Astro | docs.astro.build", "create-astro | npmjs.com", "Settings: minimumReleaseAge | pnpm.io"}, "create-astro | npmjs.com", ui.RoleLink},

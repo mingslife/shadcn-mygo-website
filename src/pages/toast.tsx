@@ -35,11 +35,11 @@ export function ToastPage() {
       <p>Add the toast host once to your window&apos;s view:</p>
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"
 
-components.ToastHost(c)`} />
+components.ToastHost()`} />
 
       <DocHeading id="usage">Usage</DocHeading>
-      <CodeBlock lang="go" code={`components.ToastShow(c, "Event created", "Sunday, December 3 at 9:00 AM")`} />
-      <p>For more control, use <code>c.AddToast(ui.Toast{"{…}"})</code>.</p>
+      <CodeBlock lang="go" code={`components.ToastShow("Event created", "Sunday, December 3 at 9:00 AM")`} />
+      <p>For more control, use <code>ui.Current().AddToast(ui.Toast{"{…}"})</code>.</p>
 
       <DocHeading id="types">Types</DocHeading>
       <p>Set <code>Type</code> to show a status icon: <code>success</code>, <code>info</code>, <code>warning</code>, <code>error</code>, or <code>loading</code>.</p>
@@ -49,7 +49,7 @@ components.ToastHost(c)`} />
 
       <DocHeading id="action">Action</DocHeading>
       <p>Set <code>Action</code> and <code>OnAction</code> to render a button. Activating it runs the callback and closes the toast, unless the callback updates the same ID.</p>
-      <CodeBlock lang="go" code={`c.AddToast(ui.Toast{
+      <CodeBlock lang="go" code={`ui.Current().AddToast(ui.Toast{
     Title:       "Event created",
     Description: "Sunday, December 3 at 9:00 AM",
     Action:      "Undo",
@@ -61,19 +61,19 @@ components.ToastHost(c)`} />
       <Example id="promise-example" demo="toast/promise" source={demoSrc} height={300}
         preview={<PreviewButton>Create Event</PreviewButton>}
       />
-      <CodeBlock lang="go" code={`id := c.AddToast(ui.Toast{
+      <CodeBlock lang="go" code={`id := ui.Current().AddToast(ui.Toast{
     Type: "loading", Title: "Creating event…", Timeout: -1,
 })`} />
       <p>Keep <code>id</code> in your view state and, on a later view update after the work completes, add the result with the same ID:</p>
-      <CodeBlock lang="go" code={`c.AddToast(ui.Toast{ID: id, Type: "success", Title: "Event created."})`} />
+      <CodeBlock lang="go" code={`ui.Current().AddToast(ui.Toast{ID: id, Type: "success", Title: "Event created."})`} />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>ToastHost</h3>
-      <p><code>components.ToastHost(c)</code> renders the window&apos;s toast viewport. Call it once in the view.</p>
+      <p><code>components.ToastHost()</code> renders the window&apos;s toast viewport. Call it once in the view.</p>
       <h3>ToastShow</h3>
-      <p><code>components.ToastShow(c, title, description)</code> shows a basic toast.</p>
+      <p><code>components.ToastShow(title, description)</code> shows a basic toast.</p>
       <h3>ui.Toast</h3>
-      <p><code>c.AddToast(toast)</code> returns an ID. Add another toast with that ID to update it, or call <code>c.CloseToast(id)</code> to close it.</p>
+      <p><code>ui.Current().AddToast(toast)</code> returns an ID. Add another toast with that ID to update it, or call <code>ui.Current().CloseToast(id)</code> to close it.</p>
       <ApiTable rows={[
         ["ID", "string", `"" (generated)`],
         ["Title, Description", "string", `""`],

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -11,83 +12,97 @@ import (
 
 var chevron = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`))
 
-type picker struct {
-	date, month time.Time
-	open        bool
-	dropdowns   components.CalendarDropdownState
+func Demo() {
+	dateButton("Pick a date", chevron, longDate, components.CalendarProps{}).Style(s.Width(212))
 }
 
-func Demo(c *ui.Context) {
-	dateButton(c, "Pick a date", chevron, longDate, components.CalendarProps{}).Width(212)
+func Basic() {
+	components.Field(components.FieldProps{Label: "Date"}, func() ui.Element {
+		return dateButton("Pick a date", nil, longDate, components.CalendarProps{})
+	}).Style(s.Width(176))
 }
 
-func Basic(c *ui.Context) {
-	components.Field(c, components.FieldProps{Label: "Date"}, func() ui.Element {
-		return dateButton(c, "Pick a date", nil, longDate, components.CalendarProps{})
-	}).Width(176)
-}
-
-func DateOfBirth(c *ui.Context) {
-	components.Field(c, components.FieldProps{Label: "Date of birth"}, func() ui.Element {
+func DateOfBirth() {
+	components.Field(components.FieldProps{Label: "Date of birth"}, func() ui.Element {
 		shortDate := func(d time.Time) string { return d.Format("2006/1/2") }
-		return dateButton(c, "Select date", nil, shortDate, components.CalendarProps{
+		return dateButton("Select date", nil, shortDate, components.CalendarProps{
 			Caption: components.CalendarDropdown, CellSize: 32,
 		})
-	}).Width(176)
+	}).Style(s.Width(176))
 }
 
-func Time(c *ui.Context) {
-	row := ui.Row(c).Width(320).MaxWidthPercent(100).Gap(16)
-	clock := ui.Local(row, "time", func() time.Time {
-		return time.Date(2000, 1, 1, 10, 30, 0, 0, time.Local)
-	})
+func Time() {
+	row := ui.Row().Style(s.Width(320), s.MaxWidth(s.Percent(100)), s.Gap(16))
+	clock := ui.NewSignal(time.Date(2000, 1, 1, 10, 30, 0, 0, time.Local))
 	row.Children(func() {
-		components.Field(c, components.FieldProps{Label: "Date"}, func() ui.Element {
-			return dateButton(c, "Select date", chevron, longDate, components.CalendarProps{
+		components.Field(components.FieldProps{Label: "Date"}, func() ui.Element {
+			return dateButton("Select date", chevron, longDate, components.CalendarProps{
 				Caption: components.CalendarDropdown, CellSize: 32,
 			})
-		}).Basis(176).Grow(1)
-		components.Field(c, components.FieldProps{Label: "Time"}, func() ui.Element {
+		}).Style(s.Basis(176)).Style(s.Grow(1))
+		components.Field(components.FieldProps{Label: "Time"}, func() ui.Element {
 			// MyGo's segmented TimeInput edits hours and minutes only.
-			return components.InputGroupTime(c, clock, components.InputGroupProps{})
-		}).Width(128)
+			return components.InputGroupTime(clock, components.InputGroupProps{})
+		}).Style(s.Width(128))
 	})
 }
 
-func RTL(c *ui.Context) {
-	components.DirectionProvider(c, components.DirectionRightToLeft, func() {
+func RTL() {
+	components.DirectionProvider(components.DirectionRightToLeft, func() {
 		arabic := func(d time.Time) string {
 			months := [...]string{"يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"}
 			return fmt.Sprintf("%d %s %d", d.Day(), months[d.Month()-1], d.Year())
 		}
-		dateButton(c, "اختر تاريخًا", chevron, arabic, components.CalendarProps{Locale: "ar", CellSize: 36})
-	}).Width(212)
+		dateButton("اختر تاريخًا", chevron, arabic, components.CalendarProps{Locale: "ar", CellSize: 36})
+	}).Style(s.Width(212))
 }
 
-func dateButton(c *ui.Context, placeholder string, icon *ui.SVG, format func(time.Time) string, props components.CalendarProps) ui.Element {
-	button := ui.ButtonBase(c)
-	p := ui.Local(button, "date", func() picker { return picker{} })
-	label := placeholder
-	if !p.date.IsZero() {
-		label = format(p.date)
-	}
-	components.StyleButton(c, button, label, components.ButtonProps{
-		Variant: components.ButtonOutline, Icon: icon, IconEnd: true,
-	}).FillWidth().FontWeight(400).Justify(ui.Start)
+func dateButton(placeholder string, icon *ui.SVG, format func(time.Time) string, props components.CalendarProps) ui.Element {
+	button := ui.ButtonBase()
+	date := ui.NewSignal(time.Time{})
+	month := ui.NewSignal(time.Time{})
+	open := ui.NewSignal(false)
+	dropdowns := components.CalendarNewDropdownState()
+	components.StyleButton(button, "", components.ButtonProps{
+		Variant: components.ButtonOutline,
+	}).Style(s.Width(s.Fill)).Style(s.FontWeight(400)).Style(s.Justify(s.Start))
 	if icon != nil {
-		button.Justify(ui.SpaceBetween)
-		if p.date.IsZero() && props.Caption == components.CalendarLabel {
-			button.TextColor(theme.TokensOf(c).MutedForeground)
+		button.Style(s.Justify(s.SpaceBetween))
+	}
+	button.Children(func() {
+		ui.Dynamic(func() {
+			d := date.Get()
+			label := placeholder
+			muted := icon != nil && d.IsZero() && props.Caption == components.CalendarLabel
+			if !d.IsZero() {
+				label = format(d)
+			}
+			text := ui.Text(label).Style(s.SingleLine(true))
+			if muted {
+				text.Style(s.TextColor(theme.Adaptive(func(t *theme.Tokens) s.Color { return t.MutedForeground })))
+			}
+		})
+		if icon != nil {
+			ui.Icon(icon).Style(s.FontSize(16), s.TextColor(theme.Adaptive(func(t *theme.Tokens) s.Color {
+				if date.Peek().IsZero() && props.Caption == components.CalendarLabel {
+					return t.MutedForeground
+				}
+				return t.Foreground
+			})))
 		}
-	}
-	if !p.open {
-		p.month = p.date
-		p.dropdowns = components.CalendarDropdownState{}
-	}
-	components.Popover(c, button, &p.open, components.PopoverProps{Padding: 8}, func() {
-		props.Month, props.Dropdowns, props.Flush = &p.month, &p.dropdowns, true
-		props.OnSelect = func(time.Time) { p.open = false }
-		components.Calendar(c, &p.date, props)
+	})
+	ui.Watch(open.Get, func(isOpen, _ bool) {
+		if !isOpen {
+			month.Set(date.Peek())
+			dropdowns.MonthOpen.Set(false)
+			dropdowns.YearOpen.Set(false)
+		}
+	})
+	components.Popover(button, open, components.PopoverProps{Padding: 8}, func() {
+		cp := props
+		cp.Month, cp.Dropdowns, cp.Flush = month, dropdowns, true
+		cp.OnSelect = func(time.Time) { open.Set(false) }
+		components.Calendar(date, cp)
 	})
 	return button
 }

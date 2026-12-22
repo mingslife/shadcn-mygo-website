@@ -47,14 +47,13 @@ export function NavigationMenuPage() {
       <DocHeading id="usage">Usage</DocHeading>
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"
 
-// Keep this state across frames.
-var open bool
+open := ui.NewSignal(false)
 
-components.NavigationMenu(c, []components.NavigationMenuItem{
-    {Label: "Getting started", Open: &open, Panel: func() {
-        components.NavigationMenuLink(c, nil, "Introduction", "Learn more.")
+components.NavigationMenu([]components.NavigationMenuItem{
+    {Label: "Getting started", Open: open, Panel: func() {
+        components.NavigationMenuLink(nil, "Introduction", "Learn more.")
     }},
-    {Label: "Docs"},
+    {Label: "Docs", OnClick: func() { /* navigate */ }},
 })`} />
 
       <DocHeading id="composition">Composition</DocHeading>
@@ -68,15 +67,14 @@ components.NavigationMenu(c, []components.NavigationMenuItem{
 
       <DocHeading id="link-component">Link Component</DocHeading>
       <p>
-        A direct menu item reports its index when selected. A panel link reports its click;
-        handle navigation using your application's router.
+        A direct menu item runs its <code>OnClick</code> callback when clicked. A panel link reports
+        its click; handle navigation using your application&apos;s router.
       </p>
-      <CodeBlock lang="go" code={`_, selected := components.NavigationMenu(c, []components.NavigationMenuItem{
-    {Label: "Docs"},
-})
-if selected == 0 {
-    // Navigate to the documentation.
-}`} />
+      <CodeBlock lang="go" code={`components.NavigationMenu([]components.NavigationMenuItem{
+    {Label: "Docs", OnClick: func() {
+        // Navigate to the documentation.
+    }},
+})`} />
 
       <DocHeading id="rtl">RTL</DocHeading>
       <p>Wrap the menu in <code>DirectionProvider</code> for right-to-left layouts.</p>
@@ -86,9 +84,10 @@ if selected == 0 {
       <h3>NavigationMenuItem</h3>
       <ApiTable rows={[
         ["Label", "string", '""'],
-        ["Open", "*bool", "nil"],
+        ["Open", "*ui.Signal[bool]", "nil"],
         ["Panel", "func()", "nil"],
         ["Active", "bool", "false"],
+        ["OnClick", "func()", "nil"],
       ]} />
       <h3>NavigationMenuLink</h3>
       <ApiTable rows={[

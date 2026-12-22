@@ -1,6 +1,7 @@
 package collapsible
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -17,98 +18,94 @@ var (
 )
 
 // start pins the demo to the top so the growing panel doesn't recenter.
-func start(c *ui.Context, content func()) {
-	ui.Column(c).Fill().AlignItems(ui.Center).Justify(ui.Start).PaddingTop(24).Children(content)
+func start(content func()) {
+	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Start), s.Padding(24, 0, 0, 0)).Children(content)
 }
 
 // infoRow is the bordered row of the order card.
-func infoRow(c *ui.Context, content func()) {
-	tk := theme.TokensOf(c)
-	ui.Column(c).FillWidth().Gap(2).Padding(8, 16).Radius(tk.Radius-2).
-		Border(1, tk.Border).Children(content)
+func infoRow(content func()) {
+	tk := theme.TokensOf()
+	ui.Column().Style(s.Width(s.Fill), s.Gap(2), s.Padding(8, 16), s.Radius(tk.Radius-2), s.BorderWidth(1), s.BorderColor(tk.Border)).Children(content)
 }
 
-func pairRow(c *ui.Context, left, right string) {
-	tk := theme.TokensOf(c)
-	ui.Row(c).FillWidth().Children(func() {
-		ui.Text(c, left).FontSize(14).TextColor(tk.MutedForeground).Grow(1)
-		ui.Text(c, right).FontSize(14).FontWeight(500).TextColor(tk.Foreground)
+func pairRow(left, right string) {
+	tk := theme.TokensOf()
+	ui.Row().Style(s.Width(s.Fill)).Children(func() {
+		ui.Text(left).Style(s.FontSize(14), s.TextColor(tk.MutedForeground), s.Grow(1))
+		ui.Text(right).Style(s.FontSize(14), s.FontWeight(500), s.TextColor(tk.Foreground))
 	})
 }
 
 // orderCard is the hero layout, shared with the RTL demo.
-func orderCard(c *ui.Context, open *bool, order, status, shipped, addr, addrLine, items, itemsLine, toggle string) {
-	tk := theme.TokensOf(c)
-	ui.Column(c).Width(350).Gap(8).Children(func() {
+func orderCard(open *ui.Signal[bool], order, status, shipped, addr, addrLine, items, itemsLine, toggle string) {
+	tk := theme.TokensOf()
+	ui.Column().Style(s.Width(350), s.Gap(8)).Children(func() {
 		var p components.CollapsibleParts
-		ui.Row(c).FillWidth().AlignItems(ui.Center).PaddingX(16).Children(func() {
-			ui.Text(c, order).FontSize(14).FontWeight(600).
-				Grow(1).TextColor(tk.Foreground)
-			p = components.CollapsibleNew(c, open)
-			components.StyleButton(c, p.Trigger(), "", components.ButtonProps{
+		ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Padding(0, 16, 0, 16)).Children(func() {
+			ui.Text(order).Style(s.FontSize(14), s.FontWeight(600), s.Grow(1), s.TextColor(tk.Foreground))
+			p = components.CollapsibleNew(open)
+			components.StyleButton(p.Trigger(), "", components.ButtonProps{
 				Variant: components.ButtonGhost, Size: components.ButtonSizeIcon,
 				Icon: chevronsUpDown, Title: toggle,
 			})
 		})
-		infoRow(c, func() { pairRow(c, status, shipped) })
+		infoRow(func() { pairRow(status, shipped) })
 		p.Content(func() {
-			ui.Column(c).FillWidth().Gap(8).Children(func() {
-				infoRow(c, func() {
-					ui.Text(c, addr).FontSize(14).FontWeight(500).TextColor(tk.Foreground)
-					ui.Text(c, addrLine).FontSize(14).TextColor(tk.MutedForeground)
+			ui.Column().Style(s.Width(s.Fill), s.Gap(8)).Children(func() {
+				infoRow(func() {
+					ui.Text(addr).Style(s.FontSize(14), s.FontWeight(500), s.TextColor(tk.Foreground))
+					ui.Text(addrLine).Style(s.FontSize(14), s.TextColor(tk.MutedForeground))
 				})
-				infoRow(c, func() {
-					ui.Text(c, items).FontSize(14).FontWeight(500).TextColor(tk.Foreground)
-					ui.Text(c, itemsLine).FontSize(14).TextColor(tk.MutedForeground)
+				infoRow(func() {
+					ui.Text(items).Style(s.FontSize(14), s.FontWeight(500), s.TextColor(tk.Foreground))
+					ui.Text(itemsLine).Style(s.FontSize(14), s.TextColor(tk.MutedForeground))
 				})
 			})
 		})
 	})
 }
 
-var demoOpen bool
+var demoOpen = ui.NewSignal(false)
 
 // Demo is the docs' order card: a ghost icon trigger flips the details.
-func Demo(c *ui.Context) {
-	start(c, func() {
-		orderCard(c, &demoOpen, "Order #4189", "Status", "Shipped",
+func Demo() {
+	start(func() {
+		orderCard(demoOpen, "Order #4189", "Status", "Shipped",
 			"Shipping address", "100 Market St, San Francisco",
 			"Items", "2x Studio Headphones", "Toggle details")
 	})
 }
 
-var basicOpen bool
+var basicOpen = ui.NewSignal(false)
 
 // Basic is the card with a full-width ghost trigger; the box washes muted
 // while open and the chevron turns.
-func Basic(c *ui.Context) {
-	tk := theme.TokensOf(c)
-	ui.Column(c).Width(384).Children(func() {
-		components.Card(c, func() {
-			components.CardContent(c, func() {
-				box := ui.Column(c).FillWidth().Radius(tk.Radius - 2)
-				if basicOpen {
-					box.Background(tk.Muted)
-				}
+func Basic() {
+	tk := theme.TokensOf()
+	ui.Column().Style(s.Width(384)).Children(func() {
+		components.Card(func() {
+			components.CardContent(func() {
+				box := ui.Column().Style(s.Width(s.Fill), s.Radius(tk.Radius-2), s.Background(func() s.Color {
+					if basicOpen.Get() {
+						return tk.Muted
+					}
+					return s.Transparent
+				}))
 				box.Children(func() {
-					p := components.CollapsibleNew(c, &basicOpen)
-					components.StyleButton(c, p.Trigger(), "", components.ButtonProps{
+					p := components.CollapsibleNew(basicOpen)
+					components.StyleButton(p.Trigger(), "", components.ButtonProps{
 						Variant: components.ButtonGhost, Title: "Product details",
 					})
-					p.Trigger().FillWidth().Justify(ui.Start)
+					p.Trigger().Style(s.Width(s.Fill)).Style(s.Justify(s.Start))
 					p.Trigger().Children(func() {
-						ui.Text(c, "Product details").SingleLine().Grow(1).
-							TextAlign(ui.Start).FontSize(14).FontWeight(500)
-						ui.Icon(c, chevronDown).FontSize(16).Rotate(180 * p.Progress())
+						ui.Text("Product details").Style(s.SingleLine(true), s.Grow(1), s.TextAlign(s.Start), s.FontSize(14), s.FontWeight(500))
+						ui.Icon(chevronDown).Style(s.FontSize(16)).Style(s.Rotate(func() float32 { return 180 * p.Progress() }))
 					})
-					panel := p.Content(func() {
-						ui.Text(c, "This panel can be expanded or collapsed to reveal additional content.").
-							FontSize(14).TextColor(tk.Foreground)
-						components.Button(c, "Learn More", components.ButtonProps{Size: components.ButtonSizeXS})
-					})
-					if panel.Valid() {
-						panel.AlignItems(ui.Start).Gap(8).Padding(10).PaddingTop(0)
-					}
+					p.Content(func() {
+						ui.Text("This panel can be expanded or collapsed to reveal additional content.").
+							Style(s.FontSize(14), s.TextColor(tk.Foreground))
+						components.Button("Learn More", components.ButtonProps{Size: components.ButtonSizeXS})
+					}, s.Align(s.Start), s.Gap(8), s.Padding(10), s.PaddingTop(0))
 				})
 			})
 		})
@@ -116,41 +113,47 @@ func Basic(c *ui.Context) {
 }
 
 var (
-	settingsOpen bool
-	radiusVals   = [4]string{"0", "0", "0", "0"}
+	settingsOpen = ui.NewSignal(false)
+	radiusVals   = [4]*ui.Signal[string]{ui.NewSignal("0"), ui.NewSignal("0"), ui.NewSignal("0"), ui.NewSignal("0")}
 )
 
-func inputPair(c *ui.Context, base int) {
-	ui.Row(c).FillWidth().Gap(8).Children(func() {
+func inputPair(base int) {
+	ui.Row().Style(s.Width(s.Fill), s.Gap(8)).Children(func() {
 		for i := 0; i < 2; i++ {
 			i := i
-			components.Input(c, &radiusVals[base+i], components.InputProps{Placeholder: "0"}).Grow(1)
+			components.Input(radiusVals[base+i], components.InputProps{Placeholder: "0"}).Style(s.Grow(1))
 		}
 	})
 }
 
 // Settings reveals two more radius inputs behind an outline icon trigger.
-func Settings(c *ui.Context) {
-	ui.Column(c).Width(320).Children(func() {
-		components.CardWith(c, components.CardProps{Small: true}, func() {
-			components.CardHeader(c, "Radius", "Set the corner radius of the element.")
-			components.CardContent(c, func() {
-				ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Start).Children(func() {
+func Settings() {
+	tk := theme.TokensOf()
+	ui.Column().Style(s.Width(320)).Children(func() {
+		components.CardWith(components.CardProps{Small: true}, func() {
+			components.CardHeader("Radius", "Set the corner radius of the element.")
+			components.CardContent(func() {
+				ui.Row().Style(s.Width(s.Fill), s.Gap(8), s.Align(s.Start)).Children(func() {
 					// The trigger floats at the row's end so the panel can
 					// build below the inputs, as col-span-full does.
-					p := components.CollapsibleNew(c, &settingsOpen)
-					icon := maximizeIcon
-					if settingsOpen {
-						icon = minimizeIcon
-					}
-					components.StyleButton(c, p.Trigger(), "", components.ButtonProps{
+					p := components.CollapsibleNew(settingsOpen)
+					components.StyleButton(p.Trigger(), "", components.ButtonProps{
 						Variant: components.ButtonOutline, Size: components.ButtonSizeIcon,
-						Icon: icon, Title: "Toggle more fields",
+						Title: "Toggle more fields",
 					})
-					p.Trigger().Absolute().End(0).Top(0)
-					ui.Column(c).Grow(1).Gap(8).PaddingEnd(40).Children(func() {
-						inputPair(c, 0)
-						p.Content(func() { inputPair(c, 2) })
+					p.Trigger().Children(func() {
+						ui.Dynamic(func() {
+							if settingsOpen.Get() {
+								ui.Icon(minimizeIcon).Style(s.FontSize(16), s.TextColor(tk.Foreground))
+							} else {
+								ui.Icon(maximizeIcon).Style(s.FontSize(16), s.TextColor(tk.Foreground))
+							}
+						})
+					})
+					p.Trigger().Style(s.Position(s.Absolute)).Style(s.InsetEnd(0)).Style(s.Top(0))
+					ui.Column().Style(s.Grow(1), s.Gap(8), s.PaddingEnd(40)).Children(func() {
+						inputPair(0)
+						p.Content(func() { inputPair(2) })
 					})
 				})
 			})
@@ -192,61 +195,57 @@ var fileTree = []treeItem{
 }
 
 var (
-	treeOpen   = map[string]*bool{}
-	treeTabSel int
+	treeOpen   = map[string]*ui.Signal[bool]{}
+	treeTabSel = ui.NewSignal(0)
 )
 
-func renderTreeItem(c *ui.Context, it treeItem) {
-	tk := theme.TokensOf(c)
+func renderTreeItem(it treeItem) {
+	tk := theme.TokensOf()
 	if len(it.items) > 0 {
 		if _, ok := treeOpen[it.name]; !ok {
-			open := false
-			treeOpen[it.name] = &open
+			treeOpen[it.name] = ui.NewSignal(false)
 		}
 		ptr := treeOpen[it.name]
-		ui.Column(c).FillWidth().Children(func() {
-			p := components.CollapsibleNew(c, ptr)
-			components.StyleButton(c, p.Trigger(), "", components.ButtonProps{
+		ui.Column().Style(s.Width(s.Fill)).Children(func() {
+			p := components.CollapsibleNew(ptr)
+			components.StyleButton(p.Trigger(), "", components.ButtonProps{
 				Variant: components.ButtonGhost, Size: components.ButtonSizeSM,
 				Title: it.name,
 			})
-			p.Trigger().FillWidth().Justify(ui.Start)
+			p.Trigger().Style(s.Width(s.Fill)).Style(s.Justify(s.Start))
 			p.Trigger().Children(func() {
-				ui.Icon(c, chevronRight).FontSize(14).Rotate(90 * p.Progress())
-				ui.Icon(c, folderIcon).FontSize(14)
-				ui.Text(c, it.name).SingleLine().FontSize(12.8).FontWeight(500)
+				ui.Icon(chevronRight).Style(s.FontSize(14)).Style(s.Rotate(func() float32 { return 90 * p.Progress() }))
+				ui.Icon(folderIcon).Style(s.FontSize(14))
+				ui.Text(it.name).Style(s.SingleLine(true), s.FontSize(12.8), s.FontWeight(500))
 			})
-			panel := p.Content(func() {
-				ui.Column(c).FillWidth().Gap(4).MarginStart(20).Children(func() {
+			p.Content(func() {
+				ui.Column().Style(s.Width(s.Fill), s.Gap(4), s.MarginStart(20)).Children(func() {
 					for _, child := range it.items {
-						renderTreeItem(c, child)
+						renderTreeItem(child)
 					}
 				})
-			})
-			if panel.Valid() {
-				panel.MarginTop(4)
-			}
+			}, s.MarginTop(4))
 		})
 		return
 	}
-	b := components.Button(c, it.name, components.ButtonProps{
+	b := components.Button(it.name, components.ButtonProps{
 		Variant: components.ButtonLink, Size: components.ButtonSizeSM,
 		Icon: fileIcon, Title: it.name,
 	})
-	b.FillWidth().Justify(ui.Start).TextColor(tk.Foreground)
+	b.Style(s.Width(s.Fill)).Style(s.Justify(s.Start)).Style(s.TextColor(tk.Foreground))
 }
 
 // FileTree nests collapsibles into an explorer, as the AI file tree.
-func FileTree(c *ui.Context) {
-	ui.Column(c).Width(256).Children(func() {
-		components.CardWith(c, components.CardProps{Small: true}, func() {
-			ui.Column(c).PaddingX(12).Children(func() {
-				components.Tabs(c, &treeTabSel, []string{"Explorer", "Outline"})
+func FileTree() {
+	ui.Column().Style(s.Width(256)).Children(func() {
+		components.CardWith(components.CardProps{Small: true}, func() {
+			ui.Column().Style(s.Padding(0, 12, 0, 12)).Children(func() {
+				components.Tabs(treeTabSel, []string{"Explorer", "Outline"})
 			})
-			components.CardContent(c, func() {
-				ui.Column(c).FillWidth().Gap(4).Children(func() {
+			components.CardContent(func() {
+				ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
 					for _, it := range fileTree {
-						renderTreeItem(c, it)
+						renderTreeItem(it)
 					}
 				})
 			})
@@ -254,13 +253,13 @@ func FileTree(c *ui.Context) {
 	})
 }
 
-var rtlOpen bool
+var rtlOpen = ui.NewSignal(false)
 
 // RTL lays the order card out right to left with Arabic labels.
-func RTL(c *ui.Context) {
-	components.DirectionProvider(c, components.DirectionRightToLeft, func() {
-		start(c, func() {
-			orderCard(c, &rtlOpen, "الطلب #4189", "الحالة", "تم الشحن",
+func RTL() {
+	components.DirectionProvider(components.DirectionRightToLeft, func() {
+		start(func() {
+			orderCard(rtlOpen, "الطلب #4189", "الحالة", "تم الشحن",
 				"عنوان الشحن", "100 Market St, San Francisco",
 				"العناصر", "2x سماعات الاستوديو", "تبديل التفاصيل")
 		})

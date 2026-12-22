@@ -4,15 +4,16 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/theme"
 )
 
-func preview(view func(*ui.Context), width, height int) *ui.Tester {
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { view(c) })
-	}, width, height)
+func preview(view func(), width, height int) *ui.Tester {
+	return ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { view() })
+	}, float32(width), float32(height))
 }
 
 func find(t *testing.T, tt *ui.Tester, text string) ui.Rect {
@@ -48,7 +49,7 @@ func TestPayments(t *testing.T) {
 	if tt.Clipboard() != payments[1].ID {
 		t.Fatalf("copied %q after sorting", tt.Clipboard())
 	}
-	tt.ClickAt(80, 36)
+	tt.ClickAt(ui.Point{X: 80, Y: 36})
 	tt.Type("KEN")
 	tt.Frame()
 	find(t, tt, "1 of 1 row(s) selected.")
@@ -63,7 +64,7 @@ func TestColumnVisibility(t *testing.T) {
 	click(t, tt, "Columns")
 	// The first dropdown item shares its label with the table header.
 	button := find(t, tt, "Columns")
-	tt.ClickAt(button.X, button.Y+button.H+28)
+	tt.ClickAt(ui.Point{X: button.X, Y: button.Y + button.H + 28})
 	tt.Advance(200 * time.Millisecond)
 	tt.Key(0, ui.KeyEscape)
 	tt.Advance(200 * time.Millisecond)
@@ -88,7 +89,7 @@ func TestPageSelection(t *testing.T) {
 	click(t, tt, "Select all")
 	find(t, tt, "2 of 5 row(s) selected.")
 	click(t, tt, "Next")
-	tt.ClickAt(80, 36)
+	tt.ClickAt(ui.Point{X: 80, Y: 36})
 	tt.Type("example")
 	tt.Frame()
 	find(t, tt, payments[0].Email)
@@ -96,7 +97,7 @@ func TestPageSelection(t *testing.T) {
 
 func TestNarrowTable(t *testing.T) {
 	tt := preview(Demo, 340, 420)
-	tt.Wheel(160, 140, 260, 0)
+	tt.Scroll(ui.Point{X: 160, Y: 140}, 260, 0)
 	tt.Advance(500 * time.Millisecond)
 	click(t, tt, "Open menu")
 	click(t, tt, "View payment details")

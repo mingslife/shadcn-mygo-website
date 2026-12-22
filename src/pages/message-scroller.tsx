@@ -125,14 +125,15 @@ export function MessageScrollerPage() {
 )`} />
       <CodeBlock
         lang="go"
-        code={`var feed ui.ScrollState
-components.MessageScrollerWith(c, &feed, components.MessageScrollerProps{
-    Count:      len(messages),
+        code={`feed := ui.NewScrollState()
+count := ui.NewSignal(len(messages))
+components.MessageScrollerWith(feed, components.MessageScrollerProps{
+    Count:      count,
     AutoScroll: true,
 }, func() {
-    ui.Column(c).Gap(32).FillWidth().Padding(20).Children(func() {
+    ui.Column().Style(s.Gap(32), s.Width(s.Fill), s.Padding(20)).Children(func() {
         for _, m := range messages {
-            components.MessageScrollerItem(c, m.ID, m.Own, func() {
+            components.MessageScrollerItem(m.ID, m.Own, func() {
                 // a Message, Marker, or any row
             })
         }
@@ -143,7 +144,7 @@ components.MessageScrollerWith(c, &feed, components.MessageScrollerProps{
         <code>MessageScroller</code> fills its parent, so place it inside a height-constrained container.
         Keep <code>feed</code> across builds and update <code>Count</code> when rows are added or removed.
         Enable <code>PreserveOnPrepend</code> if older rows will be inserted.
-        Call <code>MessageScrollerRelease(&amp;feed)</code> on the UI thread when the transcript is permanently
+        Call <code>MessageScrollerRelease(feed)</code> on the UI thread when the transcript is permanently
         removed or reset to discard its cached measurements.
       </p>
 
@@ -171,10 +172,10 @@ components.MessageScrollerWith(c, &feed, components.MessageScrollerProps{
       <h3 id="anchoring-turns">Anchoring Turns</h3>
       <p>
         A turn is the part of the conversation that starts a new exchange. Mark the row that starts it with the item's
-        anchor flag. When a new anchor is appended, the viewport moves it near the top and keeps a peek of the previous
+        anchor argument. When a new anchor is appended, the viewport moves it near the top and keeps a peek of the previous
         row above it.
       </p>
-      <CodeBlock lang="go" code={`components.MessageScrollerItem(c, m.ID, m.Own, func() { /* ... */ })`} />
+      <CodeBlock lang="go" code={`components.MessageScrollerItem(m.ID, m.Own, func() { /* ... */ })`} />
       <p>Anchors are not tied to role: any row can start a meaningful turn.</p>
       <Example
         id="anchoring-example"
@@ -288,9 +289,9 @@ components.MessageScrollerWith(c, &feed, components.MessageScrollerProps{
       </p>
       <CodeBlock
         lang="go"
-        code={`components.MessageScrollerToMessage(&feed, "command-activation")
-components.MessageScrollerToEnd(&feed)
-components.MessageScrollerToStart(&feed)`}
+        code={`components.MessageScrollerToMessage(feed, "command-activation")
+components.MessageScrollerToEnd(feed)
+components.MessageScrollerToStart(feed)`}
       />
       <Example
         id="commands-example"
@@ -337,8 +338,8 @@ components.MessageScrollerToStart(&feed)`}
 
       <DocHeading id="virtualization">Virtualization</DocHeading>
       <p>
-        Virtualization is left to the application. The usage example builds every message in the content closure, so
-        immediate-mode rendering alone is not a guarantee that only visible rows are built.
+        Virtualization is left to the application. The usage example builds every
+        message in the content closure, so rendering every row is not a guarantee that only visible rows are built.
       </p>
       <p>
         When a transcript is large enough to need it, keep <code>MessageScrollerWith</code> as the scroll frame and let
@@ -368,11 +369,11 @@ components.MessageScrollerToStart(&feed)`}
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>MessageScroller / MessageScrollerWith</h3>
       <p>
-        <code>MessageScroller(c *ui.Context, s *ui.ScrollState, count int, content func()) ui.Element</code> is{" "}
+        <code>MessageScroller(s *ui.ScrollState, count int, content func()) ui.Element</code> is{" "}
         <code>MessageScrollerWith</code> with follow-output and prepend preservation on.
       </p>
       <p>
-        <code>MessageScrollerWith(c *ui.Context, s *ui.ScrollState, p MessageScrollerProps, content func()) ui.Element</code>{" "}
+        <code>MessageScrollerWith(s *ui.ScrollState, p MessageScrollerProps, content func()) ui.Element</code>{" "}
         accepts these options:
       </p>
       <ApiTable
@@ -383,7 +384,7 @@ components.MessageScrollerToStart(&feed)`}
           ["AutoScroll", "bool", "false"],
           ["PreserveOnPrepend", "bool", "false"],
           ["NoButton", "bool", "false"],
-          ["FadeSurface", "*ui.Color", "theme background"],
+          ["FadeSurface", "*s.Color", "theme background"],
           ["FadeMask", "bool", "false"],
         ]}
       />
@@ -399,8 +400,8 @@ components.MessageScrollerToStart(&feed)`}
       </p>
       <h3>MessageScrollerItem</h3>
       <p>
-        <code>MessageScrollerItem(c *ui.Context, id string, anchor bool, content func()) ui.Element</code> registers one row: the id
-        makes it addressable, the anchor flag marks a turn start.
+        <code>MessageScrollerItem(id string, anchor bool, content func()) ui.Element</code> registers one row: the id
+        makes it addressable, the anchor argument marks a turn start.
       </p>
       <ApiTable
         rows={[

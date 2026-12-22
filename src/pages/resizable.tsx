@@ -63,12 +63,12 @@ export function ResizablePage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"
 
 // Keep the percentage in application state across frames.
-var percent float32 = 50
+percent := ui.NewSignal(float32(50))
 
-components.ResizableGroup(c, &percent, components.ResizableHorizontal, func() {
-    components.ResizablePane(c, func() { /* first pane */ })
+components.ResizableGroup(percent, components.ResizableHorizontal, func() {
+    components.ResizablePane(func() { /* first pane */ })
 }, func() {
-    components.ResizablePane(c, func() { /* second pane */ })
+    components.ResizablePane(func() { /* second pane */ })
 })`} />
 
       <DocHeading id="composition">Composition</DocHeading>
@@ -93,7 +93,7 @@ components.ResizableGroup(c, &percent, components.ResizableHorizontal, func() {
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>ResizableGroup</h3>
       <ApiTable rows={[
-        ["percent", "*float32", "—"],
+        ["percent", "*ui.Signal[float32]", "—"],
         ["orientation", "ResizableOrientation", "ResizableHorizontal"],
         ["first, second", "func()", "—"],
       ]} />

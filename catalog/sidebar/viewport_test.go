@@ -4,17 +4,17 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/theme"
 )
 
 func TestDocsPreviewViewport(t *testing.T) {
-	collapsed, playground, models, docs, settings = false, true, false, false, false
-	page, team, teamOpen, userOpen, projectOpen = "", 0, false, false, [3]bool{}
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Children(func() { Demo(c) })
-	}, 638, 560)
+	resetDemo()
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() { Demo() })
+	}, float32(638), float32(560))
 	for _, label := range []string{"Acme Inc", "Playground", "shadcn"} {
 		b, ok := tt.Find(label)
 		if !ok || b.X < 0 || b.Y < 0 || b.X+b.W > 638 || b.Y+b.H > 560 {
@@ -33,7 +33,7 @@ func TestDocsPreviewViewport(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Advance(300 * time.Millisecond)
-	if !collapsed {
+	if !collapsed.Get() {
 		t.Fatal("sidebar did not collapse in docs preview")
 	}
 }

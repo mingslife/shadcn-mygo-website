@@ -1,6 +1,7 @@
 package dropdownmenu
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -32,48 +33,48 @@ var menuTranslations = []translations{
 	},
 }
 
-func RTL(c *ui.Context) {
-	root := ui.Column(c).Fill()
-	selected := ui.Local(root, "language", func() string { return languageChoices[1] })
+func RTL() {
+	root := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill))
+	selected := ui.NewSignal(languageChoices[1])
+	prefs := struct {
+		appearance
+		position *ui.Signal[string]
+	}{
+		appearance: appearance{status: ui.NewSignal(true), activity: ui.NewSignal(false), panel: ui.NewSignal(false)},
+		position:   ui.NewSignal("bottom"),
+	}
 	root.Children(func() {
-		tk := theme.TokensOf(c)
-		ui.Row(c).Direction(ui.LeftToRight).Height(64).Shrink(0).FillWidth().
-			PaddingX(16).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(tk.Border).Children(func() {
-			components.Select(c, selected, components.SelectProps{Options: languageChoices, Width: 144, Title: "Language"})
+		ui.Row().Direction(ui.LeftToRight).Style(s.Height(64), s.NoShrink(true), s.Width(s.Fill), s.Padding(0, 16, 0, 16), s.Align(s.Center),
+			s.BorderColor(func() s.Color { return theme.TokensOf().Border }), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+			components.Select(selected, components.SelectProps{Options: languageChoices, Width: 144, Title: "Language"})
 		})
-		index := 0
-		for i, choice := range languageChoices {
-			if choice == *selected {
-				index = i
-				break
-			}
-		}
-		t := menuTranslations[index]
-		rtl := index != 0
-		dir, shortcut := components.DirectionLeftToRight, "⌘+T"
-		if rtl {
-			dir, shortcut = components.DirectionRightToLeft, "T+⌘"
-		}
-		ui.Column(c).FillWidth().Grow(1).Center().Children(func() {
-			components.DirectionProvider(c, dir, func() {
-				b := button(c, t.open)
-				type preferences struct {
-					appearance
-					position string
+		ui.Column().Style(s.Width(s.Fill), s.Grow(1), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+			ui.Dynamic(func() {
+				t := menuTranslations[0]
+				for i, choice := range languageChoices {
+					if choice == selected.Get() {
+						t = menuTranslations[i]
+						break
+					}
 				}
-				s := ui.Local(b, "preferences", func() preferences {
-					return preferences{appearance: appearance{status: true}, position: "bottom"}
+				rtl := selected.Get() != languageChoices[0]
+				dir, shortcut := components.DirectionLeftToRight, "⌘+T"
+				if rtl {
+					dir, shortcut = components.DirectionRightToLeft, "T+⌘"
+				}
+				components.DirectionProvider(dir, func() {
+					b := button(t.open)
+					show(b, 144, rtl,
+						sub(t.account, nil, action(t.profile, user), action(t.billing, card), action(t.settings, settings)),
+						rule, heading(t.team), action(t.team, nil),
+						invitations(t.invite, t.email, t.message, t.more, t.calendar, t.chat, t.webhook, t.advanced),
+						command(t.newTeam, shortcut, nil),
+						rule, heading(t.view), toggle(t.status, prefs.status, nil, false),
+						toggle(t.activity, prefs.activity, nil, false), toggle(t.panel, prefs.panel, nil, false),
+						rule, heading(t.position), radio(t.top, "top", prefs.position, nil), radio(t.bottom, "bottom", prefs.position, nil),
+						radio(t.right, "right", prefs.position, nil), radio(t.left, "left", prefs.position, nil),
+						rule, danger(t.logout, "", nil))
 				})
-				show(c, b, 144, rtl,
-					sub(t.account, nil, action(t.profile, user), action(t.billing, card), action(t.settings, settings)),
-					rule, heading(t.team), action(t.team, nil),
-					invitations(t.invite, t.email, t.message, t.more, t.calendar, t.chat, t.webhook, t.advanced),
-					command(t.newTeam, shortcut, nil),
-					rule, heading(t.view), toggle(t.status, &s.status, nil, false),
-					toggle(t.activity, &s.activity, nil, false), toggle(t.panel, &s.panel, nil, false),
-					rule, heading(t.position), radio(t.top, "top", &s.position, nil), radio(t.bottom, "bottom", &s.position, nil),
-					radio(t.right, "right", &s.position, nil), radio(t.left, "left", &s.position, nil),
-					rule, danger(t.logout, "", nil))
 			})
 		})
 	})

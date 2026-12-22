@@ -6,6 +6,7 @@ package home
 import (
 	"math"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -21,60 +22,64 @@ type gridLayout struct {
 // surface. It follows the site's responsive grid: every column's cards stay
 // native size, columns are added at the site's breakpoints, and the canvas
 // reports its height so the page never scales it down to fit.
-func Showcase(c *ui.Context) {
-	tk := theme.TokensOf(c)
+func Showcase() {
+	tk := theme.TokensOf()
 	surface := tk.Muted
 	if tk.Dark {
 		surface = tk.Background
 	}
-	width, _ := c.Size()
+	width := ui.Current().Size().Get().Width
 	l := layoutFor(width)
-	root := ui.Column(c).Fill().Padding(l.pad)
+	root := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Padding(l.pad))
 	if tk.Dark {
-		root.Background(surface)
+		root.Style(s.Background(surface))
 	} else {
 		// White fading to the muted surface within the first ~130 DIP, so the
 		// wall blends into the page as the home page gradient does on the site.
-		root.LinearGradient(ui.LinearGradient{
+		root.Style(ui.GradientFill(ui.LinearGradient{
 			From: tk.Background, To: surface, Angle: 180, End: 0.095, Oklab: true,
-		})
+		}))
 	}
 	var wall ui.Element
 	root.Children(func() {
-		ui.Row(c).FillWidth().Justify(ui.Center).Shrink(0).Children(func() {
-			wall = ui.Column(c).Grow(1).Shrink(0)
+		ui.Row().Style(s.Width(s.Fill), s.Justify(s.Center), s.NoShrink(true)).Children(func() {
+			wall = ui.Column().Style(s.Grow(1), s.NoShrink(true))
 			if l.maxWidth > 0 {
-				wall.MaxWidth(l.maxWidth)
+				wall.Style(s.MaxWidth(l.maxWidth))
 			}
 			wall.Children(func() {
-				row := ui.Row(c).FillWidth().Gap(l.gap).AlignItems(ui.Start)
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(l.gap), s.Align(s.Start))
 				row.Children(func() {
-					column(c, l.gap, func() { uiElements(c); sidebarNav(c); savingsTargets(c) })
+					column(l.gap, func() { uiElements(); sidebarNav(); savingsTargets() })
 					if width >= 1024 {
-						column(c, l.gap, func() { contributionHistory(c); claimableBalance(c); dividendIncome(c) })
+						column(l.gap, func() { contributionHistory(); claimableBalance(); dividendIncome() })
 					}
 					if width >= 1400 {
-						column(c, l.gap, func() { newMilestone(c); payoutThreshold(c); accountAccess(c) })
+						column(l.gap, func() { newMilestone(); payoutThreshold(); accountAccess() })
 					}
 					if width >= 768 {
-						column(c, l.gap, func() { qrConnect(c); newChat(c); payments(c) })
+						column(l.gap, func() { qrConnect(); newChat(); payments() })
 					}
 				})
 			})
 		})
 	})
 	// LayoutBounds is the previous frame's, so report only once the wall has
-	// been laid out at the current width; otherwise ask for one more frame.
-	if b := wall.LayoutBounds(); showcaseWidth == width && b.H > 0 {
+	// been laid out at the current width; until then keep frames coming.
+	showcaseWidth = width
+	ui.OnFrame(func(ui.Frame) bool {
+		b := wall.LayoutBounds()
+		if b.H <= 0 {
+			wall.Repaint()
+			return true
+		}
 		h := float32(math.Ceil(float64(2*l.pad + b.H)))
 		if h != showcaseHeight {
 			showcaseHeight = h
 			reportHeight(width, h)
 		}
-	} else {
-		c.AnimationFrame()
-	}
-	showcaseWidth = width
+		return false
+	})
 }
 
 // layoutFor mirrors the site's CardsDemo grid classes: one column below md,
@@ -101,79 +106,79 @@ var (
 	showcaseHeight float32
 )
 
-func column(c *ui.Context, gap float32, content func()) {
-	ui.Column(c).Grow(1).Basis(0).MinWidth(0).Shrink(0).Gap(gap).Children(content)
+func column(gap float32, content func()) {
+	ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.NoShrink(true), s.Gap(gap)).Children(content)
 }
 
-// ---- shared state (immediate mode: package level so edits survive frames) ----
+// ---- shared state: package level so edits survive rebuilds ----
 
 var (
-	name, message   string
-	goalName        string
-	targetAmount    = "$15,000"
-	targetDate      = "Dec 2025"
-	currency        = "USD — United States Dollar"
-	notes           string
-	email, password string
-	fruit           = "apple"
-	emailAlerts     = true
-	compact         = true
-	alertOpen       bool
-	quickOpen       bool
-	crumbOpen       bool
-	navActive       = map[string]string{"Overview": "Analytics", "Account": "Billing"}
+	name, message   = ui.NewSignal(""), ui.NewSignal("")
+	goalName        = ui.NewSignal("")
+	targetAmount    = ui.NewSignal("$15,000")
+	targetDate      = ui.NewSignal("Dec 2025")
+	currency        = ui.NewSignal("USD — United States Dollar")
+	notes           = ui.NewSignal("")
+	email, password = ui.NewSignal(""), ui.NewSignal("")
+	fruit           = ui.NewSignal("apple")
+	emailAlerts     = ui.NewSignal(true)
+	compact         = ui.NewSignal(true)
+	alertOpen       = ui.NewSignal(false)
+	quickOpen       = ui.NewSignal(false)
+	crumbOpen       = ui.NewSignal(false)
+	navActive       = map[string]*ui.Signal[string]{"Overview": ui.NewSignal("Analytics"), "Account": ui.NewSignal("Billing")}
 )
 
 // ---- card 1: UI elements ----
 
-func uiElements(c *ui.Context) {
-	card := components.Card(c, func() {
-		components.CardContent(c, func() {
-			ui.Column(c).Gap(24).FillWidth().Children(func() {
-				ui.Row(c).Gap(8).Children(func() {
-					components.Button(c, "Button", components.ButtonProps{Icon: arrowRight})
-					components.Button(c, "Secondary", components.ButtonProps{Variant: components.ButtonSecondary})
-					components.Button(c, "Outline", components.ButtonProps{Variant: components.ButtonOutline})
+func uiElements() {
+	card := components.Card(func() {
+		components.CardContent(func() {
+			ui.Column().Style(s.Gap(24), s.Width(s.Fill)).Children(func() {
+				ui.Row().Style(s.Gap(8)).Children(func() {
+					components.Button("Button", components.ButtonProps{Icon: arrowRight})
+					components.Button("Secondary", components.ButtonProps{Variant: components.ButtonSecondary})
+					components.Button("Outline", components.ButtonProps{Variant: components.ButtonOutline})
 				})
-				ui.Column(c).Gap(12).FillWidth().Children(func() {
-					components.InputGroup(c, &name, components.InputGroupProps{
+				ui.Column().Style(s.Gap(12), s.Width(s.Fill)).Children(func() {
+					components.InputGroup(name, components.InputGroupProps{
 						Placeholder: "Name",
-						End:         func() { components.InputGroupIcon(c, search) },
+						End:         func() { components.InputGroupIcon(search) },
 					})
-					components.Textarea(c, &message, components.TextareaProps{Placeholder: "Message", MinRows: 3, MaxRows: 3}).FillWidth()
+					components.Textarea(message, components.TextareaProps{Placeholder: "Message", MinRows: 3, MaxRows: 3}).Style(s.Width(s.Fill))
 				})
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.Row(c).Gap(8).Children(func() {
-						components.Badge(c, "Badge", components.BadgeProps{})
-						components.Badge(c, "Secondary", components.BadgeProps{Variant: components.BadgeSecondary})
+				ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+					ui.Row().Style(s.Gap(8)).Children(func() {
+						components.Badge("Badge", components.BadgeProps{})
+						components.Badge("Secondary", components.BadgeProps{Variant: components.BadgeSecondary})
 					})
-					ui.Row(c).Grow(1).Justify(ui.End).Gap(12).AlignItems(ui.Center).Children(func() {
-						ui.Row(c).Gap(12).Children(func() {
-							components.RadioGroupItem(c, &fruit, "apple", "", components.RadioGroupProps{})
-							components.RadioGroupItem(c, &fruit, "banana", "", components.RadioGroupProps{})
+					ui.Row().Style(s.Grow(1), s.Justify(s.End), s.Gap(12), s.Align(s.Center)).Children(func() {
+						ui.Row().Style(s.Gap(12)).Children(func() {
+							components.RadioGroupItem(fruit, "apple", "", components.RadioGroupProps{})
+							components.RadioGroupItem(fruit, "banana", "", components.RadioGroupProps{})
 						})
-						components.Checkbox(c, &emailAlerts, components.CheckboxProps{Title: "Enable email alerts"})
-						components.Switch(c, &compact, components.SwitchProps{Title: "Enable compact notifications"})
+						components.Checkbox(emailAlerts, components.CheckboxProps{Title: "Enable email alerts"})
+						components.Switch(compact, components.SwitchProps{Title: "Enable compact notifications"})
 					})
 				})
-				ui.Row(c).Gap(16).AlignItems(ui.Center).Children(func() {
-					if components.Button(c, "Alert Dialog", components.ButtonProps{Variant: components.ButtonOutline}).Clicked() {
-						alertOpen = true
-					}
-					ui.Row(c).Grow(1).Justify(ui.End).Children(func() {
+				ui.Row().Style(s.Gap(16), s.Align(s.Center)).Children(func() {
+					components.Button("Alert Dialog", components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
+						alertOpen.Set(true)
+					})
+					ui.Row().Style(s.Grow(1), s.Justify(s.End)).Children(func() {
 						items := []components.ButtonGroupItem{components.ButtonGroupButton(true), components.ButtonGroupButton(true)}
-						components.ButtonGroup(c, components.ButtonGroupProps{Items: items}, func() {
-							components.ButtonGroupStyleItem(c, components.Button(c, "Button Group", components.ButtonProps{Variant: components.ButtonOutline}), 0, components.ButtonGroupHorizontal, items)
-							trigger := components.ButtonGroupStyleItem(c, components.Button(c, "", components.ButtonProps{
+						components.ButtonGroup(components.ButtonGroupProps{Items: items}, func() {
+							components.ButtonGroupStyleItem(components.Button("Button Group", components.ButtonProps{Variant: components.ButtonOutline}), 0, components.ButtonGroupHorizontal, items)
+							trigger := components.ButtonGroupStyleItem(components.Button("", components.ButtonProps{
 								Variant: components.ButtonOutline, Size: components.ButtonSizeIcon, Icon: arrowUp, Title: "Open quick actions",
 							}), 1, components.ButtonGroupHorizontal, items)
-							components.DropdownMenu(c, trigger, &quickOpen, components.DropdownMenuProps{Width: 160}, func() {
-								components.DropdownMenuLabel(c, "Quick Actions")
-								components.DropdownMenuItem(c, "Mute Conversation", components.DropdownMenuItemProps{})
-								components.DropdownMenuItem(c, "Mark as Read", components.DropdownMenuItemProps{})
-								components.DropdownMenuItem(c, "Block User", components.DropdownMenuItemProps{})
-								components.DropdownMenuSeparator(c)
-								components.DropdownMenuItem(c, "Delete Conversation", components.DropdownMenuItemProps{Destructive: true})
+							components.DropdownMenu(trigger, quickOpen, components.DropdownMenuProps{Width: 160}, func() {
+								components.DropdownMenuLabel("Quick Actions")
+								components.DropdownMenuItem("Mute Conversation", components.DropdownMenuItemProps{})
+								components.DropdownMenuItem("Mark as Read", components.DropdownMenuItemProps{})
+								components.DropdownMenuItem("Block User", components.DropdownMenuItemProps{})
+								components.DropdownMenuSeparator()
+								components.DropdownMenuItem("Delete Conversation", components.DropdownMenuItemProps{Destructive: true})
 							})
 						})
 					})
@@ -181,8 +186,8 @@ func uiElements(c *ui.Context) {
 			})
 		})
 	})
-	card.FillWidth()
-	alertDialog(c)
+	card.Style(s.Width(s.Fill))
+	alertDialog()
 }
 
 // ---- card 2: sidebar nav sections ----
@@ -210,73 +215,85 @@ var navSections = []struct {
 	}},
 }
 
-func sidebarNav(c *ui.Context) {
-	tk := theme.TokensOf(c)
-	ui.Column(c).Gap(16).FillWidth().Children(func() {
-		for r := 0; r < 2; r++ {
-			ui.Row(c).Gap(16).FillWidth().Children(func() {
-				for col := 0; col < 2; col++ {
-					section := navSections[r*2+col]
-					ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-						card := components.Card(c, func() {
-							ui.Column(c).Gap(4).FillWidth().Children(func() {
-								ui.Row(c).Height(32).PaddingX(8).AlignItems(ui.Center).Children(func() {
-									ui.Text(c, section.label).FontSize(12).FontWeight(500).TextColor(tk.MutedForeground)
-								})
-								for _, entry := range section.items {
-									if _, chosen := components.SidebarItem(c, entry.label, components.SidebarItemProps{
-										Icon: entry.icon, Active: navActive[section.label] == entry.label,
-									}); chosen {
-										navActive[section.label] = entry.label
+func navSignal(label string) *ui.Signal[string] {
+	if sig, ok := navActive[label]; ok {
+		return sig
+	}
+	sig := ui.NewSignal("")
+	navActive[label] = sig
+	return sig
+}
+
+func sidebarNav() {
+	tk := theme.TokensOf()
+	ui.Column().Style(s.Gap(16), s.Width(s.Fill)).Children(func() {
+		ui.Dynamic(func() {
+			for r := 0; r < 2; r++ {
+				ui.Row().Style(s.Gap(16), s.Width(s.Fill)).Children(func() {
+					for col := 0; col < 2; col++ {
+						section := navSections[r*2+col]
+						ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+							card := components.Card(func() {
+								ui.Column().Style(s.Gap(4), s.Width(s.Fill)).Children(func() {
+									ui.Row().Style(s.Height(32), s.Padding(0, 8, 0, 8), s.Align(s.Center)).Children(func() {
+										ui.Text(section.label).Style(s.FontSize(12), s.FontWeight(500), s.TextColor(tk.MutedForeground))
+									})
+									for _, entry := range section.items {
+										entry := entry
+										components.SidebarItem(entry.label, components.SidebarItemProps{
+											Icon: entry.icon, Active: navSignal(section.label).Get() == entry.label,
+										}).OnClick(func() {
+											navSignal(section.label).Set(entry.label)
+										})
 									}
-								}
+								})
 							})
+							card.Style(s.Padding(8)).Style(s.Radius(tk.Radius + 8)).Style(s.Width(s.Fill))
 						})
-						card.Padding(8).Radius(tk.Radius + 8).FillWidth()
-					})
-				}
-			})
-		}
+					}
+				})
+			}
+		})
 	})
 }
 
 // ---- card 3: savings targets ----
 
-func savingsTargets(c *ui.Context) {
-	card := components.Card(c, func() {
-		components.CardHeader(c, "Savings Targets",
+func savingsTargets() {
+	card := components.Card(func() {
+		components.CardHeader("Savings Targets",
 			"Active milestones for 2024 across your portfolio. Monitor how close you are to each savings goal.")
-		components.CardContent(c, func() {
-			ui.Column(c).Gap(12).FillWidth().Children(func() {
-				savingsItem(c, "Retirement", "$420,000", 65, "65% achieved", "$273,000")
-				savingsItem(c, "Real Estate", "$85,000", 32, "32% achieved", "$27,200")
+		components.CardContent(func() {
+			ui.Column().Style(s.Gap(12), s.Width(s.Fill)).Children(func() {
+				savingsItem("Retirement", "$420,000", 65, "65% achieved", "$273,000")
+				savingsItem("Real Estate", "$85,000", 32, "32% achieved", "$27,200")
 			})
 		})
-		components.CardFooterCorners(c, components.CardFooter(c, func() {
-			tk := theme.TokensOf(c)
-			ui.Row(c).Grow(1).Justify(ui.Center).Children(func() {
-				ui.Text(c, "You have not met your targets for this year.").
-					FontSize(14).TextColor(tk.MutedForeground).TextAlign(ui.Center)
+		components.CardFooterCorners(components.CardFooter(func() {
+			tk := theme.TokensOf()
+			ui.Row().Style(s.Grow(1), s.Justify(s.Center)).Children(func() {
+				ui.Text("You have not met your targets for this year.").
+					Style(s.FontSize(14), s.TextColor(tk.MutedForeground), s.TextAlign(s.Center))
 			})
 		}))
 	})
-	components.CardWithFooter(c, card).FillWidth()
+	components.CardWithFooter(card).Style(s.Width(s.Fill))
 }
 
-func savingsItem(c *ui.Context, label, amount string, pct float64, achieved, saved string) {
-	tk := theme.TokensOf(c)
-	components.Item(c, components.ItemProps{Variant: components.ItemMuted, Group: components.ItemColumn}, func() {
-		components.ItemContent(c, func() {
-			ui.Column(c).Gap(12).FillWidth().Children(func() {
-				ui.Text(c, label).FontSize(12).FontWeight(500).LetterSpacing(0.6).TextColor(tk.MutedForeground)
-				ui.Text(c, amount).FontSize(30).FontWeight(600).TextColor(tk.Foreground)
-				components.Progress(c, pct).FillWidth()
+func savingsItem(label, amount string, pct float64, achieved, saved string) {
+	tk := theme.TokensOf()
+	components.Item(components.ItemProps{Variant: components.ItemMuted, Group: components.ItemColumn}, func() {
+		components.ItemContent(func() {
+			ui.Column().Style(s.Gap(12), s.Width(s.Fill)).Children(func() {
+				ui.Text(label).Style(s.FontSize(12), s.FontWeight(500), s.LetterSpacing(0.6), s.TextColor(tk.MutedForeground))
+				ui.Text(amount).Style(s.FontSize(30), s.FontWeight(600), s.TextColor(tk.Foreground))
+				components.Progress(pct).Style(s.Width(s.Fill))
 			})
 		})
-		components.ItemFooter(c, func() {
-			ui.Text(c, achieved).FontSize(14).TextColor(tk.MutedForeground)
-			ui.Row(c).Grow(1).Justify(ui.End).Children(func() {
-				ui.Text(c, saved).FontSize(14).FontWeight(500).TextColor(tk.Foreground)
+		components.ItemFooter(func() {
+			ui.Text(achieved).Style(s.FontSize(14), s.TextColor(tk.MutedForeground))
+			ui.Row().Style(s.Grow(1), s.Justify(s.End)).Children(func() {
+				ui.Text(saved).Style(s.FontSize(14), s.FontWeight(500), s.TextColor(tk.Foreground))
 			})
 		})
 	})
@@ -284,31 +301,31 @@ func savingsItem(c *ui.Context, label, amount string, pct float64, achieved, sav
 
 // ---- helpers ----
 
-func mutedBox(c *ui.Context, content func()) ui.Element {
-	e := components.Item(c, components.ItemProps{Variant: components.ItemMuted, Group: components.ItemColumn}, content)
-	return e.FillWidth()
+func mutedBox(content func()) ui.Element {
+	e := components.Item(components.ItemProps{Variant: components.ItemMuted, Group: components.ItemColumn}, content)
+	return e.Style(s.Width(s.Fill))
 }
 
-func label(c *ui.Context, text string) {
-	tk := theme.TokensOf(c)
-	ui.Text(c, text).FontSize(14).FontWeight(500).TextColor(tk.Foreground)
+func label(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.FontWeight(500), s.TextColor(tk.Foreground))
 }
 
-func muted(c *ui.Context, text string, size float32) {
-	tk := theme.TokensOf(c)
-	ui.Text(c, text).FontSize(size).TextColor(tk.MutedForeground)
+func muted(text string, size float32) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(size), s.TextColor(tk.MutedForeground))
 }
 
-func metaRow(c *ui.Context, left, right string, strong bool) {
-	tk := theme.TokensOf(c)
-	ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {
-		ui.Text(c, left).FontSize(14).TextColor(tk.MutedForeground)
+func metaRow(left, right string, strong bool) {
+	tk := theme.TokensOf()
+	ui.Row().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
+		ui.Text(left).Style(s.FontSize(14), s.TextColor(tk.MutedForeground))
 		weight := 500
 		if strong {
 			weight = 600
 		}
-		ui.Row(c).Grow(1).Justify(ui.End).Children(func() {
-			ui.Text(c, right).FontSize(14).FontWeight(weight).TextColor(tk.Foreground)
+		ui.Row().Style(s.Grow(1), s.Justify(s.End)).Children(func() {
+			ui.Text(right).Style(s.FontSize(14), s.FontWeight(s.Weight(weight)), s.TextColor(tk.Foreground))
 		})
 	})
 }

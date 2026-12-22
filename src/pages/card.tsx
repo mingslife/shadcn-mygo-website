@@ -50,12 +50,12 @@ export function CardPage() {
       />
       <CodeBlock
         lang="go"
-        code={`components.Card(c, func() {
-    components.CardHeaderAction(c, "Card Title", "Card Description", func() {
-        components.Button(c, "Card Action", components.ButtonProps{Variant: components.ButtonLink})
+        code={`components.Card(func() {
+    components.CardHeaderAction("Card Title", "Card Description", func() {
+        components.Button("Card Action", components.ButtonProps{Variant: components.ButtonLink})
     })
-    components.CardContent(c, func() { /* Card Content */ })
-    components.CardFooter(c, func() { /* Card Footer */ })
+    components.CardContent(func() { /* Card Content */ })
+    components.CardFooter(func() { /* Card Footer */ })
 })`}
       />
 

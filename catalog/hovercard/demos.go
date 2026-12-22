@@ -3,22 +3,23 @@ package hovercard
 import (
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
 )
 
-func Demo(c *ui.Context) {
-	anchor := components.Button(c, "Hover Here", components.ButtonProps{Variant: components.ButtonLink})
-	open := ui.Local(anchor, "open", func() bool { return false })
-	components.HoverCard(c, anchor, open, components.HoverCardProps{
+func Demo() {
+	anchor := components.Button("Hover Here", components.ButtonProps{Variant: components.ButtonLink})
+	open := ui.NewSignal(false)
+	components.HoverCard(anchor, open, components.HoverCardProps{
 		Delay: 10 * time.Millisecond, CloseDelay: 100 * time.Millisecond,
 	}, func() {
-		tk := theme.TokensOf(c)
-		ui.Column(c).FillWidth().Gap(2).Children(func() {
-			ui.Text(c, "@nextjs").FontWeight(600).FontSize(14)
-			ui.Text(c, "The React Framework – created and maintained by @vercel.").FontSize(14).FillWidth()
-			ui.Text(c, "Joined December 2021").FontSize(12).TextColor(tk.MutedForeground).Margin(4, 0, 0, 0)
+		tk := theme.TokensOf()
+		ui.Column().Style(s.Width(s.Fill), s.Gap(2)).Children(func() {
+			ui.Text("@nextjs").Style(s.FontWeight(600), s.FontSize(14))
+			ui.Text("The React Framework – created and maintained by @vercel.").Style(s.FontSize(14), s.Width(s.Fill))
+			ui.Text("Joined December 2021").Style(s.FontSize(12), s.TextColor(tk.MutedForeground), s.Margin(4, 0, 0, 0))
 		})
 	})
 }
@@ -35,18 +36,18 @@ var sides = []placement{
 	{"Right", components.HoverCardSideRight},
 }
 
-func Sides(c *ui.Context) {
-	ui.Row(c).Wrap().Center().Gap(8).Children(func() {
+func Sides() {
+	ui.Row().Style(s.Wrap(true), s.Align(s.Center), s.Justify(s.Center), s.Gap(8)).Children(func() {
 		for _, item := range sides {
 			item := item
-			anchor := components.Button(c, item.label, components.ButtonProps{Variant: components.ButtonOutline})
-			open := ui.Local(anchor, "open", func() bool { return false })
-			components.HoverCard(c, anchor, open, components.HoverCardProps{
+			anchor := components.Button(item.label, components.ButtonProps{Variant: components.ButtonOutline})
+			open := ui.NewSignal(false)
+			components.HoverCard(anchor, open, components.HoverCardProps{
 				Side: item.side, Delay: 100 * time.Millisecond, CloseDelay: 100 * time.Millisecond,
 			}, func() {
-				ui.Column(c).FillWidth().Gap(4).Children(func() {
-					ui.Text(c, "Hover Card").FontSize(14).FontWeight(500)
-					ui.Text(c, "This hover card appears on the "+lowerSide(item.side)+" side of the trigger.").FontSize(14).FillWidth()
+				ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
+					ui.Text("Hover Card").Style(s.FontSize(14), s.FontWeight(500))
+					ui.Text("This hover card appears on the "+lowerSide(item.side)+" side of the trigger.").Style(s.FontSize(14), s.Width(s.Fill))
 				})
 			})
 		}
@@ -77,63 +78,64 @@ var locales = []locale{
 	{[6]string{"שמאל", "למעלה", "למטה", "ימין", "תחילת השורה", "סוף השורה"}, "אוזניות אלחוטיות", "99.99 $"},
 }
 
-func RTL(c *ui.Context) {
+func RTL() {
 	languages := []string{"English", "Arabic (العربية)", "Hebrew (עברית)"}
-	page := ui.Column(c).Fill()
-	selected := ui.Local(page, "language", func() string { return languages[1] })
+	page := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill))
+	selected := ui.NewSignal(languages[1])
 	page.Children(func() {
-		tk := theme.TokensOf(c)
-		ui.Row(c).Direction(ui.LeftToRight).Height(64).Shrink(0).FillWidth().
-			PaddingX(16).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(tk.Border).
+		tk := theme.TokensOf()
+		ui.Row().Direction(ui.LeftToRight).Style(s.Height(64), s.NoShrink(true), s.Width(s.Fill), s.Padding(0, 16, 0, 16), s.Align(s.Center), s.BorderColor(tk.Border), s.BorderWidth(0, 0, 1, 0)).
 			Children(func() {
-				components.Select(c, selected, components.SelectProps{Options: languages, Width: 144, Title: "Language"})
+				components.Select(selected, components.SelectProps{Options: languages, Width: 144, Title: "Language"})
 			})
-		index := 0
-		for i, lang := range languages {
-			if lang == *selected {
-				index = i
-			}
-		}
-		dir := components.DirectionLeftToRight
-		if index != 0 {
-			dir = components.DirectionRightToLeft
-		}
-		components.DirectionProvider(c, dir, func() {
-			ui.Column(c).Fill().Center().Gap(16).Children(func() {
-				for _, row := range [][]components.HoverCardSide{
-					{components.HoverCardSideLeft, components.HoverCardSideTop, components.HoverCardSideBottom, components.HoverCardSideRight},
-					{components.HoverCardSideInlineStart, components.HoverCardSideInlineEnd},
-				} {
-					ui.Row(c).Wrap().Center().Gap(8).Children(func() {
-						for _, side := range row {
-							side := side
-							pos := 0
-							switch side {
-							case components.HoverCardSideTop:
-								pos = 1
-							case components.HoverCardSideBottom:
-								pos = 2
-							case components.HoverCardSideRight:
-								pos = 3
-							case components.HoverCardSideInlineStart:
-								pos = 4
-							case components.HoverCardSideInlineEnd:
-								pos = 5
-							}
-							anchor := components.Button(c, locales[index].labels[pos], components.ButtonProps{Variant: components.ButtonOutline})
-							open := ui.Local(anchor, "open", func() bool { return false })
-							components.HoverCard(c, anchor, open, components.HoverCardProps{
-								Side: side, Delay: 10 * time.Millisecond, CloseDelay: 100 * time.Millisecond,
-							}, func() {
-								ui.Column(c).FillWidth().Gap(4).Children(func() {
-									ui.Text(c, locales[index].name).FontWeight(600).FontSize(14)
-									ui.Text(c, locales[index].price).FontSize(14).TextColor(tk.MutedForeground)
-								})
-							})
-						}
-					})
+		ui.Dynamic(func() {
+			index := 0
+			for i, lang := range languages {
+				if lang == selected.Get() {
+					index = i
 				}
-			})
-		}).FillWidth().Grow(1)
+			}
+			dir := components.DirectionLeftToRight
+			if index != 0 {
+				dir = components.DirectionRightToLeft
+			}
+			components.DirectionProvider(dir, func() {
+				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Gap(16)).Children(func() {
+					for _, row := range [][]components.HoverCardSide{
+						{components.HoverCardSideLeft, components.HoverCardSideTop, components.HoverCardSideBottom, components.HoverCardSideRight},
+						{components.HoverCardSideInlineStart, components.HoverCardSideInlineEnd},
+					} {
+						ui.Row().Style(s.Wrap(true), s.Align(s.Center), s.Justify(s.Center), s.Gap(8)).Children(func() {
+							for _, side := range row {
+								side := side
+								pos := 0
+								switch side {
+								case components.HoverCardSideTop:
+									pos = 1
+								case components.HoverCardSideBottom:
+									pos = 2
+								case components.HoverCardSideRight:
+									pos = 3
+								case components.HoverCardSideInlineStart:
+									pos = 4
+								case components.HoverCardSideInlineEnd:
+									pos = 5
+								}
+								anchor := components.Button(locales[index].labels[pos], components.ButtonProps{Variant: components.ButtonOutline})
+								open := ui.NewSignal(false)
+								components.HoverCard(anchor, open, components.HoverCardProps{
+									Side: side, Delay: 10 * time.Millisecond, CloseDelay: 100 * time.Millisecond,
+								}, func() {
+									ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
+										ui.Text(locales[index].name).Style(s.FontWeight(600), s.FontSize(14))
+										ui.Text(locales[index].price).Style(s.FontSize(14), s.TextColor(tk.MutedForeground))
+									})
+								})
+							}
+						})
+					}
+				})
+			}).Style(s.Width(s.Fill)).Style(s.Grow(1))
+		})
 	})
 }

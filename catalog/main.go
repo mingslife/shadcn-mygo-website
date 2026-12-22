@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/accordion"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/alert"
@@ -80,26 +81,74 @@ import (
 	"github.com/mingslife/shadcn-mygo/theme"
 )
 
+// currentDemo is the demo the window shows. In the browser the preview page
+// reuses one Go runtime across many demos: setting this signal rebuilds the
+// window's view in place, keeping the single WebGL context.
+var currentDemo = ui.NewSignal("button/demo")
+
+var demoOpened bool
+
 func main() {
 	name := "button/demo"
 	if len(os.Args) > 1 && os.Args[1] != "" {
 		name = os.Args[1]
 	}
-	view, ok := registry.Get(name)
-	if !ok {
+	if _, ok := registry.Get(name); !ok {
 		log.Fatalf("catalog: no demo named %q; have %v", name, registry.Names())
 	}
-	content := func(c *ui.Context) { preview(c, view, name) }
+	currentDemo.Set(name)
+	height := demoHeight(name)
+	mygo.App.WhenReady(func() {
+		mygo.NewWindow(mygo.WindowOptions{Title: "shadcn-mygo", Width: 720, Height: height, Content: ui.View(content)})
+		if !demoOpened {
+			demoOpened = true
+			demoOpenedHook()
+		}
+	})
+	if err := mygo.App.Run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+// showDemo switches the preview to the named demo. Called on the main thread
+// by the preview page's JS bridge.
+func showDemo(name string) {
+	if name == "" {
+		return
+	}
+	if _, ok := registry.Get(name); !ok {
+		return
+	}
+	currentDemo.Set(name)
+}
+
+// content rebuilds the demo whenever currentDemo changes.
+func content() {
+	ui.Dynamic(func() {
+		renderDemo(currentDemo.Get())
+	})
+}
+
+func renderDemo(name string) {
+	view, ok := registry.Get(name)
+	if !ok {
+		return
+	}
 	// Full-bleed demos draw their own surface and padding, so they skip the
 	// preview container's centering.
 	if strings.HasPrefix(name, "home/") || name == "chart/bar" || name == "checkbox/table" ||
 		name == "direction/demo" || name == "dropdown-menu/rtl" || name == "hover-card/rtl" || name == "popover/rtl" ||
 		name == "input/rtl" || name == "input-otp/rtl" || name == "input-group/rtl" || name == "item/rtl" || name == "kbd/rtl" || name == "resizable/rtl" || name == "scroll-area/rtl" || name == "sheet/rtl" || name == "sidebar/demo" || name == "sidebar/rtl" || name == "switch/rtl" || strings.HasPrefix(name, "empty/") {
-		content = func(c *ui.Context) {
-			theme.Apply(c)
-			ui.Column(c).Fill().Font("Geist Variable, system-ui").Children(func() { view(c) })
-		}
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Font("Geist Variable, system-ui")).Children(func() { view() })
+		demoShownHook(name)
+		return
 	}
+	preview(view, name)
+	demoShownHook(name)
+}
+
+func demoHeight(name string) int {
 	height := 300
 	if name == "direction/demo" {
 		height = 460
@@ -136,20 +185,11 @@ func main() {
 			height = 660
 		}
 	}
-	mygo.App.WhenReady(func() {
-		mygo.NewWindow(mygo.WindowOptions{Title: "shadcn-mygo", Width: 720, Height: height, Content: ui.View(content)})
-	})
-	if err := mygo.App.Run(); err != nil {
-		log.Fatal(err)
-	}
+	return height
 }
 
-func preview(c *ui.Context, view func(c *ui.Context), name string) {
-	theme.Apply(c)
-	container := ui.Column(c).Fill().Center().Gap(12).Padding(20).
-		Background(theme.TokensOf(c).Background).
-		// The docs' typeface: the system font synthesizes weight 500 as bold,
-		// which reads heavier than the site's Geist medium.
-		Font("Geist Variable, system-ui")
-	container.Children(func() { view(c) })
+func preview(view func(), name string) {
+	theme.Apply()
+	container := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Gap(12), s.Padding(20), s.Background(theme.TokensOf().Background), s.Font("Geist Variable, system-ui"))
+	container.Children(func() { view() })
 }

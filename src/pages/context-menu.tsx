@@ -56,12 +56,12 @@ export function ContextMenuPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`var open bool
-components.ContextMenu(c, target, &open, components.ContextMenuProps{}, func() {
-    components.ContextMenuItem(c, "Profile", components.ContextMenuItemProps{})
-    components.ContextMenuItem(c, "Billing", components.ContextMenuItemProps{})
-    components.ContextMenuItem(c, "Team", components.ContextMenuItemProps{})
-    components.ContextMenuItem(c, "Subscription", components.ContextMenuItemProps{})
+        code={`open := ui.NewSignal(false)
+components.ContextMenu(target, open, components.ContextMenuProps{}, func() {
+    components.ContextMenuItem("Profile", components.ContextMenuItemProps{}).OnClick(func() { open.Set(false) })
+    components.ContextMenuItem("Billing", components.ContextMenuItemProps{}).OnClick(func() { open.Set(false) })
+    components.ContextMenuItem("Team", components.ContextMenuItemProps{}).OnClick(func() { open.Set(false) })
+    components.ContextMenuItem("Subscription", components.ContextMenuItemProps{}).OnClick(func() { open.Set(false) })
 })`}
       />
 

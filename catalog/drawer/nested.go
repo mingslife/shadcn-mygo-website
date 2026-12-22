@@ -1,6 +1,7 @@
 package drawer
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 )
@@ -13,34 +14,37 @@ var nestedDescriptions = [...]string{
 	"This is the frontmost drawer in the stack.",
 }
 
-func Nested(c *ui.Context) {
-	button := components.Button(c, "Open Drawer", components.ButtonProps{Variant: components.ButtonSecondary}).Radius(999)
-	open := ui.Local(button, "stack", func() [len(nestedTitles)]bool { return [len(nestedTitles)]bool{} })
-	if button.Clicked() {
-		open[0] = true
+func Nested() {
+	open := make([]*ui.Signal[bool], len(nestedTitles))
+	for i := range open {
+		open[i] = ui.NewSignal(false)
 	}
-	var show func(int)
-	show = func(level int) {
-		p := responsiveDrawer(c, nestedTitles[level])
-		for i := level + 1; i < len(open) && open[i]; i++ {
-			p.StackDepth++
-		}
-		components.Drawer(c, &open[level], p, func() {
-			components.DrawerHeader(c, p.Title, nestedDescriptions[level])
-			placeholder(c, 160)
-			components.DrawerFooter(c, func() {
-				if next := level + 1; next < len(open) {
-					if components.Button(c, "Open "+nestedTitles[next], components.ButtonProps{Variant: components.ButtonOutline}).Radius(999).Clicked() {
-						open[next] = true
-						c.Invalidate()
-					}
+	components.Button("Open Drawer", components.ButtonProps{Variant: components.ButtonSecondary}).Style(s.Radius(999)).OnClick(func() {
+		open[0].Set(true)
+	})
+	for level := range nestedTitles {
+		level := level
+		p := responsiveDrawer(nestedTitles[level])
+		p.Depth = func() int {
+			n := 0
+			for i := level + 1; i < len(open); i++ {
+				if open[i].Get() {
+					n++
 				}
-				closeButton(c, &open[level], "Close", components.ButtonOutline)
-			})
-			if next := level + 1; next < len(open) {
-				show(next)
 			}
+			return n
+		}
+		components.Drawer(open[level], p, func() {
+			components.DrawerHeader(p.Title, nestedDescriptions[level])
+			placeholder(160)
+			components.DrawerFooter(func() {
+				if next := level + 1; next < len(open) {
+					components.Button("Open "+nestedTitles[next], components.ButtonProps{Variant: components.ButtonOutline}).Style(s.Radius(999)).OnClick(func() {
+						open[next].Set(true)
+					})
+				}
+				closeButton(open[level], "Close", components.ButtonOutline)
+			})
 		})
 	}
-	show(0)
 }

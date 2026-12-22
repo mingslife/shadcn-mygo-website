@@ -91,12 +91,12 @@ import (
 )
 
 var (
-    date time.Time
-    open bool
+    date = ui.NewSignal(time.Time{})
+    open = ui.NewSignal(false)
 )
 
-func DatePickerDemo(c *ui.Context) {
-    components.DatePicker(c, &date, &open, components.DatePickerProps{
+func DatePickerDemo() {
+    components.DatePicker(date, open, components.DatePickerProps{
         Placeholder: "Pick a date",
         Title:       "Date",
     })
