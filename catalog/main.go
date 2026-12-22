@@ -94,7 +94,7 @@ func main() {
 	// preview container's centering.
 	if strings.HasPrefix(name, "home/") || name == "chart/bar" || name == "checkbox/table" ||
 		name == "direction/demo" || name == "dropdown-menu/rtl" || name == "hover-card/rtl" || name == "popover/rtl" ||
-		name == "input/rtl" || name == "input-otp/rtl" || name == "input-group/rtl" || name == "item/rtl" || name == "kbd/rtl" || name == "resizable/rtl" || name == "scroll-area/rtl" || name == "sheet/rtl" || strings.HasPrefix(name, "empty/") {
+		name == "input/rtl" || name == "input-otp/rtl" || name == "input-group/rtl" || name == "item/rtl" || name == "kbd/rtl" || name == "resizable/rtl" || name == "scroll-area/rtl" || name == "sheet/rtl" || name == "sidebar/demo" || name == "sidebar/rtl" || name == "switch/rtl" || strings.HasPrefix(name, "empty/") {
 		content = func(c *ui.Context) {
 			theme.Apply(c)
 			ui.Column(c).Fill().Font("Geist Variable, system-ui").Children(func() { view(c) })
@@ -113,6 +113,10 @@ func main() {
 		height = 620
 	} else if name == "item/dropdown" {
 		height = 280
+	} else if name == "select/scrollable" {
+		height = 480
+	} else if strings.HasPrefix(name, "select/") {
+		height = 380
 	} else if strings.HasPrefix(name, "message-scroller/") {
 		height = 680
 	} else if name == "message/attachment" {
