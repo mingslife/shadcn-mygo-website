@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom"
 import { CommandMenu } from "@/components/command-menu"
+import { MobileNav } from "@/components/mobile-nav"
 import { useTheme } from "@/components/theme-provider"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -26,9 +27,7 @@ export function SiteHeader() {
               </Button>
             ))}
           </nav>
-          <Link to="/" className="font-semibold lg:hidden">
-            shadcn-mygo
-          </Link>
+          <MobileNav items={nav} />
           <div className="ml-auto flex items-center gap-2 md:flex-1 md:justify-end">
             <div className="hidden w-full flex-1 md:flex md:w-auto md:flex-none">
               <CommandMenu />
