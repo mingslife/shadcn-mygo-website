@@ -6,6 +6,12 @@
     <meta name="robots" content="noindex" />
     <title>shadcn-mygo preview</title>
     <style>
+      @font-face {
+        font-family: "Geist Variable";
+        font-style: normal;
+        font-weight: 100 900;
+        src: url("/mygo/geist-latin.woff2") format("woff2");
+      }
       :root { color-scheme: light dark; }
       html, body { margin: 0; height: 100%; background: transparent; }
       body {
@@ -87,8 +93,14 @@
       }
       const local = () =>
         WebAssembly.instantiateStreaming(fetch(url), go.importObject).then((r) => r.instance)
-      ;(host ? shared().catch(local) : local())
-        .then((instance) => go.run(instance))
+      // Every demo draws in Geist: starting before the face loads would bake
+      // the fallback font's glyphs (and a synthesized bold at weight 500).
+      const fontsReady = Promise.all([
+        document.fonts.load('400 14px "Geist Variable"'),
+        document.fonts.load('500 16px "Geist Variable"'),
+      ]).catch(() => {})
+      Promise.all([host ? shared().catch(local) : local(), fontsReady])
+        .then(([instance]) => go.run(instance))
         .then(() => showError(`The demo "${demo}" stopped. The browser console has the reason.`))
         .catch((e) => showError("The preview did not load: " + e))
     </script>
