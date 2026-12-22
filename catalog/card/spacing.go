@@ -15,7 +15,9 @@ var spacingAt = 0
 
 func Spacing(c *ui.Context) {
 	ui.Column(c).Gap(16).Children(func() {
-		components.ToggleGroup(c, components.ToggleGroupProps{}, func() {
+		components.ToggleGroup(c, components.ToggleGroupProps{
+			Variant: components.ToggleOutline, Size: components.ToggleSizeSM,
+		}, func() {
 			for i, opt := range spacingChoices {
 				i := i
 				on := spacingAt == i
