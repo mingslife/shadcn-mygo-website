@@ -6,7 +6,7 @@ import (
 )
 
 func Size(c *ui.Context) {
-	ui.Column(c).Gap(24).Children(func() {
+	ui.Column(c).Gap(32).Children(func() {
 		for _, s := range []struct {
 			label string
 			size  components.ButtonSize

@@ -10,7 +10,7 @@ export const components = [
   "command", "context-menu", "data-table", "date-picker", "dialog", "direction",
   "drawer", "dropdown-menu", "empty", "field", "hover-card", "input",
   "input-group", "input-otp", "item", "kbd", "label", "marker", "menubar",
-  "message", "message-scroller", "native-select", "navigation-menu", "pagination",
+  "message", "message-scroller", "navigation-menu", "pagination",
   "popover", "progress", "questionnaire", "radio-group", "resizable",
   "scroll-area", "select", "separator", "sheet", "sidebar", "skeleton", "slider",
   "spinner", "switch", "table", "tabs", "textarea", "toast", "toggle",

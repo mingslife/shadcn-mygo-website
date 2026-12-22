@@ -10,8 +10,8 @@ export function AspectRatioPage() {
         id: "demo",
         demo: "aspect-ratio/demo",
         source: demoSrc,
-        height: 260,
-        preview: <div className="aspect-video w-80 rounded-lg bg-muted" />,
+        height: 300,
+        preview: <div className="aspect-video w-96 rounded-lg bg-[#d3d3d3] dark:bg-[#565656]" />,
       }}
       usage={`import "github.com/mingslife/shadcn-mygo/components"
 
@@ -21,24 +21,57 @@ components.AspectRatio(c, 16.0/9.0, func() {
       sections={[
         {
           id: "square",
-          title: "Square and Portrait",
-          description: <>The ratio is width over height: 1 for a square, 9/16 for a portrait.</>,
+          title: "Square",
+          description: (
+            <>
+              A square aspect ratio using <code>1</code> as the ratio. Useful for displaying
+              content in a square format.
+            </>
+          ),
           demo: "aspect-ratio/square",
           source: demoSrc,
-          // The portrait is 120 wide and 9/16 tall, so 213 DIPs: the preview
-          // leaves room for it under the demo's 20 DIP padding.
-          height: 300,
+          height: 280,
+          preview: <div className="size-48 rounded-lg bg-[#d3d3d3] dark:bg-[#565656]" />,
+        },
+        {
+          id: "portrait",
+          title: "Portrait",
+          description: (
+            <>
+              A portrait aspect ratio using <code>9.0/16.0</code> as the ratio. Useful for
+              displaying content in a portrait format.
+            </>
+          ),
+          demo: "aspect-ratio/portrait",
+          source: demoSrc,
+          height: 384,
+          preview: <div className="h-[284px] w-40 rounded-lg bg-[#d3d3d3] dark:bg-[#565656]" />,
+        },
+        {
+          id: "rtl",
+          title: "RTL",
+          description: (
+            <>
+              Wrap the box in <code>components.DirectionProvider</code> with{" "}
+              <code>components.DirectionRightToLeft</code> to lay it out right to left.
+            </>
+          ),
+          demo: "aspect-ratio/rtl",
+          source: demoSrc,
+          height: 320,
           preview: (
-            <div className="flex gap-3">
-              <div className="size-28 rounded-lg bg-muted" />
-              <div className="h-28 w-16 rounded-lg bg-muted" />
-            </div>
+            <figure dir="rtl" className="w-96">
+              <div className="aspect-video rounded-lg bg-[#d3d3d3] dark:bg-[#565656]" />
+              <figcaption className="mt-2 text-center text-sm text-muted-foreground">
+                منظر طبيعي جميل
+              </figcaption>
+            </figure>
           ),
         },
       ]}
       api={[
         {
-          name: "Box",
+          name: "AspectRatio",
           description: (
             <>
               A full-width box whose height is its width over <code>ratio</code>, filled with the

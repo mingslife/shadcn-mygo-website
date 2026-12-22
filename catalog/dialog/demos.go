@@ -5,33 +5,62 @@ import (
 	"github.com/mingslife/shadcn-mygo/components"
 )
 
-var open bool
-var name, username string
-
 func Demo(c *ui.Context) {
-	if components.Button(c, "Edit Profile", components.ButtonProps{Variant: components.ButtonOutline}).Clicked() {
-		open = true
-	}
-	components.Dialog(c, &open, components.DialogProps{Title: "Edit profile"}, func() {
-		components.DialogHeader(c, "Edit profile", "Make changes to your profile here. Click save when you're done.")
-		ui.Column(c).Gap(12).Children(func() {
-			ui.Column(c).Gap(6).Children(func() {
-				label := components.Label(c, "Name", components.LabelProps{})
-				field := components.Input(c, &name, components.InputProps{})
-				components.LabelFor(label, field)
-			})
-			ui.Column(c).Gap(6).Children(func() {
-				label := components.Label(c, "Username", components.LabelProps{})
-				field := components.Input(c, &username, components.InputProps{})
-				components.LabelFor(label, field)
-			})
+	profileDialog(c, labels{
+		trigger: "Open Dialog", title: "Edit profile",
+		description: "Make changes to your profile here. Click save when you're done.",
+		name:        "Name", username: "Username", cancel: "Cancel", save: "Save changes",
+	})
+}
+
+func RTL(c *ui.Context) {
+	components.DirectionProvider(c, components.DirectionRightToLeft, func() {
+		profileDialog(c, labels{
+			trigger: "فتح الحوار", title: "تعديل الملف الشخصي",
+			description: "قم بإجراء تغييرات على ملفك الشخصي هنا. انقر فوق حفظ عند الانتهاء.",
+			name:        "الاسم", username: "اسم المستخدم", cancel: "إلغاء", save: "حفظ التغييرات",
 		})
+	})
+}
+
+type labels struct {
+	trigger, title, description  string
+	name, username, cancel, save string
+}
+
+type profile struct{ name, username string }
+
+type editor struct {
+	open         bool
+	saved, draft profile
+}
+
+func profileDialog(c *ui.Context, t labels) {
+	trigger := components.Button(c, t.trigger, components.ButtonProps{Variant: components.ButtonOutline})
+	s := ui.Local(trigger, "profile", func() editor {
+		return editor{saved: profile{"Pedro Duarte", "@peduarte"}}
+	})
+	if trigger.Clicked() {
+		s.draft = s.saved
+		s.open = true
+	}
+	components.Dialog(c, &s.open, components.DialogProps{Title: t.title}, func() {
+		components.DialogHeader(c, t.title, t.description)
+		components.FieldGroup(c, func() {
+			components.Field(c, components.FieldProps{Label: t.name}, func() ui.Element {
+				return components.Input(c, &s.draft.name, components.InputProps{})
+			})
+			components.Field(c, components.FieldProps{Label: t.username}, func() ui.Element {
+				return components.Input(c, &s.draft.username, components.InputProps{})
+			})
+		}).Gap(20)
 		components.DialogFooter(c, func() {
-			if components.Button(c, "Cancel", components.ButtonProps{Variant: components.ButtonOutline}).Clicked() {
-				open = false
+			if components.Button(c, t.cancel, components.ButtonProps{Variant: components.ButtonOutline}).Clicked() {
+				s.open = false
 			}
-			if components.Button(c, "Save changes", components.ButtonProps{}).Clicked() {
-				open = false
+			if components.Button(c, t.save, components.ButtonProps{}).Clicked() {
+				s.saved = s.draft
+				s.open = false
 			}
 		})
 	})

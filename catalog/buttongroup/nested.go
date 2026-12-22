@@ -42,9 +42,10 @@ func inputGroup(c *ui.Context) {
 			TextColor(tk.Foreground).Placeholder("Send a message...").
 			FocusRing(false).Grow(1)
 		focused = field.Focused()
-		ui.Row(c).PaddingX(8).Children(func() {
+		addon := ui.Row(c).PaddingX(8).Children(func() {
 			ui.Icon(c, audioLines).FontSize(16).TextColor(tk.MutedForeground)
 		})
+		components.Tooltip(c, addon, "Voice Mode")
 	})
 	if focused {
 		row.Border(1, tk.Ring).Shadow(0, 0, 0, 3, tk.Ring.Alpha(0.5))

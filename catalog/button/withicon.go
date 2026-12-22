@@ -6,8 +6,8 @@ import (
 )
 
 func WithIcon(c *ui.Context) {
-	ui.Row(c).Gap(16).Children(func() {
-		components.Button(c, "New Branch", components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeSM, Icon: gitBranch})
-		components.Button(c, "Fork", components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeSM, Icon: gitFork})
+	ui.Row(c).Gap(8).Children(func() {
+		components.Button(c, "New Branch", components.ButtonProps{Variant: components.ButtonOutline, Icon: gitBranch})
+		components.Button(c, "Fork", components.ButtonProps{Variant: components.ButtonOutline, Icon: gitFork, IconEnd: true})
 	})
 }

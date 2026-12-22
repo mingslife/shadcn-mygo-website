@@ -15,4 +15,7 @@ func init() {
 	registry.Add("button/with-icon", WithIcon)
 	registry.Add("button/rounded", Rounded)
 	registry.Add("button/disabled", Disabled)
+	registry.Add("button/spinner", Spinner)
+	registry.Add("button/render", Render)
+	registry.Add("button/rtl", RTL)
 }

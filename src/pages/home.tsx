@@ -5,12 +5,6 @@ import { useWasmReady } from "@/components/example"
 import { SiteHeader } from "@/components/site-header"
 import { Button } from "@/components/ui/button"
 
-// The showcase is one full-bleed MyGo canvas (catalog home/showcase): the same
-// card wall as ui.shadcn.com, drawn at a fixed 1400×1380 DIP and scaled to the
-// container width. The canvas backing store is 2x, so it stays crisp scaled.
-const SHOWCASE_WIDTH = 1400
-const SHOWCASE_HEIGHT = 1380
-
 export function HomePage() {
   return (
     <div data-slot="layout" className="relative z-10 flex min-h-svh flex-col bg-background">
@@ -76,10 +70,23 @@ export function HomePage() {
   )
 }
 
+// Below md the wall is not reflowed to one native-size column: as on
+// ui.shadcn.com's mobile home page it is the desktop wall (the 3 columns a
+// 1280 DIP viewport shows), scaled down to 140% of the page width and cropped
+// on the right.
+const MOBILE_BREAKPOINT = 768
+const MOBILE_LOGICAL_WIDTH = 1280
+const MOBILE_OVERFLOW = 1.4
+
+// The showcase is one full-bleed MyGo canvas (catalog home/showcase): the same
+// card wall as ui.shadcn.com. The canvas lays its cards out for the width it is
+// given and reports its height; from md up it fills the container at native
+// scale, below md it is scaled down like the site's mobile image.
 function Showcase() {
   const ready = useWasmReady()
   const boxRef = React.useRef<HTMLDivElement>(null)
-  const [boxWidth, setBoxWidth] = React.useState(SHOWCASE_WIDTH)
+  const [boxWidth, setBoxWidth] = React.useState(() => document.documentElement.clientWidth)
+  const [reported, setReported] = React.useState<{ width: number; height: number } | null>(null)
 
   React.useEffect(() => {
     const box = boxRef.current
@@ -90,24 +97,39 @@ function Showcase() {
     return () => observer.disconnect()
   }, [])
 
-  const scale = boxWidth > 0 ? Math.min(1, boxWidth / SHOWCASE_WIDTH) : 1
+  React.useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return
+      const data = event.data as { source?: string; width?: number; height?: number } | null
+      if (data?.source !== "mygo-home" || typeof data.width !== "number" || typeof data.height !== "number") return
+      setReported({ width: data.width, height: Math.ceil(data.height) })
+    }
+    window.addEventListener("message", onMessage)
+    return () => window.removeEventListener("message", onMessage)
+  }, [])
+
+  const mobile = boxWidth > 0 && boxWidth < MOBILE_BREAKPOINT
+  const logicalWidth = mobile ? MOBILE_LOGICAL_WIDTH : Math.max(boxWidth, 1)
+  const scale = mobile ? (boxWidth * MOBILE_OVERFLOW) / logicalWidth : 1
+  // Roughly the wall's height at each breakpoint, so little shifts when the
+  // canvas reports its measured height.
+  const fallbackLogical = logicalWidth >= 1400 ? 1320 : logicalWidth >= 1024 ? 1340 : logicalWidth >= 768 ? 1390 : 1500
+  const logicalHeight =
+    reported && Math.abs(reported.width - logicalWidth) < 1 ? reported.height : fallbackLogical
+  const height = logicalHeight * scale
   return (
     <div className="container-wrapper flex-1 p-0">
       <div className="relative overflow-hidden bg-muted dark:bg-background">
-        <div
-          ref={boxRef}
-          className="relative mx-auto w-full max-w-[1400px] overflow-hidden"
-          style={{ height: SHOWCASE_HEIGHT * scale }}
-        >
+        <div ref={boxRef} className="relative w-full overflow-hidden" style={{ height }}>
           {ready ? (
             <iframe
               src="/mygo/index.html?demo=home%2Fshowcase"
               title="shadcn-mygo components"
               className="absolute top-0 left-0 border-0"
               style={{
-                width: SHOWCASE_WIDTH,
-                height: SHOWCASE_HEIGHT,
-                transform: `scale(${scale})`,
+                width: logicalWidth,
+                height: logicalHeight,
+                transform: scale !== 1 ? `scale(${scale})` : undefined,
                 transformOrigin: "top left",
               }}
             />

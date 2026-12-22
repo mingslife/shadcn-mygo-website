@@ -1,96 +1,106 @@
-import { ComponentPage } from "@/components/component-page"
+import { CodeBlock } from "@/components/code-block"
+import { ApiTable } from "@/components/component-page"
+import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
+import { Example } from "@/components/example"
 import demoSrc from "@catalog/resizable/demos.go?raw"
+
+const toc: TocItem[] = [
+  ["about", "About"],
+  ["installation", "Installation"],
+  ["usage", "Usage"],
+  ["composition", "Composition"],
+  ["vertical", "Vertical"],
+  ["handle", "Handle"],
+  ["rtl", "RTL"],
+  ["api-reference", "API Reference"],
+]
+
+function Grip({ horizontal = false }: { horizontal?: boolean }) {
+  return <span className={`absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-lg bg-border ${horizontal ? "h-1 w-6" : "h-6 w-1"}`} />
+}
+
+function GroupPreview({ kind = "demo" }: { kind?: "demo" | "vertical" | "handle" | "rtl" }) {
+  const rtl = kind === "rtl"
+  const label = rtl ? ["واحد", "اثنان", "ثلاثة"] : ["One", "Two", "Three"]
+  const pane = "flex items-center justify-center text-sm font-semibold"
+  if (kind === "vertical") {
+    return <div className="flex h-[200px] w-full max-w-96 flex-col overflow-hidden rounded-lg border"><div className={`${pane} h-1/4`}>Header</div><div className="h-px bg-border" /><div className={`${pane} flex-1`}>Content</div></div>
+  }
+  if (kind === "handle") {
+    return <div className="flex h-[200px] w-full max-w-96 overflow-hidden rounded-lg border"><div className={`${pane} w-1/4`}>Sidebar</div><div className="relative w-px bg-border"><Grip /></div><div className={`${pane} flex-1`}>Content</div></div>
+  }
+  return (
+    <div dir={rtl ? "rtl" : "ltr"} className="flex h-[200px] w-full max-w-96 overflow-hidden rounded-lg border">
+      <div className={`${pane} w-1/2`}>{label[0]}</div>
+      <div className="relative w-px bg-border"><Grip /></div>
+      <div className="flex flex-1 flex-col">
+        <div className={`${pane} h-1/4`}>{label[1]}</div>
+        <div className="relative h-px bg-border"><Grip horizontal /></div>
+        <div className={`${pane} flex-1`}>{label[2]}</div>
+      </div>
+    </div>
+  )
+}
 
 export function ResizablePage() {
   return (
-    <ComponentPage
+    <DocsPage
       title="Resizable"
       description="Accessible resizable panel groups and layouts with keyboard support."
-      hero={{
-        id: "demo",
-        demo: "resizable/demo",
-        source: demoSrc,
-        height: 280,
-        preview: (
-          <div className="flex h-[200px] w-[420px] overflow-hidden rounded-lg border">
-            <div className="flex flex-1 items-center justify-center text-sm font-semibold">One</div>
-            <div className="w-px bg-border" />
-            <div className="flex flex-1 flex-col">
-              <div className="flex flex-1 items-center justify-center text-sm font-semibold">Two</div>
-              <div className="h-px bg-border" />
-              <div className="flex flex-1 items-center justify-center text-sm font-semibold">Three</div>
-            </div>
-          </div>
-        ),
-      }}
-      usage={`import "github.com/mingslife/shadcn-mygo/components"
-
-// var app.percent float32 = 50 — a field of the app, not a local: a local
-// resets to 50 every frame and throws away what the user drags.
-components.ResizableGroup(c, &app.percent, components.ResizableHorizontal, func() {
-    components.ResizablePane(c, app.files)
-}, func() {
-    components.ResizablePane(c, app.editor)
-})`}
-      sections={[
-        {
-          id: "vertical",
-          title: "Vertical",
-          description: <>The divider moves down instead of across.</>,
-          demo: "resizable/vertical",
-          source: demoSrc,
-          height: 240,
-          preview: (
-            <div className="flex h-44 w-80 flex-col overflow-hidden rounded-lg border">
-              <div className="flex flex-1 items-center justify-center text-sm">Top</div>
-              <div className="h-px bg-border" />
-              <div className="flex flex-1 items-center justify-center text-sm">Bottom</div>
-            </div>
-          ),
-        },
-      ]}
-      api={[
-        {
-          name: "Group",
-          description: (
-            <>
-              Two panes over MyGo&apos;s split view: a 1 DIP divider between them, with a wider band
-              around it for the pointer, which the arrows move once it has the focus, and a double
-              click puts back at 50%. The panes share the room along the group&apos;s axis, so the
-              group needs a size from the app, as shadcn&apos;s panel group does. Folded into a second
-              pane, a nested group divides that pane.
-            </>
-          ),
-          rows: [
-            ["percent", "*float32", "—"],
-            ["orientation", "Horizontal | Vertical", "Horizontal"],
-            ["first, second", "func()", "—"],
-          ],
-        },
-        {
-          name: "Pane",
-          description: (
-            <>
-              One pane&apos;s box, which content fills so that a nested Group fills the pane too. The
-              dividers are the group&apos;s, so a pane draws no edge: wrap the group in a rounded,
-              bordered box for shadcn&apos;s frame, as the demo does.
-            </>
-          ),
-          rows: [["content", "func()", "—"]],
-        },
-        {
-          name: "HandleIcon",
-          description: (
-            <>
-              The grip shadcn draws in its handle: a short rounded bar, which a pane can draw at the
-              divider.
-            </>
-          ),
-          rows: [["orientation", "Horizontal | Vertical", "Horizontal"]],
-        },
-      ]}
+      toc={toc}
       prev={{ title: "Radio Group", to: "/docs/components/radio-group" }}
       next={{ title: "Scroll Area", to: "/docs/components/scroll-area" }}
-    />
+    >
+      <Example id="demo" demo="resizable/demo" source={demoSrc} height={320} preview={<GroupPreview />} />
+
+      <DocHeading id="about">About</DocHeading>
+      <p>The MyGo implementation uses MyGo split views; it does not depend on <code>react-resizable-panels</code>.</p>
+
+      <DocHeading id="installation">Installation</DocHeading>
+      <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
+
+      <DocHeading id="usage">Usage</DocHeading>
+      <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"
+
+// Keep the percentage in application state across frames.
+var percent float32 = 50
+
+components.ResizableGroup(c, &percent, components.ResizableHorizontal, func() {
+    components.ResizablePane(c, func() { /* first pane */ })
+}, func() {
+    components.ResizablePane(c, func() { /* second pane */ })
+})`} />
+
+      <DocHeading id="composition">Composition</DocHeading>
+      <p>Pass two pane builders to the group; nest another group to create more complex layouts.</p>
+      <CodeBlock lang="text" code={`ResizableGroup
+├── ResizablePane
+├── divider
+└── ResizablePane`} />
+
+      <DocHeading id="vertical">Vertical</DocHeading>
+      <p>Use <code>ResizableVertical</code> for vertical resizing.</p>
+      <Example id="vertical-example" demo="resizable/vertical" source={demoSrc} height={288} preview={<GroupPreview kind="vertical" />} />
+
+      <DocHeading id="handle">Handle</DocHeading>
+      <p>Use <code>ResizableGroupWithHandle</code> to show a visible grip on the divider.</p>
+      <Example id="handle-example" demo="resizable/handle" source={demoSrc} height={288} preview={<GroupPreview kind="handle" />} />
+
+      <DocHeading id="rtl">RTL</DocHeading>
+      <p>Use <code>DirectionProvider</code> for right-to-left layouts.</p>
+      <Example id="rtl-example" demo="resizable/rtl" source={demoSrc} height={360} scroll preview={<GroupPreview kind="rtl" />} />
+
+      <DocHeading id="api-reference">API Reference</DocHeading>
+      <h3>ResizableGroup</h3>
+      <ApiTable rows={[
+        ["percent", "*float32", "—"],
+        ["orientation", "ResizableOrientation", "ResizableHorizontal"],
+        ["first, second", "func()", "—"],
+      ]} />
+      <p><code>ResizableGroupWithHandle</code> takes the same arguments and adds a visible grip.</p>
+      <h3>ResizablePane</h3>
+      <ApiTable rows={[["content", "func()", "—"]]} />
+      <p>Both groups use MyGo&apos;s split view: panes have a 40 DIP minimum, double-click resets to 50%, and arrow keys resize the focused divider.</p>
+    </DocsPage>
   )
 }

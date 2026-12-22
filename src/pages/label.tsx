@@ -1,73 +1,111 @@
-import { ComponentPage } from "@/components/component-page"
-import demoSrc from "@catalog/label/demo.go?raw"
-import forSrc from "@catalog/label/for.go?raw"
+import { CodeBlock } from "@/components/code-block"
+import { ApiTable } from "@/components/component-page"
+import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
+import { Example } from "@/components/example"
+import { Callout } from "@/components/ui/callout"
+import { PaymentPreview } from "@/pages/field"
+import demoSrc from "@catalog/label/demos.go?raw"
+import paymentSrc from "@catalog/field/payment.go?raw"
+
+const toc: TocItem[] = [
+  ["installation", "Installation"],
+  ["usage", "Usage"],
+  ["label-in-field", "Label in Field"],
+  ["rtl", "RTL"],
+  ["api-reference", "API Reference"],
+]
 
 export function LabelPage() {
   return (
-    <ComponentPage
+    <DocsPage
       title="Label"
       description="Renders an accessible label associated with controls."
-      hero={{
-        id: "demo",
-        demo: "label/demo",
-        source: demoSrc,
-        preview: (
+      toc={toc}
+      prev={{ title: "Kbd", to: "/docs/components/kbd" }}
+      next={{ title: "Marker", to: "/docs/components/marker" }}
+    >
+      <Example
+        id="demo"
+        demo="label/demo"
+        source={demoSrc}
+        height={140}
+        preview={
           <label className="flex items-center gap-2 text-sm font-medium">
             <input type="checkbox" className="size-4" /> Accept terms and conditions
           </label>
-        ),
-      }}
-      usage={`import "github.com/mingslife/shadcn-mygo/components"
+        }
+      />
 
-components.Label(c, "Accept terms and conditions", components.LabelProps{})`}
-      sections={[
-        {
-          id: "for",
-          title: "Associating with a control",
-          description: (
-            <>
-              Bind a label to its control with <code>components.LabelFor(label, target)</code>, as HTML&apos;s{" "}
-              <code>label[for]</code>: clicking the label focuses the control (or toggles a
-              checkbox or switch), and assistive technology reads the label as the control&apos;s
-              name. Call it once both elements are built, in either order. Try clicking
-              &quot;Email&quot; below, then type.
-            </>
-          ),
-          demo: "label/for",
-          source: forSrc,
-          preview: (
-            <div className="w-70 space-y-2">
-              <label htmlFor="label-for-email" className="text-sm font-medium">Email</label>
-              <input
-                id="label-for-email"
-                placeholder="m@example.com"
-                className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              />
-            </div>
-          ),
-        },
-      ]}
-      api={[
-        {
-          name: "Label",
-          rows: [["Disabled", "bool", "false"]],
-        },
-        {
-          name: "For",
-          description: (
-            <>
-              <code>For(label, target ui.Element)</code> binds a built label to its control via
-              MyGo&apos;s <code>LabelledBy</code>. No return value; call after both are built.
-            </>
-          ),
-          rows: [
-            ["label", "ui.Element", "—"],
-            ["target", "ui.Element", "—"],
-          ],
-        },
-      ]}
-      prev={{ title: "Kbd", to: "/docs/components/kbd" }}
-      next={{ title: "Marker", to: "/docs/components/marker" }}
-    />
+      <Callout>
+        For form fields, use the <a href="/docs/components/field">Field</a> component which includes built-in label,
+        description, and error handling.
+      </Callout>
+
+      <DocHeading id="installation">Installation</DocHeading>
+      <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
+
+      <DocHeading id="usage">Usage</DocHeading>
+      <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
+      <CodeBlock
+        lang="go"
+        code={`label := components.Label(c, "Your email address", components.LabelProps{})
+field := components.Input(c, &email, components.InputProps{})
+components.LabelFor(label, field)`}
+      />
+
+      <DocHeading id="label-in-field">Label in Field</DocHeading>
+      <p>
+        For form fields, use the <a href="/docs/components/field">Field</a> component which includes built-in{" "}
+        <code>FieldLabel</code>, <code>FieldDescription</code>, and <code>FieldError</code> parts.
+      </p>
+      <CodeBlock
+        lang="go"
+        code={`components.Field(c, components.FieldProps{Label: "Your email address"}, func() ui.Element {
+    return components.Input(c, &email, components.InputProps{})
+})`}
+      />
+      <Example id="field-example" demo="field/demo" source={paymentSrc} height={850} scroll preview={<PaymentPreview />} />
+
+      <DocHeading id="rtl">RTL</DocHeading>
+      <p>
+        Wrap the label and its control in <code>DirectionProvider</code> with <code>DirectionRightToLeft</code> for RTL
+        support.
+      </p>
+      <Example
+        id="rtl-example"
+        demo="label/rtl"
+        source={demoSrc}
+        height={140}
+        preview={
+          <label dir="rtl" className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" className="size-4" /> قبول الشروط والأحكام
+          </label>
+        }
+      />
+
+      <DocHeading id="api-reference">API Reference</DocHeading>
+      <h3>Label</h3>
+      <p>
+        <code>Label(c, text string, p LabelProps) ui.Element</code> draws a text-sm font-medium caption for a control.
+      </p>
+      <ApiTable
+        rows={[
+          ["text", "string", "—"],
+          ["Disabled", "bool", "false"],
+        ]}
+      />
+      <h3>LabelFor</h3>
+      <p>
+        <code>LabelFor(label, target ui.Element)</code> binds a built label to its control, as HTML's{" "}
+        <code>label[for]</code>: clicking the label focuses the control (or toggles a checkbox or switch), and assistive
+        technology reads the label as the control's name. Call it once both are built, in either order.
+      </p>
+      <ApiTable
+        rows={[
+          ["label", "ui.Element", "—"],
+          ["target", "ui.Element", "—"],
+        ]}
+      />
+    </DocsPage>
   )
 }

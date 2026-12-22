@@ -35,6 +35,7 @@ import (
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/datepicker"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/dialog"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/direction"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/drawer"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/dropdownmenu"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/empty"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/field"
@@ -50,7 +51,6 @@ import (
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/menubar"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/message"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/messagescroller"
-	_ "github.com/mingslife/shadcn-mygo-website/catalog/nativeselect"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/navigationmenu"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/pagination"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/popover"
@@ -89,26 +89,67 @@ func main() {
 	if !ok {
 		log.Fatalf("catalog: no demo named %q; have %v", name, registry.Names())
 	}
-	content := func(c *ui.Context) { preview(c, view) }
-	// The home showcase is a full-bleed wall: it draws its own surface and
-	// padding, so it skips the preview container's centering.
-	if strings.HasPrefix(name, "home/") {
+	content := func(c *ui.Context) { preview(c, view, name) }
+	// Full-bleed demos draw their own surface and padding, so they skip the
+	// preview container's centering.
+	if strings.HasPrefix(name, "home/") || name == "chart/bar" || name == "checkbox/table" ||
+		name == "direction/demo" || name == "dropdown-menu/rtl" || name == "hover-card/rtl" || name == "popover/rtl" ||
+		name == "input/rtl" || name == "input-otp/rtl" || name == "input-group/rtl" || name == "item/rtl" || name == "kbd/rtl" || name == "resizable/rtl" || name == "scroll-area/rtl" || name == "sheet/rtl" || name == "sidebar/demo" || name == "sidebar/rtl" || name == "switch/rtl" || strings.HasPrefix(name, "empty/") {
 		content = func(c *ui.Context) {
 			theme.Apply(c)
-			ui.Column(c).Fill().Children(func() { view(c) })
+			ui.Column(c).Fill().Font("Geist Variable, system-ui").Children(func() { view(c) })
+		}
+	}
+	height := 300
+	if name == "direction/demo" {
+		height = 460
+	} else if name == "field/demo" || name == "field/rtl" {
+		height = 880
+	} else if name == "field/checkbox" || name == "field/group" || name == "field/choice-card" {
+		height = 500
+	} else if name == "field/fieldset" || name == "field/responsive" || name == "field/input" || name == "field/radio" {
+		height = 380
+	} else if name == "dropdown-menu/complex" || name == "dropdown-menu/rtl" {
+		height = 620
+	} else if name == "item/dropdown" {
+		height = 280
+	} else if name == "select/scrollable" {
+		height = 480
+	} else if strings.HasPrefix(name, "select/") {
+		height = 380
+	} else if strings.HasPrefix(name, "message-scroller/") {
+		height = 680
+	} else if name == "message/attachment" {
+		height = 520
+	} else if strings.HasPrefix(name, "message/") {
+		height = 480
+	} else if strings.HasPrefix(name, "empty/") {
+		height = 384
+		if name == "empty/rtl" {
+			height = 440
+		}
+	} else if strings.HasPrefix(name, "questionnaire/") {
+		height = 560
+	} else if strings.HasPrefix(name, "drawer/") {
+		height = 560
+		if name == "drawer/snap-points" {
+			height = 660
 		}
 	}
 	mygo.App.WhenReady(func() {
-		mygo.NewWindow(mygo.WindowOptions{Title: "shadcn-mygo", Width: 720, Height: 300, Content: ui.View(content)})
+		mygo.NewWindow(mygo.WindowOptions{Title: "shadcn-mygo", Width: 720, Height: height, Content: ui.View(content)})
 	})
 	if err := mygo.App.Run(); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func preview(c *ui.Context, view func(c *ui.Context)) {
+func preview(c *ui.Context, view func(c *ui.Context), name string) {
 	theme.Apply(c)
-	ui.Column(c).Fill().Center().Gap(12).Padding(20).
+	container := ui.Column(c).Fill().Center().Gap(12).Padding(20).
 		Background(theme.TokensOf(c).Background).
-		Children(func() { view(c) })
+		// The docs' typeface: the system font synthesizes weight 500 as bold,
+		// which reads heavier than the site's Geist medium.
+		Font("Geist Variable, system-ui")
+	container.Children(func() { view(c) })
 }

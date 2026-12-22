@@ -6,5 +6,8 @@ import (
 )
 
 func Demo(c *ui.Context) {
-	components.Button(c, "Button", components.ButtonProps{Icon: arrowUp})
+	ui.Row(c).Gap(8).Center().Children(func() {
+		components.Button(c, "Button", components.ButtonProps{Variant: components.ButtonOutline})
+		components.Button(c, "", components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeIcon, Icon: arrowUp, Title: "Submit"})
+	})
 }
