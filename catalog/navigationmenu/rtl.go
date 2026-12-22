@@ -1,0 +1,99 @@
+package navigationmenu
+
+import (
+	"github.com/egoist/mygo/ui"
+	"github.com/mingslife/shadcn-mygo/components"
+	"github.com/mingslife/shadcn-mygo/theme"
+)
+
+type locale struct {
+	labels     [4]string
+	starting   [3][2]string
+	components [6][2]string
+	icons      [3]string
+}
+
+var rtlLocales = []locale{
+	{
+		labels: [4]string{"البدء", "المكونات", "مع أيقونة", "الوثائق"},
+		starting: [3][2]string{
+			{"مقدمة", "مكونات قابلة لإعادة الاستخدام مبنية باستخدام Tailwind CSS."},
+			{"التثبيت", "كيفية تثبيت التبعيات وتنظيم تطبيقك."},
+			{"الطباعة", "أنماط للعناوين والفقرات والقوائم...إلخ"},
+		},
+		components: [6][2]string{
+			{"حوار التنبيه", "حوار نافذة يقطع المستخدم بمحتوى مهم ويتوقع استجابة."},
+			{"بطاقة التحويم", "للمستخدمين المبصرين لمعاينة المحتوى المتاح خلف الرابط."},
+			{"التقدم", "يعرض مؤشرًا يوضح تقدم إتمام المهمة، عادةً يتم عرضه كشريط تقدم."},
+			{"منطقة التمرير", "يفصل المحتوى بصريًا أو دلاليًا."},
+			{"التبويبات", "مجموعة من أقسام المحتوى المتعددة الطبقات التي يتم عرضها واحدة في كل مرة."},
+			{"تلميح", "نافذة منبثقة تعرض معلومات متعلقة بعنصر عند التركيز أو تحويم الماوس فوقه."},
+		},
+		icons: [3]string{"قائمة الانتظار", "المهام", "منجز"},
+	},
+	{
+		labels: [4]string{"התחלה", "רכיבים", "עם אייקון", "תיעוד"},
+		starting: [3][2]string{
+			{"הקדמה", "רכיבים לשימוש חוזר שנבנו עם Tailwind CSS."},
+			{"התקנה", "כיצד להתקין תלויות ולבנות את האפליקציה שלך."},
+			{"טיפוגרפיה", "סגנונות לכותרות, פסקאות, רשימות...וכו'"},
+		},
+		components: [6][2]string{
+			{"דיאלוג התראה", "דיאלוג מודאלי שמפריע למשתמש עם תוכן חשוב ומצפה לתגובה."},
+			{"כרטיס ריחוף", "למשתמשים רואים כדי להציג תצוגה מקדימה של תוכן זמין מאחורי קישור."},
+			{"התקדמות", "מציג אינדיקטור המציג את התקדמות ההשלמה של משימה."},
+			{"אזור גלילה", "מפריד תוכן חזותית או סמנטית."},
+			{"כרטיסיות", "קבוצה של חלקי תוכן מרובדים המוצגים אחד בכל פעם."},
+			{"טולטיפ", "חלון קופץ המציג מידע על אלמנט במיקוד מקלדת או בריחוף."},
+		},
+		icons: [3]string{"רשימת המתנה", "לעשות", "הושלם"},
+	},
+}
+
+func RTL(c *ui.Context) {
+	languages := []string{"English", "Arabic (العربية)", "Hebrew (עברית)"}
+	page := ui.Column(c).Fill()
+	selected := ui.Local(page, "language", func() string { return languages[1] })
+	startOpen := ui.Local(page, "startOpen", func() bool { return false })
+	componentsOpen := ui.Local(page, "componentsOpen", func() bool { return false })
+	iconsOpen := ui.Local(page, "iconsOpen", func() bool { return false })
+	page.Children(func() {
+		tk := theme.TokensOf(c)
+		ui.Row(c).Direction(ui.LeftToRight).Height(64).Shrink(0).FillWidth().
+			PaddingX(16).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(tk.Border).
+			Children(func() {
+				components.Select(c, selected, components.SelectProps{Options: languages, Width: 144, Title: "Language"})
+			})
+		dir := components.DirectionRightToLeft
+		if *selected == languages[0] {
+			dir = components.DirectionLeftToRight
+		}
+		components.DirectionProvider(c, dir, func() {
+			ui.Column(c).Fill().Center().Children(func() {
+				if *selected == languages[0] {
+					menu(c, [4]string{"Getting started", "Components", "With Icon", "Docs"},
+						[]demoLink{
+							{"Introduction", "Re-usable components built with Tailwind CSS.", "/docs"},
+							{"Installation", "How to install dependencies and structure your app.", "/docs/installation"},
+							{"Typography", "Styles for headings, paragraphs, lists...etc", "/docs/primitives/typography"},
+						}, componentLinks, [3]string{"Backlog", "To Do", "Done"}, startOpen, componentsOpen, iconsOpen)
+					return
+				}
+				index := 0
+				if *selected == languages[2] {
+					index = 1
+				}
+				l := rtlLocales[index]
+				starting := make([]demoLink, len(l.starting))
+				for i, item := range l.starting {
+					starting[i] = demoLink{item[0], item[1], []string{"/docs", "/docs/installation", "/docs/primitives/typography"}[i]}
+				}
+				entries := make([]demoLink, len(l.components))
+				for i, item := range l.components {
+					entries[i] = demoLink{item[0], item[1], componentLinks[i].href}
+				}
+				menu(c, l.labels, starting, entries, l.icons, startOpen, componentsOpen, iconsOpen)
+			})
+		}).FillWidth().Grow(1)
+	})
+}
