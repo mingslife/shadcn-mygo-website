@@ -268,9 +268,9 @@ components.InputGroup(c, &query, components.InputGroupProps{
         scroll
         preview={
           <div className="flex w-full max-w-sm flex-col gap-6">
-            <div className={groupCls}><input readOnly value="https://x.com/shadcn" className={fieldCls} /><span className="pe-2 text-muted-foreground">⧉</span></div>
-            <div className="flex h-8 w-full items-center rounded-full border border-input text-sm"><span className="ps-2.5 text-muted-foreground">ⓘ https://</span><input className={`${fieldCls} px-1.5`} /><span className="pe-2.5 text-muted-foreground">☆</span></div>
-            <div className={groupCls}><input placeholder="Type to search..." className={fieldCls} /><button className="me-1 h-6 rounded-md bg-secondary px-2.5 text-sm font-medium text-secondary-foreground">Search</button></div>
+            <div className={groupCls}><input readOnly placeholder="https://x.com/shadcn" className={fieldCls} /><span className="pe-2 text-muted-foreground">⧉</span></div>
+            <div className="flex h-8 w-full items-center rounded-full border border-input text-sm"><span className="ps-2.5 text-muted-foreground">ⓘ</span><span className="ps-1.5 font-medium text-muted-foreground">https://</span><input className={`${fieldCls} px-1.5`} /><span className="pe-2.5 text-muted-foreground">☆</span></div>
+            <div className={groupCls}><input placeholder="Type to search..." className={fieldCls} /><button className="me-1 h-6 rounded-[7px] bg-secondary px-1.5 text-sm font-medium text-secondary-foreground">Search</button></div>
           </div>
         }
       />

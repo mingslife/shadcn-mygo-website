@@ -14,12 +14,14 @@ func svg(d string) *ui.SVG {
 }
 
 var (
-	searchIcon   = svg(`<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>`)
-	eyeOffIcon   = svg(`<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>`)
-	mailIcon     = svg(`<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>`)
-	cardIcon     = svg(`<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>`)
-	checkIcon    = svg(`<path d="M20 6 9 17l-5-5"/>`)
-	starIcon     = svg(`<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>`)
+	searchIcon = svg(`<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>`)
+	eyeOffIcon = svg(`<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>`)
+	mailIcon   = svg(`<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>`)
+	cardIcon   = svg(`<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>`)
+	checkIcon  = svg(`<path d="M20 6 9 17l-5-5"/>`)
+	starIcon   = svg(`<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>`)
+	// starFilled is the favorite star, filling in blue once toggled.
+	starFilled   = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>`))
 	infoIcon     = svg(`<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>`)
 	copyIcon     = svg(`<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>`)
 	fileCodeIcon = svg(`<path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/>`)
@@ -41,7 +43,7 @@ var (
 	blockPost                                   string
 	iconSearch, iconEmail, iconCard1, iconCard2 string
 	textAmount, textURL, textUser, textMessage  string
-	btnURL                                      = "https://x.com/shadcn"
+	btnQueryURL                                 string
 	btnSecure, btnQuery                         string
 	btnInfoOpen, btnFavorite                    bool
 	btnCopiedUntil                              time.Time
@@ -234,17 +236,36 @@ func Text(c *ui.Context) {
 }
 
 func Button(c *ui.Context) {
+	tk := theme.TokensOf(c)
+	// The docs' InputGroupButton: 24px tall, radius-3 corners, 16px glyphs
+	// taking the addon's muted color; the pill group rounds them fully.
+	groupButton := func(title string, variant components.ButtonVariant, radius float32, glyph *ui.SVG, color ui.Color) ui.Element {
+		b := components.Button(c, "", components.ButtonProps{
+			Variant: variant, Size: components.ButtonSizeIconXS, Title: title,
+		}).Radius(radius)
+		b.Children(func() {
+			icon := ui.Icon(c, glyph).FontSize(16)
+			if color != ui.Transparent {
+				icon.TextColor(color)
+			} else if variant == components.ButtonGhost {
+				icon.TextColor(tk.MutedForeground)
+			}
+		})
+		return b
+	}
 	ui.Column(c).Width(demoWidth(c, 384)).Gap(24).Children(func() {
 		// Copy reports through the check glyph for a moment, as the docs' hook.
+		// The url shows as a readOnly placeholder, muted.
 		copied := c.Now().Before(btnCopiedUntil)
-		components.InputGroup(c, &btnURL, components.InputGroupProps{
+		components.InputGroup(c, &btnQueryURL, components.InputGroupProps{
+			Placeholder: "https://x.com/shadcn",
 			End: func() {
 				glyph := copyIcon
 				if copied {
 					glyph = checkIcon
 				}
-				if components.Button(c, "", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIconXS, Icon: glyph, Title: "Copy"}).Clicked() {
-					c.WriteClipboard(btnURL)
+				if groupButton("Copy", components.ButtonGhost, tk.Radius-3, glyph, ui.Transparent).Clicked() {
+					c.WriteClipboard("https://x.com/shadcn")
 					btnCopiedUntil = c.Now().Add(1500 * time.Millisecond)
 					c.After(1500 * time.Millisecond)
 				}
@@ -255,21 +276,23 @@ func Button(c *ui.Context) {
 		components.InputGroup(c, &btnSecure, components.InputGroupProps{
 			Radius: 999,
 			Start: func() {
-				infoBtn = components.Button(c, "", components.ButtonProps{Variant: components.ButtonSecondary, Size: components.ButtonSizeIconXS, Icon: infoIcon, Title: "Info"})
-				components.InputGroupText(c, "https://")
+				infoBtn = groupButton("Info", components.ButtonSecondary, 999, infoIcon, ui.Transparent)
+				components.InputGroupText(c, "https://").FontWeight(500)
 			},
 			End: func() {
-				variant := components.ButtonGhost
+				// The favorite star fills blue while the button stays ghost,
+				// as data-[favorite=true]:fill-blue-600.
+				glyph, color := starIcon, ui.Transparent
 				if btnFavorite {
-					variant = components.ButtonSecondary
+					glyph = starFilled
+					color = theme.OKLCH(0.546, 0.245, 262.881)
 				}
-				if components.Button(c, "", components.ButtonProps{Variant: variant, Size: components.ButtonSizeIconXS, Icon: starIcon, Title: "Favorite"}).Clicked() {
+				if groupButton("Favorite", components.ButtonGhost, 999, glyph, color).Clicked() {
 					btnFavorite = !btnFavorite
 				}
 			},
 		})
 		components.Popover(c, infoBtn, &btnInfoOpen, components.PopoverProps{Width: 260}, func() {
-			tk := theme.TokensOf(c)
 			ui.Column(c).Gap(4).Children(func() {
 				ui.Text(c, "Your connection is not secure.").FontSize(14).FontWeight(500)
 				ui.Text(c, "You should not enter any sensitive information on this site.").FontSize(14).TextColor(tk.MutedForeground)
@@ -278,7 +301,9 @@ func Button(c *ui.Context) {
 		components.InputGroup(c, &btnQuery, components.InputGroupProps{
 			Placeholder: "Type to search...",
 			End: func() {
-				components.Button(c, "Search", components.ButtonProps{Variant: components.ButtonSecondary, Size: components.ButtonSizeSM})
+				components.Button(c, "Search", components.ButtonProps{
+					Variant: components.ButtonSecondary, Size: components.ButtonSizeXS,
+				}).Height(24).PaddingX(6).Radius(tk.Radius - 3).FontSize(14)
 			},
 		})
 	})
