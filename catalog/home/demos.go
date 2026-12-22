@@ -4,20 +4,32 @@
 package home
 
 import (
+	"math"
+
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
 )
 
-// Showcase is the full card wall, four columns of 320 DIP cards on the muted
-// surface, as the home page cards demo on ui.shadcn.com.
+// gridLayout is one breakpoint of the site's CardsDemo: the surface padding,
+// the gap between cards and the optional cap on the card grid itself.
+type gridLayout struct {
+	pad, gap, maxWidth float32
+}
+
+// Showcase is the card wall from ui.shadcn.com's home page on the muted
+// surface. It follows the site's responsive grid: every column's cards stay
+// native size, columns are added at the site's breakpoints, and the canvas
+// reports its height so the page never scales it down to fit.
 func Showcase(c *ui.Context) {
 	tk := theme.TokensOf(c)
 	surface := tk.Muted
 	if tk.Dark {
 		surface = tk.Background
 	}
-	root := ui.Column(c).Fill().Padding(24)
+	width, _ := c.Size()
+	l := layoutFor(width)
+	root := ui.Column(c).Fill().Padding(l.pad)
 	if tk.Dark {
 		root.Background(surface)
 	} else {
@@ -27,19 +39,70 @@ func Showcase(c *ui.Context) {
 			From: tk.Background, To: surface, Angle: 180, End: 0.095, Oklab: true,
 		})
 	}
+	var wall ui.Element
 	root.Children(func() {
-		row := ui.Row(c).Gap(24).AlignItems(ui.Start)
-		row.Children(func() {
-			column(c, func() { uiElements(c); sidebarNav(c); savingsTargets(c) })
-			column(c, func() { contributionHistory(c); claimableBalance(c); dividendIncome(c) })
-			column(c, func() { newMilestone(c); payoutThreshold(c); accountAccess(c) })
-			column(c, func() { qrConnect(c); newChat(c); payments(c) })
+		ui.Row(c).FillWidth().Justify(ui.Center).Shrink(0).Children(func() {
+			wall = ui.Column(c).Grow(1).Shrink(0)
+			if l.maxWidth > 0 {
+				wall.MaxWidth(l.maxWidth)
+			}
+			wall.Children(func() {
+				row := ui.Row(c).FillWidth().Gap(l.gap).AlignItems(ui.Start)
+				row.Children(func() {
+					column(c, l.gap, func() { uiElements(c); sidebarNav(c); savingsTargets(c) })
+					if width >= 1024 {
+						column(c, l.gap, func() { contributionHistory(c); claimableBalance(c); dividendIncome(c) })
+					}
+					if width >= 1400 {
+						column(c, l.gap, func() { newMilestone(c); payoutThreshold(c); accountAccess(c) })
+					}
+					if width >= 768 {
+						column(c, l.gap, func() { qrConnect(c); newChat(c); payments(c) })
+					}
+				})
+			})
 		})
 	})
+	// LayoutBounds is the previous frame's, so report only once the wall has
+	// been laid out at the current width; otherwise ask for one more frame.
+	if b := wall.LayoutBounds(); showcaseWidth == width && b.H > 0 {
+		h := float32(math.Ceil(float64(2*l.pad + b.H)))
+		if h != showcaseHeight {
+			showcaseHeight = h
+			reportHeight(h)
+		}
+	} else {
+		c.AnimationFrame()
+	}
+	showcaseWidth = width
 }
 
-func column(c *ui.Context, content func()) {
-	ui.Column(c).Width(320).Gap(24).Children(content)
+// layoutFor mirrors the site's CardsDemo grid classes: one column below md,
+// two from md (adding the last column), three from lg, and all four from 1400.
+func layoutFor(width float32) gridLayout {
+	switch {
+	case width >= 1400:
+		// Four 320 DIP cards with three 24 gaps are 1352 wide; the site caps
+		// the grid at xl and centers it.
+		return gridLayout{pad: 24, gap: 24, maxWidth: 1352}
+	case width >= 1024:
+		return gridLayout{pad: 24, gap: 24}
+	case width >= 768:
+		// md:max-w-3xl, with p-12 and gap-8 below lg.
+		return gridLayout{pad: 48, gap: 32, maxWidth: 768}
+	default:
+		return gridLayout{pad: 16, gap: 16, maxWidth: 480}
+	}
+}
+
+// The last frame's width and the height reported to the embedding page.
+var (
+	showcaseWidth  float32
+	showcaseHeight float32
+)
+
+func column(c *ui.Context, gap float32, content func()) {
+	ui.Column(c).Grow(1).Basis(0).MinWidth(0).Shrink(0).Gap(gap).Children(content)
 }
 
 // ---- shared state (immediate mode: package level so edits survive frames) ----

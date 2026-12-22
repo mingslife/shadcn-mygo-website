@@ -5,12 +5,6 @@ import { useWasmReady } from "@/components/example"
 import { SiteHeader } from "@/components/site-header"
 import { Button } from "@/components/ui/button"
 
-// The showcase is one full-bleed MyGo canvas (catalog home/showcase): the same
-// card wall as ui.shadcn.com, drawn at a fixed 1400×1380 DIP and scaled to the
-// container width. The canvas backing store is 2x, so it stays crisp scaled.
-const SHOWCASE_WIDTH = 1400
-const SHOWCASE_HEIGHT = 1380
-
 export function HomePage() {
   return (
     <div data-slot="layout" className="relative z-10 flex min-h-svh flex-col bg-background">
@@ -76,10 +70,15 @@ export function HomePage() {
   )
 }
 
+// The showcase is one full-bleed MyGo canvas (catalog home/showcase): the same
+// card wall as ui.shadcn.com. The canvas lays its cards out for the container
+// width like the site's responsive grid and reports its height, so it stays at
+// native scale on every screen instead of shrinking to fit.
 function Showcase() {
   const ready = useWasmReady()
   const boxRef = React.useRef<HTMLDivElement>(null)
-  const [boxWidth, setBoxWidth] = React.useState(SHOWCASE_WIDTH)
+  const [boxWidth, setBoxWidth] = React.useState(0)
+  const [height, setHeight] = React.useState<number | null>(null)
 
   React.useEffect(() => {
     const box = boxRef.current
@@ -90,26 +89,30 @@ function Showcase() {
     return () => observer.disconnect()
   }, [])
 
-  const scale = boxWidth > 0 ? Math.min(1, boxWidth / SHOWCASE_WIDTH) : 1
+  React.useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return
+      const data = event.data as { source?: string; height?: number } | null
+      if (data?.source !== "mygo-home" || typeof data.height !== "number") return
+      setHeight(Math.ceil(data.height))
+    }
+    window.addEventListener("message", onMessage)
+    return () => window.removeEventListener("message", onMessage)
+  }, [])
+
+  // Roughly the wall's height at each breakpoint, so little shifts when the
+  // canvas reports its measured height.
+  const fallback = boxWidth >= 1400 ? 1320 : boxWidth >= 1024 ? 1340 : boxWidth >= 768 ? 1390 : 1500
+  const iframeHeight = height ?? fallback
   return (
     <div className="container-wrapper flex-1 p-0">
       <div className="relative overflow-hidden bg-muted dark:bg-background">
-        <div
-          ref={boxRef}
-          className="relative mx-auto w-full max-w-[1400px] overflow-hidden"
-          style={{ height: SHOWCASE_HEIGHT * scale }}
-        >
+        <div ref={boxRef} className="relative w-full overflow-hidden" style={{ height: iframeHeight }}>
           {ready ? (
             <iframe
               src="/mygo/index.html?demo=home%2Fshowcase"
               title="shadcn-mygo components"
-              className="absolute top-0 left-0 border-0"
-              style={{
-                width: SHOWCASE_WIDTH,
-                height: SHOWCASE_HEIGHT,
-                transform: `scale(${scale})`,
-                transformOrigin: "top left",
-              }}
+              className="absolute inset-0 h-full w-full border-0"
             />
           ) : (
             <div className="flex h-full items-center justify-center px-6 text-center text-sm text-muted-foreground">
