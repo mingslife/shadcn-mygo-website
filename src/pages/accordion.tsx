@@ -80,10 +80,10 @@ components.Accordion([]components.AccordionItem{
       <CodeBlock
         lang="text"
         code={`components.Accordion
-├── AccordionItem (Title, Open)
+├── AccordionItem (Title, Open, Disabled)
 │   ├── Trigger
 │   └── Panel (content func)
-└── AccordionItem (Title, Open)
+└── AccordionItem (Title, Open, Disabled)
     ├── Trigger
     └── Panel (content func)`}
       />
@@ -267,6 +267,18 @@ components.Accordion([]components.AccordionItem{
         rows={[
           ["items", "[]Item", "—"],
           ["content", "func(i int)", "—"],
+        ]}
+      />
+      <h3>Item</h3>
+      <p>
+        Set <code>Disabled: true</code> to keep a section inert: its trigger takes no input or
+        focus, reads as disabled to assistive technology, and dims.
+      </p>
+      <ApiTable
+        rows={[
+          ["Title", "string", '—'],
+          ["Open", "*ui.Signal[bool]", "—"],
+          ["Disabled", "bool", "false"],
         ]}
       />
     </DocsPage>

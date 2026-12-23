@@ -32,12 +32,15 @@ type Slot = {
   layout: SlotLayout | null
   runner: Runner | null
   waiting: boolean
+  // The runner showing this slot stopped; keep the React fallback visible.
+  failed: boolean
 }
 
 type Runner = {
   index: number
   frame: HTMLIFrameElement | null
   ready: boolean
+  dead: boolean
   slot: Slot | null
   // The demo the iframe was last told to show (empty until first told).
   shown: string
@@ -50,6 +53,7 @@ const runners: Runner[] = Array.from({ length: MAX_RUNNERS }, (_, index) => ({
   index,
   frame: null,
   ready: false,
+  dead: false,
   slot: null,
   shown: "",
   shownScroll: false,
@@ -160,7 +164,7 @@ function attach(slot: Slot, runner: Runner) {
 
 function drain() {
   for (const slot of [...waiting]) {
-    const runner = runners.find((r) => !r.slot)
+    const runner = runners.find((r) => !r.slot && !r.dead)
     if (!runner) break
     waiting.splice(waiting.indexOf(slot), 1)
     attach(slot, runner)
@@ -174,8 +178,8 @@ function addSlot(
   el: HTMLElement,
   layout: SlotLayout | null
 ) {
-  const slot: Slot = { demo, scroll, roundBottom, radius: "", el, layout, runner: null, waiting: false }
-  const runner = runners.find((r) => !r.slot)
+  const slot: Slot = { demo, scroll, roundBottom, radius: "", el, layout, runner: null, waiting: false, failed: false }
+  const runner = runners.find((r) => !r.slot && !r.dead)
   if (runner) {
     attach(slot, runner)
   } else {
@@ -258,8 +262,17 @@ export function PreviewLayer() {
         return
       }
       if (data.type === "error") {
-        runner.built = runner.slot.demo
-        sync(runner)
+        // A Go panic ends the runtime for good: retire the runner and let the
+        // React fallback stand in rather than show the error over it.
+        runner.dead = true
+        const slot = runner.slot
+        if (slot) {
+          slot.failed = true
+          slot.runner = null
+          runner.slot = null
+          sync(runner)
+          drain()
+        }
       }
     }
     window.addEventListener("message", onMessage)

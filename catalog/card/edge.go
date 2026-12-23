@@ -7,7 +7,7 @@ import (
 	"github.com/mingslife/shadcn-mygo/theme"
 )
 
-var termsScroll ui.ScrollState
+var termsScroll = ui.NewScrollState()
 
 var terms = []string{
 	"These terms govern your use of the workspace, including access to shared documents, project files, and collaboration tools.",
@@ -24,7 +24,7 @@ func EdgeToEdge() {
 		components.CardHeader("Terms of Service", "Review the terms before accepting the agreement.")
 		// -mb-(--card-spacing): the block touches the footer, no section gap.
 		components.CardContentEdge(func() {
-			ui.ScrollView().TrackScroll(&termsScroll).Style(s.Height(192), s.Width(s.Fill), s.Margin(0, 0, -16, 0), s.Background(theme.Over(tk.Background, tk.Muted.Alpha(0.5))), s.BorderColor(tk.Border), s.BorderWidth(1, 0, 0, 0)).
+			ui.ScrollView().TrackScroll(termsScroll).Style(s.Height(192), s.Width(s.Fill), s.Margin(0, 0, -16, 0), s.Background(theme.Over(tk.Background, tk.Muted.Alpha(0.5))), s.BorderColor(tk.Border), s.BorderWidth(1, 0, 0, 0)).
 				Children(func() {
 					ui.Column().Style(s.Gap(16), s.Padding(16), s.Width(s.Fill)).Children(func() {
 						for _, p := range terms {
