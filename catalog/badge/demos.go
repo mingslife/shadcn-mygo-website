@@ -5,7 +5,6 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/components/direction"
-	"github.com/mingslife/shadcn-mygo/theme"
 )
 
 var (
@@ -68,14 +67,12 @@ var colors = []colorPair{
 }
 
 func Colors() {
-	tk := theme.TokensOf()
 	ui.Row().Style(s.Gap(8)).Children(func() {
 		for _, cp := range colors {
-			bg, fg := cp.lightBg, cp.lightFg
-			if tk.Dark {
-				bg, fg = cp.darkBg, cp.darkFg
-			}
-			components.Badge(cp.label, components.BadgeProps{Color: bg, TextColor: fg})
+			components.Badge(cp.label, components.BadgeProps{
+				Color:     s.LightDark(cp.lightBg, cp.darkBg),
+				TextColor: s.LightDark(cp.lightFg, cp.darkFg),
+			})
 		}
 	})
 }

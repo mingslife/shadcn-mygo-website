@@ -146,14 +146,23 @@ func ChoiceCard() {
 					item := item
 					tk := theme.TokensOf()
 					selected := environment.Get() == item.value
-					background, border := tk.Background, tk.Border
+					background := theme.Adaptive(func(t *theme.Tokens) s.Color { return t.Background })
+					border := theme.Adaptive(func(t *theme.Tokens) s.Color { return t.Border })
 					if selected {
-						tint, edge := float32(0.05), float32(0.3)
-						if tk.Dark {
-							tint, edge = 0.1, 0.2
-						}
-						background = theme.Over(tk.Background, tk.Primary.Alpha(tint))
-						border = theme.Over(tk.Background, tk.Primary.Alpha(edge))
+						background = theme.Adaptive(func(t *theme.Tokens) s.Color {
+							tint := float32(0.05)
+							if t.Dark {
+								tint = 0.1
+							}
+							return theme.Over(t.Background, t.Primary.Alpha(tint))
+						})
+						border = theme.Adaptive(func(t *theme.Tokens) s.Color {
+							edge := float32(0.3)
+							if t.Dark {
+								edge = 0.2
+							}
+							return theme.Over(t.Background, t.Primary.Alpha(edge))
+						})
 					}
 					card := ui.Row().Style(
 						s.Width(previewWidth(320)), s.Padding(10), s.Gap(8), s.Align(s.Start), s.Radius(tk.Radius),

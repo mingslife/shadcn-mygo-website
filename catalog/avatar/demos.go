@@ -76,10 +76,12 @@ var plusIcon = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" w
 
 // green is the docs' badge green-600, green-800 in dark.
 func green() s.Color {
-	if theme.TokensOf().Dark {
-		return s.RGB(22, 101, 52)
-	}
-	return s.RGB(22, 163, 74)
+	return theme.Adaptive(func(t *theme.Tokens) s.Color {
+		if t.Dark {
+			return s.RGB(22, 101, 52)
+		}
+		return s.RGB(22, 163, 74)
+	})
 }
 
 func member(img ui.ImageSource, fallback string) {

@@ -226,10 +226,12 @@ func emptyState(title, desc string) {
 // footer: a preview of the next scripted message and a block-end addon.
 func composer(next string, busy, canSend bool, onSend func(), extra func()) {
 	tk := theme.TokensOf()
-	bg := style.Transparent
-	if tk.Dark {
-		bg = theme.Over(tk.Background, tk.Input.Alpha(0.3))
-	}
+	bg := theme.Adaptive(func(t *theme.Tokens) style.Color {
+		if t.Dark {
+			return theme.Over(t.Background, t.Input.Alpha(0.3))
+		}
+		return style.Transparent
+	})
 	ui.Column().Style(style.Width(style.Fill), style.Radius(tk.Radius), style.BorderWidth(1), style.BorderColor(tk.Input), style.Background(bg)).Children(func() {
 		preview := ui.Column().Style(style.Width(style.Fill), style.Height(56), style.Padding(10, 12), style.Justify(style.Center))
 		label := next

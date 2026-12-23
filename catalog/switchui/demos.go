@@ -81,27 +81,30 @@ func ChoiceCard() {
 
 func choiceCard(on *ui.Signal[bool], title, description string) {
 	tk := theme.TokensOf()
-	dark := tk.Dark
 	card := ui.Row().Style(
 		s.Width(s.Fill), s.Gap(8), s.Padding(10), s.Align(s.Start), s.Radius(tk.Radius),
 		s.BorderWidth(1), s.Cursor(s.CursorPointer),
 		s.BorderColor(func() s.Color {
 			if on.Get() {
-				edge := float32(0.3)
-				if dark {
-					edge = 0.2
-				}
-				return theme.Over(tk.Background, tk.Primary.Alpha(edge))
+				return theme.Adaptive(func(t *theme.Tokens) s.Color {
+					edge := float32(0.3)
+					if t.Dark {
+						edge = 0.2
+					}
+					return theme.Over(t.Background, t.Primary.Alpha(edge))
+				})
 			}
 			return tk.Border
 		}),
 		s.Background(func() s.Color {
 			if on.Get() {
-				opacity := float32(0.05)
-				if dark {
-					opacity = 0.1
-				}
-				return theme.Over(tk.Background, tk.Primary.Alpha(opacity))
+				return theme.Adaptive(func(t *theme.Tokens) s.Color {
+					opacity := float32(0.05)
+					if t.Dark {
+						opacity = 0.1
+					}
+					return theme.Over(t.Background, t.Primary.Alpha(opacity))
+				})
 			}
 			return tk.Background
 		}),

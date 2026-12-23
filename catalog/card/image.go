@@ -4,17 +4,12 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
-	"github.com/mingslife/shadcn-mygo/theme"
 )
 
 // Image puts a full-bleed cover above the header, as an <img> first child:
 // the card's top padding goes, the Clip rounds the image's corners.
 func Image() {
-	tk := theme.TokensOf()
-	cover := s.Hex("#3F3F3F")
-	if tk.Dark {
-		cover = s.Hex("#262626")
-	}
+	cover := s.LightDark(s.Hex("#3F3F3F"), s.Hex("#262626"))
 	card := components.Card(func() {
 		ui.Box().Style(s.Width(s.Fill), s.AspectRatio(16.0/9.0), s.Background(cover))
 		components.CardHeaderAction("Design systems meetup",

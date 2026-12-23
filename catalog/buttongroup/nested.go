@@ -28,10 +28,12 @@ func Nested() {
 // whole group, not the inner field.
 func inputGroup() {
 	tk := theme.TokensOf()
-	bg := s.Transparent
-	if tk.Dark {
-		bg = theme.Over(tk.Background, tk.Input.Alpha(0.3))
-	}
+	bg := theme.Adaptive(func(t *theme.Tokens) s.Color {
+		if t.Dark {
+			return theme.Over(t.Background, t.Input.Alpha(0.3))
+		}
+		return s.Transparent
+	})
 	row := ui.Row().Style(s.Height(36), s.Align(s.Center), s.Justify(s.Center), s.Width(240), s.Radius(tk.Radius), s.BorderWidth(1), s.BorderColor(tk.Input), s.Background(bg))
 	var focused bool
 	row.Children(func() {

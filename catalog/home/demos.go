@@ -24,22 +24,21 @@ type gridLayout struct {
 // reports its height so the page never scales it down to fit.
 func Showcase() {
 	tk := theme.TokensOf()
-	surface := tk.Muted
-	if tk.Dark {
-		surface = tk.Background
-	}
+	// Light fades from the page background into the muted surface within the
+	// first ~130 DIP, as the home page gradient does on the site; dark sits
+	// on the page background.
+	surface := theme.Adaptive(func(t *theme.Tokens) s.Color {
+		if t.Dark {
+			return t.Background
+		}
+		return t.Muted
+	})
 	width := ui.Current().Size().Get().Width
 	l := layoutFor(width)
 	root := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Padding(l.pad))
-	if tk.Dark {
-		root.Style(s.Background(surface))
-	} else {
-		// White fading to the muted surface within the first ~130 DIP, so the
-		// wall blends into the page as the home page gradient does on the site.
-		root.Style(ui.GradientFill(ui.LinearGradient{
-			From: tk.Background, To: surface, Angle: 180, End: 0.095, Oklab: true,
-		}))
-	}
+	root.Style(ui.GradientFill(ui.LinearGradient{
+		From: tk.Background, To: surface, Angle: 180, End: 0.095, Oklab: true,
+	}))
 	var wall ui.Element
 	root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Justify(s.Center), s.NoShrink(true)).Children(func() {

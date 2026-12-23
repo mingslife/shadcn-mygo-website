@@ -141,9 +141,9 @@ export function AlertPage() {
 
       <DocHeading id="custom-colors">Custom Colors</DocHeading>
       <p>
-        Restyle the returned element — <code>Background</code>, <code>BorderColor</code>,{" "}
-        <code>TextColor</code> — to give the alert colors of its own, as the docs&apos;
-        amber classes.
+        Customize the alert colors by restyling the returned element —{" "}
+        <code>Background</code>, <code>BorderColor</code>, <code>TextColor</code> — with custom colors
+        such as the docs&apos; amber-50 / dark:amber-950 classes.
       </p>
       <Example
         id="custom-colors-example"
@@ -156,7 +156,6 @@ export function AlertPage() {
             icon={<TriangleAlert />}
             title="Your subscription will expire in 3 days."
             description="Renew now to avoid service interruption or upgrade to a paid plan to continue using the service."
-            descriptionClassName="text-current/90"
           />
         }
       />

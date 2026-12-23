@@ -11,13 +11,13 @@ import (
 // the muted box reads ≈ #d3d3d3 in light mode, darker than the muted token
 // alone; in dark mode the docs brighten it (brightness-20).
 func photoBox(ratio float32) {
-	tk := theme.TokensOf()
 	e := components.AspectRatio(ratio, func() {})
-	if tk.Dark {
-		e.Style(s.Background(theme.Over(tk.Muted, s.RGBA(255, 255, 255, 0.12))))
-	} else {
-		e.Style(s.Background(theme.Over(tk.Muted, tk.Foreground.Alpha(0.13))))
-	}
+	e.Style(s.Background(theme.Adaptive(func(t *theme.Tokens) s.Color {
+		if t.Dark {
+			return theme.Over(t.Muted, s.RGBA(255, 255, 255, 0.12))
+		}
+		return theme.Over(t.Muted, t.Foreground.Alpha(0.13))
+	})))
 	_ = e
 }
 

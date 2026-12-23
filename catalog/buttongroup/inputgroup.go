@@ -22,10 +22,12 @@ func InputGroup() {
 			components.Button("", components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeIcon, Icon: plus, Title: "Add"}).Style(s.Radius(999))
 		})
 		components.ButtonGroup(components.ButtonGroupProps{Items: []components.ButtonGroupItem{components.ButtonGroupButton(true)}}, func() {
-			bg := s.Transparent
-			if tk.Dark {
-				bg = theme.Over(tk.Background, tk.Input.Alpha(0.3))
-			}
+			bg := theme.Adaptive(func(t *theme.Tokens) s.Color {
+				if t.Dark {
+					return theme.Over(t.Background, t.Input.Alpha(0.3))
+				}
+				return s.Transparent
+			})
 			ring := s.FocusWithin(s.BorderColor(tk.Ring), s.Shadow(s.BoxShadow{Spread: 3, Color: tk.Ring.Alpha(0.5)}))
 			row := ui.Row().Style(s.Height(36), s.Align(s.Center), s.Justify(s.Center), s.Width(260), s.Radius(999), s.BorderWidth(1), s.BorderColor(tk.Input), s.Background(bg), ring)
 			row.Children(func() {
@@ -40,20 +42,24 @@ func InputGroup() {
 					Label("Voice Mode")
 				addon.Style(s.Background(func() s.Color {
 					if voice.Get() {
-						if tk.Dark {
-							return theme.OKLCH(0.47, 0.157, 37.304)
-						}
-						return theme.OKLCH(0.954, 0.038, 75.164)
+						return theme.Adaptive(func(t *theme.Tokens) s.Color {
+							if t.Dark {
+								return theme.OKLCH(0.47, 0.157, 37.304)
+							}
+							return theme.OKLCH(0.954, 0.038, 75.164)
+						})
 					}
 					return s.Transparent
 				}), s.Hover(s.Background(tk.Muted)))
 				addon.Children(func() {
 					fg := func() s.Color {
 						if voice.Get() {
-							if tk.Dark {
-								return theme.OKLCH(0.954, 0.038, 75.164)
-							}
-							return theme.OKLCH(0.553, 0.195, 38.402)
+							return theme.Adaptive(func(t *theme.Tokens) s.Color {
+								if t.Dark {
+									return theme.OKLCH(0.954, 0.038, 75.164)
+								}
+								return theme.OKLCH(0.553, 0.195, 38.402)
+							})
 						}
 						return tk.MutedForeground
 					}

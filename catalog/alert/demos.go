@@ -50,11 +50,17 @@ func Action() {
 // Colors restyles the returned element with amber colors, as the docs'
 // bg-amber-50 dark:bg-amber-950 override: a tinted surface of its own.
 func Colors() {
-	tk := theme.TokensOf()
-	bg, fg, border := s.Hex("#FFFBEB"), s.Hex("#78350F"), s.Hex("#FDE68A")
-	if tk.Dark {
-		bg, fg, border = s.Hex("#451A03"), s.Hex("#FFFBEB"), s.Hex("#78350F")
+	pure := func(light, dark string) s.Color {
+		return theme.Adaptive(func(t *theme.Tokens) s.Color {
+			if t.Dark {
+				return s.Hex(dark)
+			}
+			return s.Hex(light)
+		})
 	}
+	bg := pure("#FFFBEB", "#451A03")     // amber-50 / amber-950
+	fg := pure("#78350F", "#FFFBEB")     // amber-900 / amber-50
+	border := pure("#FDE68A", "#78350F") // amber-200 / amber-900
 	e := components.Alert("Your subscription will expire in 3 days.",
 		"Renew now to avoid service interruption or upgrade to a paid plan to continue using the service.",
 		components.AlertProps{Icon: triangle})
