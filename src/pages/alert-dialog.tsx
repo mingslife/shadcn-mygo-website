@@ -140,8 +140,9 @@ components.AlertDialog(open,
 
       <DocHeading id="destructive">Destructive</DocHeading>
       <p>
-        Build the action button with <code>components.ButtonDestructive</code>, and tint the
-        media tile with <code>MediaDestructive: true</code>.
+        Build the action button with <code>components.ButtonDestructive</code>, tint the
+        media tile with <code>MediaDestructive: true</code>, and use{" "}
+        <code>DescriptionContent</code> to render a description with a link.
       </p>
       <Example
         id="destructive-example"
@@ -196,8 +197,14 @@ components.AlertDialog(open,
           ["Small", "bool", "false"],
           ["Media", "*ui.SVG", "nil"],
           ["MediaDestructive", "bool", "false"],
+          ["DescriptionContent", "func()", "nil"],
         ]}
       />
+      <p>
+        <code>DescriptionContent</code> builds the description as inline content (for example a{" "}
+        <code>ui.RichText</code> with a <code>ui.Link</code>); when set, it replaces the{" "}
+        <code>description</code> string.
+      </p>
     </DocsPage>
   )
 }

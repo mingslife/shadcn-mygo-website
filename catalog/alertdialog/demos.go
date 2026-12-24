@@ -4,6 +4,7 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
+	"github.com/mingslife/shadcn-mygo/theme"
 )
 
 var (
@@ -91,11 +92,24 @@ func SmallMedia() {
 		}, components.AlertDialogProps{Small: true, Media: bluetooth})
 }
 
+// destructiveDescription is the docs' description with its Settings link:
+// muted like the paragraph, underlined at rest and foreground on hover.
+func destructiveDescription() {
+	muted := theme.Adaptive(func(t *theme.Tokens) s.Color { return t.MutedForeground })
+	foreground := theme.Adaptive(func(t *theme.Tokens) s.Color { return t.Foreground })
+	ui.Text("This will permanently delete this chat conversation. View ")
+	ui.Link("Settings", "").Style(
+		s.TextColor(muted), s.Underline(true), s.UnderlineOffset(3),
+		s.Hover(s.TextColor(foreground)),
+	)
+	ui.Text(" delete any memories saved during this chat.")
+}
+
 func Destructive() {
 	trigger("Delete Chat", destructiveOpen, components.ButtonDestructive)
 	components.AlertDialogWith(destructiveOpen,
 		"Delete chat?",
-		"This will permanently delete this chat conversation. View Settings to delete any memories saved during this chat.",
+		"This will permanently delete this chat conversation. View Settings delete any memories saved during this chat.",
 		func() {
 			components.Button("Cancel", components.ButtonProps{Variant: components.ButtonOutline}).Style(s.Grow(1)).OnClick(func() {
 				destructiveOpen.Set(false)
@@ -103,7 +117,7 @@ func Destructive() {
 			components.Button("Delete", components.ButtonProps{Variant: components.ButtonDestructive}).Style(s.Grow(1)).OnClick(func() {
 				destructiveOpen.Set(false)
 			})
-		}, components.AlertDialogProps{Small: true, Media: trash, MediaDestructive: true})
+		}, components.AlertDialogProps{Small: true, Media: trash, MediaDestructive: true, DescriptionContent: destructiveDescription})
 }
 
 func RTL() {
