@@ -96,7 +96,8 @@ func trio() {
 
 // Demo is the docs hero: a portrait, a badged portrait and a counted group.
 func Demo() {
-	ui.Row().Style(s.Gap(24), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+	// gap-6 md:gap-12: the docs' preview is desktop wide, so 48.
+	ui.Row().Style(s.Gap(48), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 		components.Avatar(components.AvatarProps{Image: shadcnGray, Fallback: "CN"})
 		components.Avatar(components.AvatarProps{Image: evilrabbit, Fallback: "ER", Badge: true, BadgeColor: green()})
 		components.AvatarGroup(func() {
@@ -146,10 +147,13 @@ func Sizes() {
 
 var menuOpen = ui.NewSignal(false)
 
-// Dropdown uses the avatar as a ghost round trigger, as the docs.
+// Dropdown uses the avatar as a ghost round trigger, as the docs'
+// Button variant="ghost" size="icon" className="rounded-full".
 func Dropdown() {
-	trigger := ui.Box().Style(s.Radius(999), s.Cursor(s.CursorPointer)).Focusable().
-		Label("Open menu").Children(func() {
+	trigger := components.Button("", components.ButtonProps{
+		Variant: components.ButtonGhost, Size: components.ButtonSizeIcon, Title: "Open menu",
+	}).Style(s.Radius(999))
+	trigger.Children(func() {
 		components.Avatar(components.AvatarProps{Image: shadcn, Fallback: "CN"})
 	})
 	components.DropdownMenu(trigger, menuOpen, components.DropdownMenuProps{Width: 128}, func() {
@@ -164,7 +168,7 @@ func Dropdown() {
 // RTL lays the hero row right to left, with an Arabic count, as the docs.
 func RTL() {
 	direction.Provider(direction.RightToLeft, func() {
-		ui.Row().Style(s.Gap(24), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+		ui.Row().Style(s.Gap(48), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 			components.Avatar(components.AvatarProps{Image: shadcnGray, Fallback: "CN"})
 			components.Avatar(components.AvatarProps{Image: evilrabbit, Fallback: "ER", Badge: true, BadgeColor: green()})
 			components.AvatarGroup(func() {

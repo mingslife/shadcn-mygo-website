@@ -180,7 +180,14 @@ export function CardPage() {
         height={512}
         preview={
           <div className="w-96 overflow-hidden rounded-xl border bg-card text-sm ring-1 ring-foreground/10">
-            <div className="aspect-video w-full bg-[#3f3f3f] dark:bg-[#262626]" />
+            <div className="relative aspect-video w-full overflow-hidden">
+              <img
+                src="https://avatar.vercel.sh/shadcn1"
+                alt="Event cover"
+                className="size-full object-cover grayscale brightness-60 dark:brightness-40"
+              />
+              <div className="absolute inset-0 bg-black/35" />
+            </div>
             <div className="mt-4 space-y-1 px-4">
               <div className="flex items-start">
                 <p className="text-base font-medium">Design systems meetup</p>
@@ -282,7 +289,7 @@ function LoginCard({ rtl = false }: { rtl?: boolean }) {
         </div>
         <p className="text-sm text-muted-foreground">{t.description}</p>
       </div>
-      <div className="mt-4 space-y-4 px-4">
+      <div className="mt-4 space-y-6 px-4">
         <div className="space-y-2">
           <p className="text-sm font-medium">{t.email}</p>
           <input placeholder="m@example.com" className="h-8 w-full rounded-lg border border-input px-2.5 outline-none" />

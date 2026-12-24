@@ -114,7 +114,7 @@ export function AvatarPage() {
         demo="avatar/demo"
         source={demoSrc}
         preview={
-          <div className="flex flex-row flex-wrap items-center gap-6">
+          <div className="flex flex-row flex-wrap items-center gap-6 md:gap-12">
             <Av src={gh("shadcn")} fallback="CN" gray />
             <Av src={gh("evilrabbit")} fallback="ER" badge="green" />
             <AvGroup>
@@ -287,7 +287,7 @@ components.Avatar(components.AvatarProps{Image: bitmap, Fallback: "CN"})`}
         source={demoSrc}
         height={288}
         preview={
-          <div dir="rtl" className="flex flex-row flex-wrap items-center gap-6">
+          <div dir="rtl" className="flex flex-row flex-wrap items-center gap-6 md:gap-12">
             <Av src={gh("shadcn")} fallback="CN" gray />
             <Av src={gh("evilrabbit")} fallback="ER" badge="green" />
             <AvGroup>

@@ -59,7 +59,7 @@ func LocalizedLogin(t LoginLocale) {
 						var label ui.Element
 						ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Justify(style.SpaceBetween)).Children(func() {
 							label = components.Label(t.Password, components.LabelProps{})
-							components.Button(t.ForgotPassword, components.ButtonProps{Variant: components.ButtonLink}).Style(style.FontWeight(400), style.PaddingX(0))
+							forgotLink(t.ForgotPassword)
 						})
 						input := components.Input(password, components.InputProps{Password: true}).Style(style.Width(style.Fill))
 						components.LabelFor(label, input)

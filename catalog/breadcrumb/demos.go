@@ -26,32 +26,39 @@ func menuItems(open *ui.Signal[bool], docs, themes, github string) {
 	components.DropdownMenuItem(github, components.DropdownMenuItemProps{}).OnClick(func() { open.Set(false) })
 }
 
-// ellipsisTrigger is the ghost icon-sm button of the hero, opening the menu.
+// ellipsisTrigger is the ghost icon-sm button of the hero, opening the menu:
+// 28 square rounded-lg, muted dots turning foreground over a muted fill.
 func ellipsisTrigger() {
 	tk := theme.TokensOf()
 	trigger := ui.ButtonBase().Style(s.Width(28), s.Height(28), s.Align(s.Center), s.Justify(s.Center), s.Radius(8), s.Cursor(s.CursorPointer), s.Background(s.Transparent),
-		s.Hover(s.Background(tk.Muted))).FocusRing(false).
-		Label("Toggle menu")
+		s.Hover(s.Background(theme.Adaptive(func(t *theme.Tokens) s.Color {
+			if t.Dark {
+				return t.Muted.Alpha(0.5)
+			}
+			return t.Muted
+		}))),
+		s.FocusVisible(s.Shadow(s.BoxShadow{Spread: 3, Color: theme.Adaptive(func(t *theme.Tokens) s.Color { return t.Ring.Alpha(0.5) })})),
+	).FocusRing(false).Group().Label("Toggle menu")
 	trigger.Children(func() {
-		ui.Icon(dots).Style(s.FontSize(16), s.TextColor(tk.MutedForeground))
+		ui.Icon(dots).Style(s.FontSize(16), s.TextColor(tk.MutedForeground), s.GroupHover(s.TextColor(tk.Foreground)))
 	})
 	components.DropdownMenu(trigger, demoOpen, components.DropdownMenuProps{}, func() {
 		menuItems(demoOpen, "Documentation", "Themes", "GitHub")
 	})
 }
 
-// componentsTrigger is the "Components" row with a chevron, opening the menu.
-func componentsTrigger(open *ui.Signal[bool], label string) {
+// componentsTrigger is the "Components" row with a chevron, opening the menu:
+// a plain button inheriting the list's muted color.
+func componentsTrigger(open *ui.Signal[bool], label, docs, themes, github string) {
 	tk := theme.TokensOf()
-	trigger := ui.ButtonBase().Style(s.Height(20), s.Gap(4), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer), s.Background(s.Transparent), s.Padding(0)).FocusRing(false).Group()
+	trigger := ui.ButtonBase().Style(s.Height(20), s.Gap(4), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer), s.Background(s.Transparent), s.Padding(0)).FocusRing(false)
 
 	trigger.Children(func() {
-		txt := ui.Text(label).Style(s.SingleLine(true), s.FontSize(14), s.TextColor(tk.MutedForeground), s.GroupHover(s.TextColor(tk.Foreground)))
-		_ = txt
+		ui.Text(label).Style(s.SingleLine(true), s.FontSize(14), s.TextColor(tk.MutedForeground))
 		ui.Icon(chevronDown).Style(s.FontSize(14), s.TextColor(tk.MutedForeground))
 	})
 	components.DropdownMenu(trigger, open, components.DropdownMenuProps{}, func() {
-		menuItems(open, "Documentation", "Themes", "GitHub")
+		menuItems(open, docs, themes, github)
 	})
 }
 
@@ -88,7 +95,7 @@ func Dropdown() {
 	components.Breadcrumb(components.BreadcrumbProps{
 		Items: []components.BreadcrumbItem{
 			{Label: "Home", Link: true},
-			{Content: func() { componentsTrigger(dropOpen, "Components") }},
+			{Content: func() { componentsTrigger(dropOpen, "Components", "Documentation", "Themes", "GitHub") }},
 			{Label: "Breadcrumb"},
 		},
 		Separator: dot,
@@ -119,17 +126,7 @@ func RTL() {
 			Items: []components.BreadcrumbItem{
 				{Label: "الرئيسية", Link: true},
 				{Content: func() {
-					tk := theme.TokensOf()
-					trigger := ui.ButtonBase().Style(s.Height(20), s.Gap(4), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer), s.Background(s.Transparent), s.Padding(0)).FocusRing(false).Group()
-
-					trigger.Children(func() {
-						txt := ui.Text("المكونات").Style(s.SingleLine(true), s.FontSize(14), s.TextColor(tk.MutedForeground), s.GroupHover(s.TextColor(tk.Foreground)))
-						_ = txt
-						ui.Icon(chevronDown).Style(s.FontSize(14), s.TextColor(tk.MutedForeground))
-					})
-					components.DropdownMenu(trigger, rtlOpen, components.DropdownMenuProps{}, func() {
-						menuItems(rtlOpen, "التوثيق", "السمات", "جيت هاب")
-					})
+					componentsTrigger(rtlOpen, "المكونات", "التوثيق", "السمات", "جيت هاب")
 				}},
 				{Label: "مسار التنقل"},
 			},

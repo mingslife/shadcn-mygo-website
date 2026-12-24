@@ -70,7 +70,7 @@ func TestDateOfBirth(t *testing.T) {
 	tt := preview(t, "dob", 638, 460)
 	click(t, tt, "Select date")
 	now := time.Now()
-	click(t, tt, now.Format("January"))
+	click(t, tt, now.Format("Jan"))
 	click(t, tt, "Feb")
 	click(t, tt, now.Format("2006"))
 	click(t, tt, fmt.Sprint(now.Year()-98))

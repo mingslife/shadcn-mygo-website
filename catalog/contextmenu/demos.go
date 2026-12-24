@@ -26,7 +26,7 @@ var (
 // trigger is the dashed right-click area the docs share.
 func trigger(label string) ui.Element {
 	tk := theme.TokensOf()
-	area := ui.Row().Style(s.Width(320), s.Height(180), s.Align(s.Center), s.Justify(s.Center), s.Radius(tk.Radius+2), s.BorderWidth(1), s.BorderStyle(s.Dashed), s.BorderColor(tk.Border))
+	area := ui.Row().Style(s.Width(320), s.Height(180), s.Align(s.Center), s.Justify(s.Center), s.Radius(tk.Radius+4), s.BorderWidth(1), s.BorderStyle(s.Dashed), s.BorderColor(tk.Border))
 	area.Children(func() {
 		ui.Text(label).Style(s.FontSize(14), s.TextColor(tk.Foreground))
 	})
@@ -238,7 +238,7 @@ func sideMenu(label string, open *ui.Signal[bool], side components.ContextMenuSi
 	// The official grid is max-w-sm (384) with gap-4: cells of 184×104
 	// (aspect-video), smaller than the other demos' 320×180 trigger.
 	tk := theme.TokensOf()
-	area := ui.Row().Style(s.Width(184), s.Height(104), s.Align(s.Center), s.Justify(s.Center), s.Radius(tk.Radius+2), s.BorderWidth(1), s.BorderStyle(s.Dashed), s.BorderColor(tk.Border))
+	area := ui.Row().Style(s.Width(184), s.Height(103.5), s.Align(s.Center), s.Justify(s.Center), s.Radius(tk.Radius+4), s.BorderWidth(1), s.BorderStyle(s.Dashed), s.BorderColor(tk.Border))
 	area.Children(func() {
 		ui.Text(label).Style(s.FontSize(14), s.TextColor(tk.Foreground))
 	})

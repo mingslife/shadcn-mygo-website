@@ -105,7 +105,7 @@ export function BubblePage() {
         id="demo"
         demo="bubble/demo"
         source={demoSrc}
-        height={420}
+        height={450}
         align="start"
         preview={
           <Thread>

@@ -35,13 +35,23 @@ var groupScroll = ui.NewScrollState()
 
 type photo struct {
 	name, meta string
+	url        string
 	img        ui.ImageSource
 }
 
 var photos = []photo{
-	{name: "workspace.png", meta: "PNG · 820 KB"},
-	{name: "desk-reference.jpg", meta: "JPG · 1.1 MB"},
-	{name: "office-reference.jpg", meta: "JPG · 940 KB"},
+	{
+		name: "workspace.png", meta: "PNG · 820 KB",
+		url: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80",
+	},
+	{
+		name: "desk-reference.jpg", meta: "JPG · 1.1 MB",
+		url: "https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80",
+	},
+	{
+		name: "office-reference.jpg", meta: "JPG · 940 KB",
+		url: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80",
+	},
 }
 
 func init() {
@@ -59,8 +69,6 @@ func Photos() [3]ui.ImageSource {
 	return [3]ui.ImageSource{photos[0].img, photos[1].img, photos[2].img}
 }
 
-var imageGlyph = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>`))
-
 func photoCards(withActions bool) {
 	components.AttachmentGroup(groupScroll, func() {
 		for _, p := range photos {
@@ -69,6 +77,8 @@ func photoCards(withActions bool) {
 			}
 			if withActions {
 				props.Removable = true
+				url := p.url
+				props.OnClick = func() { ui.Current().OpenURL(url) }
 			}
 			// As the docs: the × press is reported but left to the caller,
 			// so the demo keeps every card in place.
@@ -139,16 +149,20 @@ func Sizes() {
 func GroupDemo() {
 	ui.Column().Style(s.Width(384)).Children(func() {
 		components.AttachmentGroup(groupScroll, func() {
-			components.Attachment(components.AttachmentProps{
+			// The docs give each card w-64 (256).
+			card := func(p components.AttachmentProps) {
+				components.Attachment(p).Style(s.Width(256))
+			}
+			card(components.AttachmentProps{
 				Title: "briefing-notes.pdf", Description: "PDF · 1.4 MB", Removable: true,
 			})
-			components.Attachment(components.AttachmentProps{
-				Title: "workspace.png", Description: "PNG · 820 KB", Icon: imageGlyph, Removable: true,
+			card(components.AttachmentProps{
+				Title: "workspace.png", Description: "PNG · 820 KB", Image: photos[0].img, Removable: true,
 			})
-			components.Attachment(components.AttachmentProps{
+			card(components.AttachmentProps{
 				Title: "customers.csv", Description: "CSV · 18 KB", Icon: table, Removable: true,
 			})
-			components.Attachment(components.AttachmentProps{
+			card(components.AttachmentProps{
 				Title: "renderer.tsx", Description: "TSX · 12 KB", Icon: fileCode, Removable: true,
 			})
 		})
@@ -174,7 +188,7 @@ func Trigger() {
 			}
 			return false
 		})
-		components.Dialog(previewOpen, components.DialogProps{Title: "research-summary.pdf"}, func() {
+		components.Dialog(previewOpen, components.DialogProps{Title: "research-summary.pdf", Width: 448}, func() {
 			components.DialogHeader("research-summary.pdf",
 				"The attachment trigger fills the card and opens the dialog, while the actions stay independently clickable above it.")
 		})

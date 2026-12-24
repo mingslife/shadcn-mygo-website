@@ -58,7 +58,7 @@ export function CarouselPage() {
         id="demo"
         demo="carousel/demo"
         source={demoSrc}
-        height={340}
+        height={432}
         preview={
           <div className="flex items-center gap-3">
             <Arrow disabled>‹</Arrow>
@@ -117,7 +117,7 @@ ui.Row().Style(s.Align(s.Center), s.Justify(s.Center), s.Gap(12)).Children(func(
         id="sizes-example"
         demo="carousel/size"
         source={sizeSrc}
-        height={260}
+        height={240}
         preview={
           <div className="flex items-center gap-3">
             <Arrow disabled>‹</Arrow>
@@ -144,7 +144,7 @@ p := components.CarouselProps{Index: index, Width: 336, Height: 172, Visible: 2}
         id="spacing-example"
         demo="carousel/spacing"
         source={sizeSrc}
-        height={220}
+        height={248}
         preview={
           <div className="flex items-center gap-3">
             <Arrow disabled>‹</Arrow>
@@ -203,7 +203,7 @@ p := components.CarouselProps{Index: index, Width: 336, Height: 172, Visible: 2}
         id="api-example"
         demo="carousel/api"
         source={apiSrc}
-        height={380}
+        height={460}
         preview={
           <div className="flex flex-col items-center gap-2">
             <div className="flex items-center gap-3">
@@ -238,7 +238,7 @@ p := components.CarouselProps{Index: index, Width: 336, Height: 172, Visible: 2}
         id="plugins-example"
         demo="carousel/plugin"
         source={pluginSrc}
-        height={340}
+        height={432}
         preview={
           <div className="flex items-center gap-3">
             <Arrow>‹</Arrow>
@@ -258,7 +258,7 @@ p := components.CarouselProps{Index: index, Width: 336, Height: 172, Visible: 2}
         id="rtl-example"
         demo="carousel/rtl"
         source={rtlSrc}
-        height={340}
+        height={432}
         preview={
           <div dir="rtl" className="flex items-center gap-3">
             <Arrow disabled>›</Arrow>

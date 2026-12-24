@@ -17,8 +17,8 @@ var (
 // opens to the left, as the reading goes.
 func RTL() {
 	direction.Provider(direction.RightToLeft, func() {
-		// Room on the left for the submenu, as the docs' wider preview has.
-		ui.Row().Style(s.Width(s.Fill), s.Padding(0, 0, 0, 144)).Children(func() {
+		// The docs' example is just the group; the preview centers it.
+		ui.Row().Style(s.Width(s.Fill), s.Justify(s.Center)).Children(func() {
 			items := []components.ButtonGroupItem{{Kind: components.ButtonGroupGroupItem}, {Kind: components.ButtonGroupGroupItem}, {Kind: components.ButtonGroupGroupItem}}
 			ui.Watch(rtlMenu.Get, func(open, _ bool) {
 				if !open {

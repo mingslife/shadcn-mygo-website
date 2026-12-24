@@ -130,13 +130,13 @@ func BarDemo() {
 			// The header: title block on the left, the two totals as tabs.
 			head := ui.Row().Style(style.Width(style.Fill), style.NoShrink(true), style.BorderColor(tk.Border), style.BorderWidth(0, 0, 1, 0))
 			head.Children(func() {
-				ui.Column().Style(style.Grow(1), style.Justify(style.Center), style.Gap(4), style.Padding(16, 24)).Children(func() {
+				ui.Column().Style(style.Grow(1), style.Justify(style.Center), style.Gap(4), style.Padding(0, 24)).Children(func() {
 					ui.Text("Bar Chart - Interactive").Style(style.FontSize(16), style.FontWeight(500), style.TextColor(tk.Foreground))
 					ui.Text("Showing total visitors for the last 3 months").Style(style.FontSize(14), style.TextColor(tk.MutedForeground))
 				})
 				for i, s := range series {
 					i, s := i, s
-					tab := ui.Column().Style(style.Gap(4), style.Justify(style.Center), style.Padding(16, 32), style.Cursor(style.CursorPointer)).FocusRing(false).Label(s.Label)
+					tab := ui.Column().Style(style.Gap(4), style.Justify(style.Center), style.Padding(24, 32), style.Cursor(style.CursorPointer)).FocusRing(false).Label(s.Label)
 					if i > 0 {
 						tab.Style(style.BorderWidth(0, 0, 0, 1)).Style(style.BorderColor(tk.Border))
 					}
@@ -144,8 +144,8 @@ func BarDemo() {
 						tab.Style(style.Background(theme.Over(tk.Background, tk.Muted.Alpha(0.5))))
 					}
 					tab.Children(func() {
-						ui.Text(s.Label).Style(style.FontSize(12), style.TextColor(tk.MutedForeground))
-						ui.Text(comma(totals[i])).Style(style.FontSize(24), style.FontWeight(700), style.TextColor(tk.Foreground))
+						ui.Text(s.Label).Style(style.FontSize(12), style.FixedLineHeight(16), style.TextColor(tk.MutedForeground))
+						ui.Text(comma(totals[i])).Style(style.FontSize(30), style.FixedLineHeight(30), style.FontWeight(700), style.TextColor(tk.Foreground))
 					})
 					tab.OnClick(func() { activeChart.Set(i) })
 				}

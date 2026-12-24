@@ -1,24 +1,61 @@
 package aspectratio
 
 import (
+	"bytes"
+	_ "embed"
+	"image"
+	"image/color"
+	_ "image/png"
+
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
 )
 
-// photoBox draws the docs' gray photo placeholder: the grayscale avatar on
-// the muted box reads ≈ #d3d3d3 in light mode, darker than the muted token
-// alone; in dark mode the docs brighten it (brightness-20).
-func photoBox(ratio float32) {
-	e := components.AspectRatio(ratio, func() {})
-	e.Style(s.Background(theme.Adaptive(func(t *theme.Tokens) s.Color {
-		if t.Dark {
-			return theme.Over(t.Muted, s.RGBA(255, 255, 255, 0.12))
+// The docs' photo, avatar.vercel.sh/shadcn1, embedded so the WASM demo needs
+// no network.
+//
+//go:embed photo.png
+var photoPNG []byte
+
+var photoLight, photoDark ui.ImageSource
+
+func init() {
+	img, _, err := image.Decode(bytes.NewReader(photoPNG))
+	if err != nil {
+		panic(err)
+	}
+	photoLight = gray(img, 1)
+	// dark:brightness-20
+	photoDark = gray(img, 0.2)
+}
+
+// gray desaturates img and scales its light, as grayscale and brightness.
+func gray(img image.Image, scale float32) ui.ImageSource {
+	b := img.Bounds()
+	out := image.NewRGBA(b)
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			r, g, bl, a := img.At(x, y).RGBA()
+			l := (r*299 + g*587 + bl*114) / 1000 >> 8
+			v := uint8(float32(l)*scale + 0.5)
+			out.SetRGBA(x, y, color.RGBA{R: v, G: v, B: v, A: uint8(a >> 8)})
 		}
-		return theme.Over(t.Muted, t.Foreground.Alpha(0.13))
-	})))
-	_ = e
+	}
+	return ui.NewBitmap(out)
+}
+
+// photoBox draws the docs' grayscale photo, cover-cropped in the ratio box.
+func photoBox(ratio float32) {
+	components.AspectRatio(ratio, func() {
+		ui.Image(func() ui.ImageSource {
+			if ui.Current().Theme().Dark {
+				return photoDark
+			}
+			return photoLight
+		}).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
+	})
 }
 
 func Demo() {
@@ -40,7 +77,7 @@ func RTL() {
 		ui.Column().Style(s.Width(384), s.Gap(8)).Children(func() {
 			photoBox(16.0 / 9.0)
 			ui.Row().Style(s.Width(s.Fill), s.Justify(s.Center)).Children(func() {
-				ui.Text("منظر طبيعي جميل").Style(s.FontSize(14), s.TextColor(theme.TokensOf().MutedForeground))
+				ui.Text("منظر طبيعي جميل").Style(s.FontSize(14), s.FixedLineHeight(20), s.TextColor(theme.TokensOf().MutedForeground))
 			})
 		})
 	})

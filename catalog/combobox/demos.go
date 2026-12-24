@@ -113,6 +113,9 @@ func frameworkBox(b *box, p components.ComboboxProps) {
 	if p.Title == "" {
 		p.Title = "Framework"
 	}
+	if p.Width == 0 {
+		p.Width = 215
+	}
 	components.Combobox(b.value, b.open, b.s, p)
 }
 
@@ -146,7 +149,7 @@ func Groups() {
 	top(func() {
 		components.Combobox(groupsBox.value, groupsBox.open, groupsBox.s, components.ComboboxProps{
 			Groups: timezones, Placeholder: "Select a timezone", Empty: "No timezones found.",
-			Width: 240, Title: "Timezone",
+			Width: 215, Title: "Timezone",
 		})
 	})
 }
@@ -204,7 +207,7 @@ func InputGroup() {
 	top(func() {
 		components.Combobox(inputGrp.value, inputGrp.open, inputGrp.s, components.ComboboxProps{
 			Groups: timezones, Placeholder: "Select a timezone", Empty: "No timezones found.",
-			Width: 240, Title: "Timezone", Addon: globeIcon,
+			Width: 235, Title: "Timezone", Addon: globeIcon,
 		})
 	})
 }

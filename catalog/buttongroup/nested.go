@@ -23,9 +23,9 @@ func Nested() {
 	})
 }
 
-// inputGroup mirrors shadcn's InputGroup: a bordered rounded-lg row holding
-// a borderless input and an inline-end icon addon. The focus ring wraps the
-// whole group, not the inner field.
+// inputGroup mirrors shadcn's InputGroup: a bordered 32-high rounded-lg row
+// holding a borderless input and an inline-end icon addon. The focus ring
+// wraps the whole group, not the inner field.
 func inputGroup() {
 	tk := theme.TokensOf()
 	bg := theme.Adaptive(func(t *theme.Tokens) s.Color {
@@ -34,20 +34,17 @@ func inputGroup() {
 		}
 		return s.Transparent
 	})
-	row := ui.Row().Style(s.Height(36), s.Align(s.Center), s.Justify(s.Center), s.Width(240), s.Radius(tk.Radius), s.BorderWidth(1), s.BorderColor(tk.Input), s.Background(bg))
-	var focused bool
+	row := ui.Row().Style(s.Height(32), s.Align(s.Center), s.Justify(s.Center), s.Width(212), s.Radius(tk.Radius), s.BorderWidth(1), s.BorderColor(tk.Input), s.Background(bg),
+		s.FocusWithin(s.BorderColor(tk.Ring), s.Shadow(s.BoxShadow{Spread: 3, Color: tk.Ring.Alpha(0.5)})))
 	row.Children(func() {
 		// TextInputBase, not components/input: the field must carry no
 		// border or ring of its own inside the group.
 		field := ui.TextInputBase(message).
-			Placeholder("Send a message...").Style(s.Height(34), s.Padding(0, 10, 0, 10), s.FontSize(14), s.TextColor(tk.Foreground), s.Grow(1)).FocusRing(false)
+			Placeholder("Send a message...").Style(s.Height(30), s.Padding(0, 6, 0, 10), s.FontSize(14), s.TextColor(tk.Foreground), s.Grow(1)).FocusRing(false)
 		_ = field
-		addon := ui.Row().Style(s.Padding(0, 8, 0, 8)).Children(func() {
+		addon := ui.Row().Style(s.Padding(0, 3, 0, 3)).Children(func() {
 			ui.Icon(audioLines).Style(s.FontSize(16), s.TextColor(tk.MutedForeground))
 		})
 		components.Tooltip(addon, "Voice Mode")
 	})
-	if focused {
-		row.Style(s.BorderWidth(1), s.BorderColor(tk.Ring)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 0, Blur: 0, Spread: 3, Color: tk.Ring.Alpha(0.5)}))
-	}
 }

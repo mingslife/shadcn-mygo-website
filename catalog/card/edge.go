@@ -28,7 +28,7 @@ func EdgeToEdge() {
 				Children(func() {
 					ui.Column().Style(s.Gap(16), s.Padding(16), s.Width(s.Fill)).Children(func() {
 						for _, p := range terms {
-							ui.Text(p).Style(s.FontSize(14), s.LineHeight(1.6))
+							ui.Text(p).Style(s.FontSize(14), s.LineHeight(1.625))
 						}
 					})
 				})

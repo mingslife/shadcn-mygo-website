@@ -7,7 +7,6 @@ import {
   FileSearch,
   FileText,
   FileWarning,
-  Image as ImageIcon,
   RefreshCw,
   Table,
   X,
@@ -128,9 +127,9 @@ export function AttachmentPage() {
       <DocHeading id="states">States</DocHeading>
       <p>
         Set <code>State</code> to reflect the upload lifecycle:{" "}
-        <code>AttachmentIdle</code> draws a dashed edge, <code>Uploading</code> and{" "}
-        <code>Processing</code> spin in the media box, and <code>Error</code> switches to a
-        destructive treatment.
+        <code>AttachmentIdle</code> draws a dashed edge, <code>Uploading</code> spins in the
+        media box and shimmers the title, <code>Processing</code> shimmers the title while the
+        file is read, and <code>Error</code> switches to a destructive treatment.
       </p>
       <Example
         id="states-example"
@@ -143,7 +142,7 @@ export function AttachmentPage() {
           <div className="flex w-96 flex-col gap-2">
             <PreviewCard dashed title="selected-file.pdf" description="Ready to upload" media={<Clock />} removable />
             <PreviewCard title="design-system.zip" description="Uploading · 64%" media={<Spinner />} removable />
-            <PreviewCard title="market-research.pdf" description="Processing document" media={<Spinner />} removable />
+            <PreviewCard title="market-research.pdf" description="Processing document" media={<FileText />} removable />
             <PreviewCard
               error
               title="financial-model.xlsx"
@@ -192,7 +191,7 @@ export function AttachmentPage() {
         preview={
           <div className="scroll-fade-x scrollbar-none flex w-96 snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-px-1 py-1">
             <PreviewCard className="w-64 shrink-0 snap-start" title="briefing-notes.pdf" description="PDF · 1.4 MB" media={<FileText />} removable />
-            <PreviewCard className="w-64 shrink-0 snap-start" title="workspace.png" description="PNG · 820 KB" media={<ImageIcon />} removable />
+            <PreviewCard className="w-64 shrink-0 snap-start" title="workspace.png" description="PNG · 820 KB" media={<img src={photos[0].src} alt="" className="size-full object-cover" />} removable />
             <PreviewCard className="w-64 shrink-0 snap-start" title="customers.csv" description="CSV · 18 KB" media={<Table />} removable />
             <PreviewCard className="w-64 shrink-0 snap-start" title="renderer.tsx" description="TSX · 12 KB" media={<FileCode />} removable />
           </div>
@@ -238,6 +237,8 @@ export function AttachmentPage() {
           ["Vertical", "bool", "false"],
           ["Removable", "bool", "false"],
           ["Actions", "func()", "nil"],
+          ["OnClick", "func()", "nil"],
+          ["OnRemove", "func()", "nil"],
         ]}
       />
       <h3>AttachmentAction</h3>

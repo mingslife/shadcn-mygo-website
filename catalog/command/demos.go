@@ -56,7 +56,7 @@ var enLabels = labels{
 }
 
 func heroMenu(s *components.CommandState, t labels, width float32) {
-	components.Command(s, components.CommandProps{Placeholder: t.placeholder, Width: width}, func() {
+	components.Command(s, components.CommandProps{Placeholder: t.placeholder, Width: width, Bordered: true}, func() {
 		components.CommandEmpty(t.empty)
 		components.CommandGroup(t.suggestions, func() {
 			components.CommandItem(t.calendar, components.CommandItemProps{Icon: calendarIcon})

@@ -106,11 +106,11 @@ components.Badge("Badge", components.BadgeProps{})
           source: demoSrc,
           preview: (
             <div className="flex flex-wrap gap-2">
-              <B variant="secondary" className="pl-1">
+              <B variant="secondary" className="pl-1.5">
                 <BadgeCheck />
                 Verified
               </B>
-              <B variant="outline" className="pr-1">
+              <B variant="outline" className="pr-1.5">
                 Bookmark
                 <Bookmark />
               </B>
@@ -130,11 +130,11 @@ components.Badge("Badge", components.BadgeProps{})
           source: demoSrc,
           preview: (
             <div className="flex flex-wrap gap-2">
-              <B variant="destructive" className="pl-1">
+              <B variant="destructive" className="pl-1.5">
                 <LoaderCircle className="animate-spin" />
                 Deleting
               </B>
-              <B variant="secondary" className="pr-1">
+              <B variant="secondary" className="pr-1.5">
                 Generating
                 <LoaderCircle className="animate-spin" />
               </B>
@@ -152,7 +152,7 @@ components.Badge("Badge", components.BadgeProps{})
           demo: "badge/link",
           source: demoSrc,
           preview: (
-            <B href="#link" className="pr-1">
+            <B href="#link" className="pr-1.5">
               Open Link
               <ArrowUpRight />
             </B>
@@ -195,11 +195,11 @@ components.Badge("Badge", components.BadgeProps{})
               <B variant="secondary">ثانوي</B>
               <B variant="destructive">مدمر</B>
               <B variant="outline">مخطط</B>
-              <B variant="secondary" className="pl-1">
+              <B variant="secondary" className="pl-1.5">
                 <BadgeCheck />
                 متحقق
               </B>
-              <B variant="outline" className="pr-1">
+              <B variant="outline" className="pr-1.5">
                 إشارة مرجعية
                 <Bookmark />
               </B>

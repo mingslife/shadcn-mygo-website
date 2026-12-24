@@ -228,17 +228,27 @@ func renderTreeItem(it treeItem) {
 		})
 		return
 	}
-	b := components.Button(it.name, components.ButtonProps{
-		Variant: components.ButtonLink, Size: components.ButtonSizeSM,
-		Icon: fileIcon, Title: it.name,
+	// The docs' variant=link size=sm leaf with text-foreground: icon and
+	// label both foreground, underlined on hover, no button padding.
+	hovered := ui.NewSignal(false)
+	b := ui.ButtonBase().Style(
+		s.Width(s.Fill), s.Height(28), s.Gap(8),
+		s.PaddingStart(6), s.PaddingEnd(10),
+		s.Radius(tk.Radius-2), s.Align(s.Center), s.Justify(s.Start),
+		s.Cursor(s.CursorPointer), s.Background(s.Transparent),
+		s.FontSize(12.8), s.FontWeight(500), s.TextColor(tk.Foreground),
+	).FocusRing(false).Label(it.name)
+	b.Children(func() {
+		ui.Icon(fileIcon).Style(s.FontSize(14), s.TextColor(tk.Foreground))
+		ui.Text(it.name).Style(s.SingleLine(true), s.FontSize(12.8), s.TextColor(tk.Foreground), s.UnderlineOffset(4), s.Underline(hovered))
 	})
-	b.Style(s.Width(s.Fill)).Style(s.Justify(s.Start)).Style(s.TextColor(tk.Foreground))
+	b.OnHover(hovered.Set)
 }
 
 // FileTree nests collapsibles into an explorer, as the AI file tree.
 func FileTree() {
 	ui.Column().Style(s.Width(256)).Children(func() {
-		components.CardWith(components.CardProps{Small: true}, func() {
+		card := components.CardWith(components.CardProps{Small: true}, func() {
 			ui.Column().Style(s.Padding(0, 12, 0, 12)).Children(func() {
 				components.Tabs(treeTabSel, []string{"Explorer", "Outline"})
 			})
@@ -250,6 +260,8 @@ func FileTree() {
 				})
 			})
 		})
+		// Card className gap-2 (8), tighter than the sm card's default 12.
+		card.Style(s.Gap(8))
 	})
 }
 
