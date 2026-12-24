@@ -44,7 +44,7 @@ export function ContextMenuPage() {
         id="demo"
         demo="context-menu/demo"
         source={demoSrc}
-        height={420}
+        height={580}
         scroll
         preview={<Trigger />}
       />
@@ -97,11 +97,11 @@ components.ContextMenu(target, open, components.ContextMenuProps{}, func() {
       <p>
         Add a <code>Shortcut</code> to show keyboard hints.
       </p>
-      <Example id="shortcuts-example" demo="context-menu/shortcuts" source={demoSrc} height={320} scroll preview={<Trigger />} />
+      <Example id="shortcuts-example" demo="context-menu/shortcuts" source={demoSrc} height={360} scroll preview={<Trigger />} />
 
       <DocHeading id="groups">Groups</DocHeading>
       <p>Group related actions and separate them with dividers.</p>
-      <Example id="groups-example" demo="context-menu/groups" source={demoSrc} height={420} scroll preview={<Trigger />} />
+      <Example id="groups-example" demo="context-menu/groups" source={demoSrc} height={700} scroll preview={<Trigger />} />
 
       <DocHeading id="icons">Icons</DocHeading>
       <p>Combine icons with labels for quick scanning.</p>
@@ -117,7 +117,7 @@ components.ContextMenu(target, open, components.ContextMenuProps{}, func() {
       <p>
         Use <code>ContextMenuRadioItem</code> for exclusive choices.
       </p>
-      <Example id="radio-example" demo="context-menu/radio" source={demoSrc} height={360} scroll preview={<Trigger />} />
+      <Example id="radio-example" demo="context-menu/radio" source={demoSrc} height={430} scroll preview={<Trigger />} />
 
       <DocHeading id="destructive">Destructive</DocHeading>
       <p>
@@ -155,7 +155,7 @@ components.ContextMenu(target, open, components.ContextMenuProps{}, func() {
         id="rtl-example"
         demo="context-menu/rtl"
         source={demoSrc}
-        height={420}
+        height={460}
         scroll
         preview={<Trigger label="انقر بزر الماوس الأيمن هنا" rtl />}
       />
