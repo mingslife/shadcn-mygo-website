@@ -48,15 +48,18 @@
     <script src="/mygo/wasm_exec.js"></script>
     <script>
       const params = new URLSearchParams(location.search)
-      const demo = params.get("demo") || ""
+      const initial = params.get("demo") || ""
       // MyGo's canvas cancels every wheel event, which traps the docs page's scrolling over
       // demos with nothing to scroll; stopping it before the canvas lets the browser chain the
-      // scroll to the page. scroll=1 keeps the wheel for demos with scrollable content.
-      if (params.get("scroll") !== "1") {
-        addEventListener("wheel", (e) => e.stopImmediatePropagation(), { capture: true, passive: true })
-      }
-      const go = new Go()
-      go.argv = ["catalog", demo]
+      // scroll to the page. scroll=1 (or a demo with scrollable content) keeps the wheel.
+      let scrollInside = params.get("scroll") === "1"
+      addEventListener(
+        "wheel",
+        (e) => {
+          if (!scrollInside) e.stopImmediatePropagation()
+        },
+        { capture: true, passive: true }
+      )
       const showError = (text) => {
         const p = document.createElement("p")
         p.className = "error"
@@ -80,9 +83,10 @@
           return null
         }
       })()
-      // Compiled in the docs page's realm so every demo frame, including those mounted after a
-      // client-side navigation, instantiates one shared module instead of compiling the wasm each;
-      // a fetch started in this frame would also be aborted when the frame unmounts mid-compile.
+      const go = new Go()
+      // Compiled in the docs page's realm so every preview frame shares one compiled module
+      // instead of compiling the wasm each; a fetch started in this frame would also be aborted
+      // when the frame unmounts mid-compile.
       const shared = () => {
         const cache = (host.__mygoModules ??= {})
         cache[url] ??= host.WebAssembly.compileStreaming(host.fetch(url)).catch((e) => {
@@ -99,10 +103,65 @@
         document.fonts.load('400 14px "Geist Variable"'),
         document.fonts.load('500 16px "Geist Variable"'),
       ]).catch(() => {})
-      Promise.all([host ? shared().catch(local) : local(), fontsReady])
-        .then(([instance]) => go.run(instance))
-        .then(() => showError(`The demo "${demo}" stopped. The browser console has the reason.`))
-        .catch((e) => showError("The preview did not load: " + e))
+      const post = (type, extra = {}) => {
+        if (parent !== window) {
+          parent.postMessage({ source: "mygo-preview", type, ...extra }, location.origin)
+        }
+      }
+      let starting = false
+      let booted = false
+      let currentDemo = ""
+      let wantedDemo = ""
+      const start = (demo) => {
+        if (!demo || starting) return
+        starting = true
+        currentDemo = demo
+        go.argv = ["catalog", demo]
+        Promise.all([host ? shared().catch(local) : local(), fontsReady])
+          .then(([instance]) => go.run(instance))
+          .then(() => showError(`The demo "${demo}" stopped. The browser console has the reason.`))
+          .catch((e) => {
+            starting = false
+            showError("The preview did not load: " + e)
+            post("error")
+          })
+      }
+      // The catalog runs one Go runtime for many demos: the pooled frames keep their instance
+      // alive and switch demos in place, so the browser only ever holds a handful of wasm
+      // memories instead of one per example and navigation.
+      window.__mygoShown = (name) => post("shown", { demo: name })
+      window.__mygoBooted = () => {
+        booted = true
+        const next = wantedDemo
+        wantedDemo = ""
+        post("booted")
+        if (next && next !== currentDemo) {
+          currentDemo = next
+          setTimeout(() => window.mygoSetDemo?.(next), 0)
+        }
+      }
+      addEventListener("message", (e) => {
+        if (e.source !== parent || e.origin !== location.origin) return
+        const data = e.data
+        if (!data || data.source !== "mygo-preview" || data.type !== "demo") return
+        scrollInside = !!data.scroll
+        const name = String(data.demo || "")
+        if (!name) return
+        if (!starting) {
+          start(name)
+          return
+        }
+        if (!booted) {
+          wantedDemo = name
+          return
+        }
+        if (name !== currentDemo) {
+          currentDemo = name
+          window.mygoSetDemo?.(name)
+        }
+      })
+      if (initial) start(initial)
+      else post("ready")
     </script>
   </body>
 </html>
