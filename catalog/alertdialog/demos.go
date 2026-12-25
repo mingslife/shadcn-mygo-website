@@ -8,9 +8,14 @@ import (
 )
 
 var (
-	demoOpen, basicOpen, smallOpen      = ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)
-	mediaOpen, smallMediaOpen           = ui.NewSignal(false), ui.NewSignal(false)
-	destructiveOpen, rtlOpen, rtlSmOpen = ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)
+	demoOpen        = ui.NewSignal(false)
+	basicOpen       = ui.NewSignal(false)
+	smallOpen       = ui.NewSignal(false)
+	mediaOpen       = ui.NewSignal(false)
+	smallMediaOpen  = ui.NewSignal(false)
+	destructiveOpen = ui.NewSignal(false)
+	rtlOpen         = ui.NewSignal(false)
+	rtlSmOpen       = ui.NewSignal(false)
 )
 
 var circleFadingPlus = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 1 7.38 16.75"/><path d="M12 8v8"/><path d="M8 12h8"/><path d="M2.5 8.875a10 10 0 0 0-.5 3"/><path d="M2.83 16a10 10 0 0 0 2.43 3.4"/><path d="M4.636 5.235a10 10 0 0 1 .891-.857"/><path d="M8.644 21.42a10 10 0 0 0 7.631-.38"/></svg>`))

@@ -1,7 +1,9 @@
 import * as React from "react"
 import { CodeBlock } from "@/components/code-block"
+import { useDocsTitle } from "@/components/docs-page"
 import { usePreviewSlot } from "@/components/preview-pool"
 import { Button } from "@/components/ui/button"
+import { requiresExampleSource, resolveExampleSource } from "@/lib/example-source"
 import { cn } from "@/lib/utils"
 
 // Whether the Go WASM build exists (pnpm build:wasm). Until it does, examples
@@ -74,10 +76,25 @@ export function Example({
   className?: string
 }) {
   const [codeVisible, setCodeVisible] = React.useState(false)
+  const [examples, setExamples] = React.useState<Readonly<Record<string, string>>>()
+  const [sourceError, setSourceError] = React.useState(false)
+  const page = useDocsTitle()
+  const needsExampleSource = requiresExampleSource(page, demo, source)
+  React.useEffect(() => {
+    if (!needsExampleSource) return
+    let active = true
+    import("@catalog/example-sources.json")
+      .then(({ default: data }) => { if (active) setExamples(data) })
+      .catch(() => { if (active) setSourceError(true) })
+    return () => { active = false }
+  }, [needsExampleSource])
+  const displaySource = !needsExampleSource ? source : examples
+    ? resolveExampleSource(page, demo, source, examples) ?? "// Example source is unavailable."
+    : sourceError ? "// Example source is unavailable." : "// Loading example source..."
   const ready = useWasmReady()
   const [previewRef, nearViewport] = useNearViewport<HTMLDivElement>()
   usePreviewSlot(demo, scroll, !source, previewRef, ready && nearViewport)
-  const teaser = (source ?? "").split("\n").slice(0, 3).join("\n")
+  const teaser = (displaySource ?? "").split("\n").slice(0, 3).join("\n")
   return (
     <div
       id={id}
@@ -106,7 +123,7 @@ export function Example({
           className="relative overflow-hidden [&_[data-rehype-pretty-code-figure]]:m-0! [&_[data-rehype-pretty-code-figure]]:rounded-t-none [&_[data-rehype-pretty-code-figure]]:border-t [&_[data-slot=copy-button]]:right-4 [&_pre]:max-h-72"
         >
           {codeVisible ? (
-            <CodeBlock code={source} lang="go" />
+            <CodeBlock code={displaySource ?? ""} lang="go" />
           ) : (
             <div className="relative">
               <CodeBlock code={teaser} lang="go" className="[&_[data-slot=copy-button]]:hidden [&_pre]:overflow-hidden" />

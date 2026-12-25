@@ -11,8 +11,13 @@ import (
 )
 
 var (
-	demoIndex, sizeIndex, spacingIndex, orientationIndex = ui.NewSignal(0), ui.NewSignal(0), ui.NewSignal(0), ui.NewSignal(0)
-	apiIndex, pluginIndex, rtlIndex                      = ui.NewSignal(0), ui.NewSignal(0), ui.NewSignal(0)
+	demoIndex        = ui.NewSignal(0)
+	sizeIndex        = ui.NewSignal(0)
+	spacingIndex     = ui.NewSignal(0)
+	orientationIndex = ui.NewSignal(0)
+	apiIndex         = ui.NewSignal(0)
+	pluginIndex      = ui.NewSignal(0)
+	rtlIndex         = ui.NewSignal(0)
 )
 
 // Demo is the docs' five numbered cards with the round arrows either side.

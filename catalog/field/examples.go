@@ -10,17 +10,25 @@ import (
 )
 
 var (
-	username, password, feedback, department = ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal("")
-	street, city, zip                        = ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal("")
-	low, high                                = ui.NewSignal(200.0), ui.NewSignal(800.0)
-	desktop                                  = [4]*ui.Signal[bool]{ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)}
-	syncFolders                              = ui.NewSignal(true)
-	plan                                     = ui.NewSignal("monthly")
-	environment                              = ui.NewSignal("kubernetes")
-	twoFactor                                = ui.NewSignal(false)
-	responses                                = ui.NewSignal(true)
-	pushTasks, emailTasks                    = ui.NewSignal(false), ui.NewSignal(false)
-	profileName, profileResult               = ui.NewSignal(""), ui.NewSignal("")
+	username      = ui.NewSignal("")
+	password      = ui.NewSignal("")
+	feedback      = ui.NewSignal("")
+	department    = ui.NewSignal("")
+	street        = ui.NewSignal("")
+	city          = ui.NewSignal("")
+	zip           = ui.NewSignal("")
+	low           = ui.NewSignal(200.0)
+	high          = ui.NewSignal(800.0)
+	desktop       = [4]*ui.Signal[bool]{ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)}
+	syncFolders   = ui.NewSignal(true)
+	plan          = ui.NewSignal("monthly")
+	environment   = ui.NewSignal("kubernetes")
+	twoFactor     = ui.NewSignal(false)
+	responses     = ui.NewSignal(true)
+	pushTasks     = ui.NewSignal(false)
+	emailTasks    = ui.NewSignal(false)
+	profileName   = ui.NewSignal("")
+	profileResult = ui.NewSignal("")
 )
 
 func Input() {
