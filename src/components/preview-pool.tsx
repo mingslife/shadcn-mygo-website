@@ -8,9 +8,8 @@ import * as React from "react"
 //
 // Instead a fixed pool of iframes lives for the whole session. Each frame boots
 // its Go runtime once and then switches demos in place through the catalog's
-// JS bridge. Visible examples lease a pooled frame; the coordinator pins it
-// over the example's preview slot with fixed positioning so frames are never
-// reparented (which would reload them).
+// JS bridge. The pool scrolls with the document, so frames never need to
+// chase the scroll position or be reparented (which would reload them).
 
 const MAX_RUNNERS = 6
 const MESSAGE_SOURCE = "mygo-preview"
@@ -61,6 +60,8 @@ const runners: Runner[] = Array.from({ length: MAX_RUNNERS }, (_, index) => ({
 }))
 const waiting: Slot[] = []
 let frameRequest = 0
+let layer: HTMLDivElement | null = null
+let observer: ResizeObserver | null = null
 
 function send(runner: Runner, slot: Slot) {
   const target = runner.frame?.contentWindow
@@ -86,8 +87,7 @@ function sync(runner: Runner) {
   }
   frame.style.display = "block"
   frame.title = slot.demo
-  // The card clips its preview with rounded-2xl overflow-hidden; a fixed
-  // frame is outside that clip, so match the card's inner corner radius.
+  // The frame is outside the card's clip, so match its inner corner radius.
   const radius = (slot.radius ||= slotRadius(slot))
   frame.style.borderRadius = radius
   send(runner, slot)
@@ -97,27 +97,28 @@ function sync(runner: Runner) {
   frame.tabIndex = ready ? 0 : -1
 }
 
-// Follows the slot's rectangle while any frame is leased.
+// Both rectangles move together on scroll. Read all layout before writing
+// frame styles, including when a code block changes the height of the page.
 function place() {
-  frameRequest = 0
-  let active = false
+  if (!layer) return
+  const origin = layer.getBoundingClientRect()
+  const placements = []
   for (const runner of runners) {
     const slot = runner.slot
     const frame = runner.frame
     if (!slot || !frame) continue
-    active = true
-    const rect = slot.el.getBoundingClientRect()
-    frame.style.left = `${rect.left}px`
-    frame.style.top = `${rect.top}px`
-    const radius = slot.radius || (slot.radius = slotRadius(slot))
-    if (frame.style.borderRadius !== radius) frame.style.borderRadius = radius
+    placements.push({ slot, frame, rect: slot.el.getBoundingClientRect() })
+  }
+  for (const { slot, frame, rect } of placements) {
+    frame.style.left = `${rect.left - origin.left}px`
+    frame.style.top = `${rect.top - origin.top}px`
     if (slot.layout) {
       const { width, height, scale } = slot.layout
       frame.style.width = `${width}px`
       frame.style.height = `${height}px`
       frame.style.transform = scale !== 1 ? `scale(${scale})` : ""
       frame.style.transformOrigin = "top left"
-      // A fixed frame escapes the box's overflow-hidden, so crop the scaled
+      // A pooled frame escapes the box's overflow-hidden, so crop the scaled
       // overflow as the box does (the home showcase on narrow screens).
       const overflowX = Math.max(0, width * scale - rect.width)
       const overflowY = Math.max(0, height * scale - rect.height)
@@ -129,14 +130,17 @@ function place() {
       frame.style.clipPath = ""
     }
   }
-  if (active) frameRequest = requestAnimationFrame(place)
 }
 
-function ensureLoop() {
-  if (!frameRequest) frameRequest = requestAnimationFrame(place)
+function schedulePlacement() {
+  if (frameRequest) return
+  frameRequest = requestAnimationFrame(() => {
+    frameRequest = 0
+    place()
+  })
 }
 
-// The preview slot sits inside the example card's 1px border; a fixed frame is
+// The preview slot sits inside the example card's 1px border; a pooled frame is
 // outside the card's overflow-hidden clip, so match the card's inner corner
 // radius exactly (not a hardcoded value: the site's rounded-2xl is 18px, and a
 // radius a few pixels off leaves a faint second arc at the corner).
@@ -159,7 +163,8 @@ function attach(slot: Slot, runner: Runner) {
   slot.waiting = false
   runner.slot = slot
   sync(runner)
-  ensureLoop()
+  observer?.observe(slot.el)
+  schedulePlacement()
 }
 
 function drain() {
@@ -197,6 +202,7 @@ function removeSlot(slot: Slot) {
   }
   const runner = slot.runner
   if (runner) {
+    observer?.unobserve(slot.el)
     slot.runner = null
     runner.slot = null
     sync(runner)
@@ -236,12 +242,32 @@ export function usePreviewSlot(
     const slot = slotRef.current
     if (!slot || slot.layout === layout) return
     slot.layout = layout
-    ensureLoop()
+    schedulePlacement()
   }, [layout])
 }
 
 // The persistent frame layer, mounted once beside the app's routes.
 export function PreviewLayer() {
+  const layerRef = React.useRef<HTMLDivElement>(null)
+  React.useLayoutEffect(() => {
+    layer = layerRef.current
+    if (!layer) return
+    observer = new ResizeObserver(place)
+    observer.observe(layer)
+    for (const { slot } of runners) {
+      if (slot) observer.observe(slot.el)
+    }
+    window.addEventListener("resize", schedulePlacement)
+    return () => {
+      window.removeEventListener("resize", schedulePlacement)
+      observer?.disconnect()
+      observer = null
+      layer = null
+      cancelAnimationFrame(frameRequest)
+      frameRequest = 0
+    }
+  }, [])
+
   React.useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return
@@ -268,10 +294,7 @@ export function PreviewLayer() {
         const slot = runner.slot
         if (slot) {
           slot.failed = true
-          slot.runner = null
-          runner.slot = null
-          sync(runner)
-          drain()
+          removeSlot(slot)
         }
       }
     }
@@ -280,7 +303,7 @@ export function PreviewLayer() {
   }, [])
 
   return (
-    <div data-slot="preview-layer" className="pointer-events-none fixed inset-0 z-20">
+    <div ref={layerRef} data-slot="preview-layer" className="pointer-events-none absolute inset-0 z-20 overflow-clip">
       {runners.map((runner) => (
         <iframe
           key={runner.index}
@@ -292,7 +315,7 @@ export function PreviewLayer() {
           tabIndex={-1}
           onLoad={() => markReady(runner)}
           style={{
-            position: "fixed",
+            position: "absolute",
             display: "none",
             border: 0,
             background: "var(--background)",
