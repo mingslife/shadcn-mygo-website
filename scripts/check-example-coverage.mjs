@@ -10,7 +10,7 @@ const pages = [
   "badge", "breadcrumb", "bubble", "button", "button-group", "calendar", "card",
   "carousel", "chart", "checkbox", "code-block", "collapsible", "combobox",
   "command", "context-menu", "data-table", "date-picker", "dialog", "direction",
-  "drawer", "dropdown-menu", "empty", "field",
+  "drawer", "dropdown-menu", "empty", "field", "hover-card", "input", "input-group", "input-otp",
 ]
 
 function literal(node) {

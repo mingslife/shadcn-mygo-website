@@ -37,6 +37,10 @@ import (
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/dropdownmenu"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/empty"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/field"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/hovercard"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/input"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/inputgroup"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/inputotp"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 )
 

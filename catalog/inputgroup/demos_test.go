@@ -45,6 +45,20 @@ func TestCustomExampleAcceptsInput(t *testing.T) {
 	}
 }
 
+func TestButtonCopyFieldIsReadOnly(t *testing.T) {
+	btnQueryURL.Set("")
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() { Button() })
+	}, float32(700), float32(400))
+	tt.Key(0, ui.KeyTab)
+	tt.Type("changed")
+	tt.Frame()
+	if got := btnQueryURL.Get(); got != "" {
+		t.Fatalf("read-only copy field changed: %q", got)
+	}
+}
+
 func TestFieldLabelFocusesGroupControl(t *testing.T) {
 	startQuery.Set("")
 	tt := ui.NewTester(func() {

@@ -18,26 +18,30 @@ var infoIcon = svg(`<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d
 
 // per-demo state
 var (
-	demoKey               = ui.NewSignal("")
-	basicText             = ui.NewSignal("")
-	username              = ui.NewSignal("")
-	groupName, groupEmail = ui.NewSignal(""), ui.NewSignal("")
-	disabledEmail         = ui.NewSignal("")
-	invalidText           = ui.NewSignal("")
-	picture               = ui.NewSignal("")
-	inlineQuery           = ui.NewSignal("")
-	firstName, lastName   = ui.NewSignal(""), ui.NewSignal("")
-	requiredText          = ui.NewSignal("")
-	webhook               = ui.NewSignal("")
-	groupURL              = ui.NewSignal("")
-	bgQuery               = ui.NewSignal("")
-	formName, formEmail   = ui.NewSignal(""), ui.NewSignal("")
-	formPhone, formAddr   = ui.NewSignal(""), ui.NewSignal("")
-	formCountry           = ui.NewSignal("us")
-	formMessage           = ui.NewSignal("")
-	groupMessage          = ui.NewSignal("")
-	rtlKey                = ui.NewSignal("")
-	rtlLanguage           = ui.NewSignal("Arabic (العربية)")
+	demoKey       = ui.NewSignal("")
+	basicText     = ui.NewSignal("")
+	username      = ui.NewSignal("")
+	groupName     = ui.NewSignal("")
+	groupEmail    = ui.NewSignal("")
+	disabledEmail = ui.NewSignal("")
+	invalidText   = ui.NewSignal("")
+	picture       = ui.NewSignal("")
+	inlineQuery   = ui.NewSignal("")
+	firstName     = ui.NewSignal("")
+	lastName      = ui.NewSignal("")
+	requiredText  = ui.NewSignal("")
+	webhook       = ui.NewSignal("")
+	groupURL      = ui.NewSignal("")
+	bgQuery       = ui.NewSignal("")
+	formName      = ui.NewSignal("")
+	formEmail     = ui.NewSignal("")
+	formPhone     = ui.NewSignal("")
+	formAddr      = ui.NewSignal("")
+	formCountry   = ui.NewSignal("us")
+	formMessage   = ui.NewSignal("")
+	groupMessage  = ui.NewSignal("")
+	rtlKey        = ui.NewSignal("")
+	rtlLanguage   = ui.NewSignal("Arabic (العربية)")
 )
 
 func previewWidth(maxWidth float32) float32 {
@@ -110,12 +114,13 @@ func Disabled() {
 }
 
 func Invalid() {
-	components.Field(components.FieldProps{
-		Label: "Invalid Input",
-		Error: "This field contains validation errors.",
-	}, func() ui.Element {
-		return inputui.Input(invalidText, inputui.Props{Placeholder: "Error", Invalid: true}).Style(s.Width(previewWidth(320)))
-	}).Style(s.Width(previewWidth(320)))
+	ui.Column().Style(s.Width(previewWidth(320)), s.Gap(8)).Children(func() {
+		lbl := components.FieldLabel("Invalid Input", false).Style(s.TextColor(theme.TokensOf().Destructive))
+		ctrl := inputui.Input(invalidText, inputui.Props{Placeholder: "Error", Invalid: true}).Style(s.Width(s.Fill))
+		desc := components.FieldDescription("This field contains validation errors.", false)
+		label.For(lbl, ctrl)
+		ctrl.DescribedBy(desc)
+	})
 }
 
 func File() {
@@ -135,7 +140,7 @@ func Inline() {
 }
 
 func Grid() {
-	ui.Row().Style(s.Width(previewWidth(384)), s.Gap(16)).Children(func() {
+	ui.Row().Style(s.Width(previewWidth(384)), s.Gap(20)).Children(func() {
 		ui.Column().Style(s.Grow(1)).Children(func() {
 			components.Field(components.FieldProps{Label: "First Name"}, func() ui.Element {
 				return inputui.Input(firstName, inputui.Props{Placeholder: "Jordan"})
@@ -202,7 +207,7 @@ func ButtonGroup() {
 func Form() {
 	ui.Column().Style(s.Width(previewWidth(384))).Children(func() {
 		components.FieldGroup(func() {
-			components.Field(components.FieldProps{Label: "Name", Required: true}, func() ui.Element {
+			components.Field(components.FieldProps{Label: "Name"}, func() ui.Element {
 				return inputui.Input(formName, inputui.Props{Placeholder: "Evil Rabbit"})
 			})
 			components.Field(components.FieldProps{

@@ -85,11 +85,17 @@ func Slider() {
 			x0 := r.X + knobWidth/2 + max(0, r.W-knobWidth)*start
 			x1 := r.X + knobWidth/2 + max(0, r.W-knobWidth)*end
 			y := r.Y + r.H/2
+			track := ui.Rect{X: r.X, Y: y - 2, W: r.W, H: 4}
+			p.Fill(track, tk.Muted, 2)
+			if x1 > x0 {
+				p.Fill(ui.Rect{X: x0, Y: track.Y, W: x1 - x0, H: track.H}, tk.Primary, 2)
+			}
 			for _, x := range []float32{x0, x1} {
 				thumb := ui.Rect{X: x - 8, Y: y - 8, W: 16, H: 16}
 				if focused.Get() {
 					p.FocusRing(ui.Rect{X: thumb.X - 1, Y: thumb.Y - 1, W: 18, H: 18}, 999)
 				}
+				p.Fill(thumb, s.RGB(255, 255, 255), 8)
 				p.Border(thumb, tk.Primary, 1.5, 8)
 			}
 		})

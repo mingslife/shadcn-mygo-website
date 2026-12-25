@@ -22,7 +22,8 @@ var targets = []string{
 	"avatar", "badge", "breadcrumb", "bubble", "button", "buttongroup",
 	"calendar", "card", "carousel", "chart", "checkbox", "codeblock",
 	"collapsible", "combobox", "command", "contextmenu", "datatable",
-	"datepicker", "dialog", "direction", "drawer", "dropdownmenu", "empty", "field",
+	"datepicker", "dialog", "direction", "drawer", "dropdownmenu", "empty", "field", "hovercard",
+	"input", "inputgroup", "inputotp",
 }
 
 type entry struct {

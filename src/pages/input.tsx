@@ -1,15 +1,9 @@
+import { useState } from "react"
 import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
 import demoSrc from "@catalog/input/demos.go?raw"
-
-// Show the relevant example instead of repeating the entire catalog file.
-function exampleSource(name: string) {
-  const start = demoSrc.indexOf(`func ${name}(`)
-  const end = demoSrc.indexOf("\nfunc ", start + 1)
-  return start < 0 ? demoSrc : `// Excerpt from catalog/input/demos.go\n${demoSrc.slice(start, end < 0 ? undefined : end).trim()}`
-}
 
 const toc: TocItem[] = [
   ["installation", "Installation"],
@@ -42,6 +36,7 @@ function FieldPreview({
   disabled = false,
   invalid = false,
   required = false,
+  wide = false,
 }: {
   label: string
   placeholder: string
@@ -50,10 +45,11 @@ function FieldPreview({
   disabled?: boolean
   invalid?: boolean
   required?: boolean
+  wide?: boolean
 }) {
   return (
-    <div className={`flex w-full max-w-xs flex-col gap-1.5 ${disabled ? "opacity-60" : ""}`}>
-      <span className="text-sm font-medium">
+    <div className={`flex w-full ${wide ? "" : "max-w-xs"} flex-col gap-2 ${disabled ? "opacity-50" : ""}`}>
+      <span className={`text-sm font-medium leading-snug ${invalid ? "text-destructive" : ""}`}>
         {label}
         {required && <span className="text-destructive"> *</span>}
       </span>
@@ -61,11 +57,36 @@ function FieldPreview({
         type={type}
         placeholder={placeholder}
         disabled={disabled}
-        className={`${inputCls} ${invalid ? "border-destructive ring-[3px] ring-destructive/20" : ""}`}
+        required={required}
+        aria-invalid={invalid || undefined}
+        className={`${inputCls} ${disabled ? "bg-input/50" : ""} ${invalid ? "border-destructive ring-[3px] ring-destructive/20" : ""}`}
       />
       {description && (
-        <span className={`text-[13px] ${invalid ? "text-destructive" : "text-muted-foreground"}`}>{description}</span>
+        <span className="text-sm text-muted-foreground">{description}</span>
       )}
+    </div>
+  )
+}
+
+function RTLPreview() {
+  const [language, setLanguage] = useState<"ar" | "en" | "he">("ar")
+  const [label, description] = {
+    ar: ["مفتاح API", "مفتاح API الخاص بك مشفر ومخزن بأمان."],
+    en: ["API Key", "Your API key is encrypted and stored securely."],
+    he: ["מפתח API", "מפתח ה-API שלך מוצפן ונשמר בצורה מאובטחת."],
+  }[language]
+  return (
+    <div className="absolute inset-0 flex flex-col">
+      <div className="flex h-16 shrink-0 items-center border-b px-4">
+        <select aria-label="Language" value={language} onChange={(event) => setLanguage(event.target.value as "ar" | "en" | "he")} className="h-8 w-36 rounded-lg border bg-background px-2 text-sm">
+          <option value="en">English</option>
+          <option value="ar">Arabic (العربية)</option>
+          <option value="he">Hebrew (עברית)</option>
+        </select>
+      </div>
+      <div dir={language === "en" ? "ltr" : "rtl"} className="flex flex-1 items-center justify-center px-5">
+        <FieldPreview label={label} type="password" placeholder="sk-..." description={description} />
+      </div>
     </div>
   )
 }
@@ -82,7 +103,7 @@ export function InputPage() {
       <Example
         id="demo"
         demo="input/demo"
-        source={exampleSource("Demo")}
+        source={demoSrc}
         height={200}
         preview={
           <FieldPreview
@@ -98,7 +119,10 @@ export function InputPage() {
       <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
 
       <DocHeading id="usage">Usage</DocHeading>
-      <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components/input"`} />
+      <CodeBlock lang="go" code={`import (
+    "github.com/egoist/mygo/ui"
+    "github.com/mingslife/shadcn-mygo/components/input"
+)`} />
       <CodeBlock
         lang="go"
         code={`value := ui.NewSignal("")
@@ -109,7 +133,7 @@ input.Input(value, input.Props{})`}
       <Example
         id="basic-example"
         demo="input/basic"
-        source={exampleSource("Basic")}
+        source={demoSrc}
         height={140}
         preview={<input placeholder="Enter text" className={`${inputCls} max-w-xs`} />}
       />
@@ -122,7 +146,7 @@ input.Input(value, input.Props{})`}
       <Example
         id="field-example"
         demo="input/field"
-        source={exampleSource("Field")}
+        source={demoSrc}
         height={200}
         preview={
           <FieldPreview
@@ -140,10 +164,10 @@ input.Input(value, input.Props{})`}
       <Example
         id="fieldgroup-example"
         demo="input/fieldgroup"
-        source={exampleSource("FieldGroup")}
+        source={demoSrc}
         height={320}
         preview={
-          <div className="flex w-full max-w-xs flex-col gap-4">
+          <div className="flex w-full max-w-xs flex-col gap-5">
             <FieldPreview label="Name" placeholder="Jordan Lee" />
             <FieldPreview label="Email" type="email" placeholder="name@example.com" description="We'll send updates to this address." />
             <div className="flex gap-2">
@@ -161,7 +185,7 @@ input.Input(value, input.Props{})`}
       <Example
         id="disabled-example"
         demo="input/disabled"
-        source={exampleSource("Disabled")}
+        source={demoSrc}
         height={200}
         preview={
           <FieldPreview label="Email" type="email" placeholder="Email" description="This field is currently disabled." disabled />
@@ -170,13 +194,13 @@ input.Input(value, input.Props{})`}
 
       <DocHeading id="invalid">Invalid</DocHeading>
       <p>
-        Set <code>Invalid</code> to mark the input as invalid; <code>Error</code> on the <code>Field</code> replaces the
-        description with the destructive-colored message.
+        Set <code>Invalid</code> to mark the input as invalid. Use a destructive-colored label and a description
+        to match the invalid field example.
       </p>
       <Example
         id="invalid-example"
         demo="input/invalid"
-        source={exampleSource("Invalid")}
+        source={demoSrc}
         height={200}
         preview={
           <FieldPreview label="Invalid Input" placeholder="Error" description="This field contains validation errors." invalid />
@@ -192,16 +216,16 @@ input.Input(value, input.Props{})`}
       <Example
         id="file-example"
         demo="input/file"
-        source={exampleSource("File")}
+        source={demoSrc}
         height={200}
         preview={
-          <div className="flex w-full max-w-xs flex-col gap-1.5">
+          <div className="flex w-full max-w-xs flex-col gap-2">
             <span className="text-sm font-medium">Picture</span>
             <div className="flex h-8 items-center gap-2 rounded-lg border border-input py-0.5 pe-2.5 ps-1 text-[13px]">
               <span className="flex h-6 items-center rounded-md border border-input bg-muted/50 px-2">Choose File</span>
               <span className="text-muted-foreground">No file chosen</span>
             </div>
-            <span className="text-[13px] text-muted-foreground">Select a picture to upload.</span>
+            <span className="text-sm text-muted-foreground">Select a picture to upload.</span>
           </div>
         }
       />
@@ -214,7 +238,7 @@ input.Input(value, input.Props{})`}
       <Example
         id="inline-example"
         demo="input/inline"
-        source={exampleSource("Inline")}
+        source={demoSrc}
         height={140}
         preview={
           <div className="flex w-full max-w-xs gap-2">
@@ -229,10 +253,10 @@ input.Input(value, input.Props{})`}
       <Example
         id="grid-example"
         demo="input/grid"
-        source={exampleSource("Grid")}
+        source={demoSrc}
         height={180}
         preview={
-          <div className="grid w-full max-w-sm grid-cols-2 gap-4">
+          <div className="grid w-full max-w-sm grid-cols-2 gap-5">
             <FieldPreview label="First Name" placeholder="Jordan" />
             <FieldPreview label="Last Name" placeholder="Lee" />
           </div>
@@ -247,7 +271,7 @@ input.Input(value, input.Props{})`}
       <Example
         id="required-example"
         demo="input/required"
-        source={exampleSource("Required")}
+        source={demoSrc}
         height={200}
         preview={
           <FieldPreview label="Required Field" placeholder="This field is required" description="This field must be filled out." required />
@@ -261,10 +285,10 @@ input.Input(value, input.Props{})`}
       <Example
         id="badge-example"
         demo="input/badge"
-        source={exampleSource("Badge")}
+        source={demoSrc}
         height={170}
         preview={
-          <div className="flex w-full max-w-xs flex-col gap-1.5">
+          <div className="flex w-full max-w-xs flex-col gap-2">
             <span className="flex items-center text-sm font-medium">
               Webhook URL
               <span className="ms-auto rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">Beta</span>
@@ -282,10 +306,10 @@ input.Input(value, input.Props{})`}
       <Example
         id="input-group-example"
         demo="input/input-group"
-        source={exampleSource("InputGroupDemo")}
+        source={demoSrc}
         height={180}
         preview={
-          <div className="flex w-full max-w-xs flex-col gap-1.5">
+          <div className="flex w-full max-w-xs flex-col gap-2">
             <span className="text-sm font-medium">Website URL</span>
             <div className="flex h-8 items-center rounded-lg border border-input text-sm">
               <span className="ps-2.5 text-muted-foreground">https://</span>
@@ -304,10 +328,10 @@ input.Input(value, input.Props{})`}
       <Example
         id="button-group-example"
         demo="input/button-group"
-        source={exampleSource("ButtonGroup")}
+        source={demoSrc}
         height={180}
         preview={
-          <div className="flex w-full max-w-xs flex-col gap-1.5">
+          <div className="flex w-full max-w-xs flex-col gap-2">
             <span className="text-sm font-medium">Search</span>
             <div className="flex">
               <input placeholder="Type to search..." className="h-8 grow rounded-s-lg border border-input px-2.5 text-sm outline-none placeholder:text-muted-foreground" />
@@ -322,13 +346,13 @@ input.Input(value, input.Props{})`}
       <Example
         id="form-example"
         demo="input/form"
-        source={exampleSource("Form")}
+        source={demoSrc}
         height={560}
         scroll
         preview={
-          <div className="flex w-full max-w-sm flex-col gap-4">
-            <FieldPreview label="Name" placeholder="Evil Rabbit" required />
-            <FieldPreview label="Email" type="email" placeholder="john@example.com" description="We'll never share your email with anyone." />
+          <div className="flex w-full max-w-sm flex-col gap-5">
+            <FieldPreview label="Name" placeholder="Evil Rabbit" wide />
+            <FieldPreview label="Email" type="email" placeholder="john@example.com" description="We'll never share your email with anyone." wide />
             <div className="grid grid-cols-2 gap-4">
               <FieldPreview label="Phone" type="tel" placeholder="+1 (555) 123-4567" />
               <div className="flex flex-col gap-1.5">
@@ -338,7 +362,7 @@ input.Input(value, input.Props{})`}
                 </div>
               </div>
             </div>
-            <FieldPreview label="Address" placeholder="123 Main St" />
+            <FieldPreview label="Address" placeholder="123 Main St" wide />
             <div className="flex gap-2">
               <button className="h-8 rounded-lg border border-input px-3 text-sm font-medium">Cancel</button>
               <button className="h-8 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">Submit</button>
@@ -355,13 +379,9 @@ input.Input(value, input.Props{})`}
       <Example
         id="rtl-example"
         demo="input/rtl"
-        source={exampleSource("RTL")}
+        source={demoSrc}
         height={260}
-        preview={
-          <div dir="rtl" className="w-full max-w-xs">
-            <FieldPreview label="مفتاح API" type="password" placeholder="sk-..." description="مفتاح API الخاص بك مشفر ومخزن بأمان." />
-          </div>
-        }
+        preview={<RTLPreview />}
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>

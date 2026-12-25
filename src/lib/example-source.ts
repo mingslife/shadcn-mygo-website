@@ -3,7 +3,7 @@ const auditedPages = new Set([
   "Badge", "Breadcrumb", "Bubble", "Button", "Button Group", "Calendar", "Card",
   "Carousel", "Chart", "Checkbox", "Code Block", "Collapsible", "Combobox",
   "Command", "Context Menu", "Data Table", "Date Picker", "Dialog", "Direction",
-  "Drawer", "Dropdown Menu", "Empty", "Field",
+  "Drawer", "Dropdown Menu", "Empty", "Field", "Hover Card", "Input", "Input Group", "Input OTP",
 ])
 
 export function requiresExampleSource(page: string, demo?: string, original?: string): boolean {

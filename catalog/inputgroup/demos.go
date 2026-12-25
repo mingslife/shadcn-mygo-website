@@ -35,25 +35,42 @@ var (
 
 // per-demo state
 var (
-	demoQuery                                   = ui.NewSignal("")
-	startQuery                                  = ui.NewSignal("")
-	endPassword                                 = ui.NewSignal("")
-	blockName                                   = ui.NewSignal("")
-	blockScript                                 = ui.NewSignal("")
-	blockAmount                                 = ui.NewSignal("")
-	blockPost                                   = ui.NewSignal("")
-	iconSearch, iconEmail, iconCard1, iconCard2 = ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal("")
-	textAmount, textURL, textUser, textMessage  = ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal("")
-	btnQueryURL                                 = ui.NewSignal("")
-	btnSecure, btnQuery                         = ui.NewSignal(""), ui.NewSignal("")
-	btnInfoOpen, btnFavorite, btnCopied         = ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)
-	kbdQuery                                    = ui.NewSignal("")
-	dropFile, dropQuery                         = ui.NewSignal(""), ui.NewSignal("")
-	dropFileOpen, dropQueryOpen                 = ui.NewSignal(false), ui.NewSignal(false)
-	spin1, spin2, spin3, spin4                  = ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal("")
-	editorCode                                  = ui.NewSignal("")
-	customText                                  = ui.NewSignal("")
-	rtlQuery, rtlSearch, rtlSave, rtlComment    = ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal("")
+	demoQuery     = ui.NewSignal("")
+	startQuery    = ui.NewSignal("")
+	endPassword   = ui.NewSignal("")
+	blockName     = ui.NewSignal("")
+	blockScript   = ui.NewSignal("")
+	blockAmount   = ui.NewSignal("")
+	blockPost     = ui.NewSignal("")
+	iconSearch    = ui.NewSignal("")
+	iconEmail     = ui.NewSignal("")
+	iconCard1     = ui.NewSignal("")
+	iconCard2     = ui.NewSignal("")
+	textAmount    = ui.NewSignal("")
+	textURL       = ui.NewSignal("")
+	textUser      = ui.NewSignal("")
+	textMessage   = ui.NewSignal("")
+	btnQueryURL   = ui.NewSignal("")
+	btnSecure     = ui.NewSignal("")
+	btnQuery      = ui.NewSignal("")
+	btnInfoOpen   = ui.NewSignal(false)
+	btnFavorite   = ui.NewSignal(false)
+	btnCopied     = ui.NewSignal(false)
+	kbdQuery      = ui.NewSignal("")
+	dropFile      = ui.NewSignal("")
+	dropQuery     = ui.NewSignal("")
+	dropFileOpen  = ui.NewSignal(false)
+	dropQueryOpen = ui.NewSignal(false)
+	spin1         = ui.NewSignal("")
+	spin2         = ui.NewSignal("")
+	spin3         = ui.NewSignal("")
+	spin4         = ui.NewSignal("")
+	editorCode    = ui.NewSignal("")
+	customText    = ui.NewSignal("")
+	rtlQuery      = ui.NewSignal("")
+	rtlSearch     = ui.NewSignal("")
+	rtlSave       = ui.NewSignal("")
+	rtlComment    = ui.NewSignal("")
 )
 
 // growSpacer pushes the rest of a block addon to the trailing edge, as ml-auto.
@@ -257,8 +274,7 @@ func Button() {
 	ui.Column().Style(s.Width(demoWidth(384)), s.Gap(24)).Children(func() {
 		// Copy reports through the check glyph for a moment, as the docs' hook.
 		// The url shows as a readOnly placeholder, muted.
-		components.InputGroup(btnQueryURL, components.InputGroupProps{
-			Placeholder: "https://x.com/shadcn",
+		group.Custom(group.Props{
 			End: func() {
 				ui.Dynamic(func() {
 					glyph := copyIcon
@@ -272,6 +288,13 @@ func Button() {
 					})
 				})
 			},
+		}, func() ui.Element {
+			return ui.TextInputBase(btnQueryURL).
+				Placeholder("https://x.com/shadcn").
+				ReadOnly(true).
+				Style(s.Height(30), s.PaddingStart(10), s.PaddingEnd(6), s.Grow(1), s.FontSize(14),
+					s.TextColor(tk.Foreground), s.BorderWidth(0), s.BorderColor(s.Transparent), s.Background(s.Transparent)).
+				FocusRing(false)
 		})
 		// The pill group swaps the radius, as [--radius:9999px].
 		var infoBtn ui.Element

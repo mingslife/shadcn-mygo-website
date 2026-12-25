@@ -21,15 +21,15 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function Slots({ value = "", groups = [6], invalid = false, size = 36 }: { value?: string; groups?: number[]; invalid?: boolean; size?: number }) {
+function Slots({ value = "", groups = [6], invalid = false, width = 32, height = 32 }: { value?: string; groups?: number[]; invalid?: boolean; width?: number; height?: number }) {
   const border = invalid ? "border-destructive" : "border-input"
   let i = 0
   return (
     <div className="flex items-center">
       {groups.map((n, g) => (
         <div key={g} className="flex items-center">
-          {g > 0 && <span className="mx-2 text-muted-foreground">−</span>}
-          <div className="flex">
+          {g > 0 && <span className="mx-2 text-foreground">−</span>}
+          <div className={`flex rounded-lg ${invalid ? "ring-3 ring-destructive/20 dark:ring-destructive/40" : ""}`}>
             {Array.from({ length: n }, (_, k) => {
               const ch = value[i] ?? ""
               const first = k === 0
@@ -38,8 +38,8 @@ function Slots({ value = "", groups = [6], invalid = false, size = 36 }: { value
               return (
                 <div
                   key={k}
-                  style={{ width: size, height: size }}
-                  className={`flex items-center justify-center border ${border} ${first ? "rounded-s-md" : "-ms-px"} ${last ? "rounded-e-md" : ""} text-sm`}
+                  style={{ width, height }}
+                  className={`flex items-center justify-center border-y border-e dark:bg-input/30 ${border} ${first ? "rounded-s-lg border-s" : ""} ${last ? "rounded-e-lg" : ""} ${height === 48 ? "text-xl" : "text-sm"}`}
                 >
                   {ch}
                 </div>
@@ -95,7 +95,7 @@ inputotp.Input(code, inputotp.Props{Separator: 3, Filter: inputotp.Digits})`}
       <DocHeading id="pattern">Pattern</DocHeading>
       <p>
         Use <code>Filter</code> to define the accepted characters; <code>inputotp.Digits</code> keeps 0-9 only.
-        A nil filter accepts any character. A filtered paste discards rejected characters.
+        A nil filter accepts ASCII letters and digits. A filtered paste discards rejected characters.
       </p>
       <Example
         id="pattern-example"
@@ -209,13 +209,13 @@ inputotp.Input(code, inputotp.Props{Separator: 3, Filter: inputotp.Digits})`}
                 <span className="font-medium">Verification code</span>
                 <button className="ms-auto h-6 rounded-md border border-input px-2 text-xs font-medium">↻ Resend Code</button>
               </div>
-              <Slots groups={[3, 3]} size={44} />
-              <span className="text-[13px] text-muted-foreground">I no longer have access to this email address.</span>
+              <Slots groups={[3, 3]} width={44} height={48} />
+              <a href="#" className="text-[13px] text-muted-foreground underline underline-offset-4">I no longer have access to this email address.</a>
             </div>
             <div className="mt-4 flex flex-col gap-2 px-4">
               <button className="h-8 w-full rounded-lg bg-primary text-sm font-medium text-primary-foreground">Verify</button>
               <span className="text-center text-muted-foreground">
-                Having trouble signing in? <span className="underline underline-offset-4">Contact support</span>
+                Having trouble signing in? <a href="#" className="underline underline-offset-4">Contact support</a>
               </span>
             </div>
           </div>
@@ -252,7 +252,7 @@ inputotp.Input(code, inputotp.Props{Separator: 3, Filter: inputotp.Digits})`}
           ["Length", "int", "6"],
           ["Separator", "int", "0"],
           ["Separators", "[]int", "nil"],
-          ["CellWidth, CellHeight", "float32", "36"],
+          ["CellWidth, CellHeight", "float32", "32"],
           ["FontSize", "float32", "14"],
           ["Disabled", "bool", "false"],
           ["Invalid", "bool", "false"],

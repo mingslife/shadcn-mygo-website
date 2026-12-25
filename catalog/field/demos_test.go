@@ -228,6 +228,18 @@ func TestInteractions(t *testing.T) {
 		if minimum.Bounds.Y != maximum.Bounds.Y {
 			t.Fatal("the range thumbs are not on the same track")
 		}
+		image := tt.Image()
+		scale := float32(image.Bounds().Dx()) / 320
+		y := track.Bounds.Y + track.Bounds.H/2
+		pixel := func(x, y float32) uint8 {
+			return image.RGBAAt(int(x*scale), int(y*scale)).R
+		}
+		selected := pixel(track.Bounds.X+track.Bounds.W/2, y)
+		unselected := pixel(track.Bounds.X+track.Bounds.W*0.1, y)
+		background := pixel(track.Bounds.X+track.Bounds.W*0.1, y-8)
+		if selected >= unselected || unselected >= background {
+			t.Fatalf("slider track missing or incorrect: selected=%d unselected=%d background=%d", selected, unselected, background)
+		}
 		tt.ClickAt(ui.Point{X: track.Bounds.X + track.Bounds.W*0.45, Y: track.Bounds.Y + track.Bounds.H/2})
 		tt.Advance(100 * time.Millisecond)
 		if low.Get() <= 200 || low.Get() > high.Get() || math.Mod(low.Get(), 10) != 0 {
@@ -246,7 +258,6 @@ func TestInteractions(t *testing.T) {
 		high.Set(800)
 		tt.Advance(100 * time.Millisecond)
 		x := func(v float32) float32 { return track.Bounds.X + 10 + (track.Bounds.W-20)*v/1000 }
-		y := track.Bounds.Y + track.Bounds.H/2
 		tt.Press(ui.Point{X: x(200), Y: y}, 0)
 		tt.MoveTo(ui.Point{X: x(350), Y: y})
 		tt.Release(ui.Point{X: x(350), Y: y})

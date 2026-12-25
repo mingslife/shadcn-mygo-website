@@ -14,19 +14,16 @@ func svg(d string) *ui.SVG {
 
 var refreshIcon = svg(`<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>`)
 
-// per-demo state
-var (
-	demoCode    = ui.NewSignal("123456")
-	patternCode = ui.NewSignal("")
-	sepCode     = ui.NewSignal("")
-	disCode     = ui.NewSignal("123456")
-	ctrlCode    = ui.NewSignal("")
-	badCode     = ui.NewSignal("000000")
-	fourCode    = ui.NewSignal("")
-	alnumCode   = ui.NewSignal("")
-	formCode    = ui.NewSignal("")
-	rtlCode     = ui.NewSignal("123456")
-)
+var demoCode = ui.NewSignal("123456")
+var patternCode = ui.NewSignal("")
+var sepCode = ui.NewSignal("")
+var disCode = ui.NewSignal("123456")
+var ctrlCode = ui.NewSignal("")
+var badCode = ui.NewSignal("000000")
+var fourCode = ui.NewSignal("")
+var alnumCode = ui.NewSignal("")
+var formCode = ui.NewSignal("")
+var rtlCode = ui.NewSignal("123456")
 
 // alnum accepts digits and letters, as REGEXP_ONLY_DIGITS_AND_CHARS.
 func alnum(r rune) bool {
@@ -132,7 +129,7 @@ func RTL() {
 				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 					components.Field(components.FieldProps{Label: labels[index]}, func() ui.Element {
 						return otp.Input(rtlCode, otp.Props{Title: labels[index]})
-					}).Style(s.Width(6 * 36))
+					}).Style(s.Width(6 * 32))
 				})
 			}).Style(s.Width(s.Fill)).Style(s.Grow(1))
 		})

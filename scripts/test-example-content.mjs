@@ -15,6 +15,15 @@ for (const [id, required, unrelated] of [
   ["empty/outline", "Cloud Storage Empty", "No Team Members"],
   ["button/outline", "Outline", "func Destructive("],
   ["alert/basic", "func Basic(", "func Destructive("],
+  ["hover-card/demo", "func Demo(", "func Sides("],
+  ["hover-card/sides", "func Sides(", "func RTL("],
+  ["hover-card/rtl", "func RTL(", "func Demo("],
+  ["input/demo", "demoKey", "formName"],
+  ["input/basic", "basicText", "invalidText"],
+  ["input-group/demo", "demoQuery", "endPassword"],
+  ["input-group/inline-end", "endPassword", "demoQuery"],
+  ["input-otp/demo", "demoCode", "formCode"],
+  ["input-otp/form", "formCode", "demoCode"],
 ]) {
   const source = sources[id]
   assert.equal(typeof source, "string", `${id}: missing source`)

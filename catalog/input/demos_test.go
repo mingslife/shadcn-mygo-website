@@ -45,7 +45,7 @@ func TestExamples(t *testing.T) {
 		{"badge", "Webhook URL"},
 		{"input-group", "Website URL"},
 		{"button-group", "Search"},
-		{"form", "Name *"},
+		{"form", "Name"},
 		{"rtl", "مفتاح API"},
 	} {
 		for _, width := range []int{320, 638} {
@@ -193,7 +193,7 @@ func TestLabelAndFormInteractions(t *testing.T) {
 	if formMessage.Get() != "Please enter your name." {
 		t.Fatal("form submit did not validate the name")
 	}
-	click(t, tt, "Name *")
+	click(t, tt, "Name")
 	tt.Type("Alice")
 	click(t, tt, "Submit")
 	if formMessage.Get() != "Form submitted." {
@@ -202,6 +202,13 @@ func TestLabelAndFormInteractions(t *testing.T) {
 	click(t, tt, "Cancel")
 	if formName.Get() != "" || formMessage.Get() != "" || formCountry.Get() != "us" {
 		t.Fatal("form cancel did not reset values")
+	}
+}
+
+func TestFormNameHasNoRequiredMarker(t *testing.T) {
+	tt := tester(t, "form", 638, 700)
+	if !tt.HasText("Name") || tt.HasText("Name *") {
+		t.Fatal("form name label should match the official example without an asterisk")
 	}
 }
 
