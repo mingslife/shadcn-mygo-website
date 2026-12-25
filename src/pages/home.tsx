@@ -1,6 +1,5 @@
 import * as React from "react"
 import { Link } from "react-router-dom"
-import { ArrowRight } from "lucide-react"
 import { useWasmReady } from "@/components/example"
 import { usePreviewSlot } from "@/components/preview-pool"
 import { SiteHeader } from "@/components/site-header"
@@ -14,12 +13,6 @@ export function HomePage() {
         <section>
           <div className="container-wrapper">
             <div className="mx-auto flex max-w-[1400px] flex-col items-center gap-2 px-6 py-8 text-center md:py-16 lg:py-20 xl:gap-4">
-              <Link
-                to="/docs/components/trace"
-                className="inline-flex h-5 items-center gap-1 rounded-full border border-transparent bg-muted px-2 py-0.5 text-xs font-medium transition-colors hover:bg-muted/80"
-              >
-                Trace, Code Block and AI Elements <ArrowRight className="size-3" />
-              </Link>
               <h1 className="max-w-4xl text-3xl leading-tight font-semibold tracking-tight text-balance text-primary lg:leading-[1.1] xl:text-5xl xl:tracking-tighter">
                 The Foundation for your Design System
               </h1>
