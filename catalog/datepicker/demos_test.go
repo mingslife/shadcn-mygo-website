@@ -75,21 +75,84 @@ func TestDateOfBirth(t *testing.T) {
 	click(t, tt, now.Format("2006"))
 	click(t, tt, fmt.Sprint(now.Year()-98))
 	click(t, tt, "7")
-	if !tt.HasText(fmt.Sprintf("%d/2/7", now.Year()-98)) {
+	if !tt.HasText(fmt.Sprintf("2/7/%d", now.Year()-98)) {
 		t.Fatalf("month/year choice: %q", tt.Texts())
 	}
 }
 
 func TestTime(t *testing.T) {
 	tt := preview(t, "time", 638, 460)
-	click(t, tt, "10")
+	// MyGo's TimeInput holds the docs' 10:30 as stepped hours and minutes, with
+	// no seconds; it stays as it is while the date is picked beside it.
+	if !tt.HasText("10") || !tt.HasText("30") {
+		t.Fatalf("time input should show 10:30: %q", tt.Texts())
+	}
+	hours, ok := tt.Find("hours")
+	if !ok {
+		t.Fatal("missing hours segment")
+	}
+	tt.ClickAt(ui.Point{X: hours.X + hours.W/2, Y: hours.Y + hours.H/2})
 	tt.Key(0, ui.KeyUp)
-	click(t, tt, "30")
-	tt.Key(0, ui.KeyUp)
+	tt.Advance(150 * time.Millisecond)
+	if !tt.HasText("11") {
+		t.Fatalf("Up did not step the hours to 11: %q", tt.Texts())
+	}
 	click(t, tt, "Select date")
 	click(t, tt, "15")
-	if !tt.HasText("11") || !tt.HasText("31") || tt.HasText("00") {
-		t.Fatalf("expected hours and minutes only, preserved after picking a date: %q", tt.Texts())
+	now := time.Now()
+	if !tt.HasText(longDate(time.Date(now.Year(), now.Month(), 15, 0, 0, 0, 0, time.Local))) {
+		t.Fatalf("picked date not shown on the button: %q", tt.Texts())
+	}
+	if !tt.HasText("11") || !tt.HasText("30") {
+		t.Fatalf("time changed after picking a date: %q", tt.Texts())
+	}
+}
+
+// The calendars open at the official sizes: 212×258 for one month (unbordered
+// p-2 calendar) and 424×258 for the range's two side-by-side months, whose
+// captions share one row with the overlaid nav chevrons.
+func TestPopoverMetrics(t *testing.T) {
+	year := time.Now().Year()
+	for _, c := range []struct {
+		name, trigger string
+		w, h          float32
+	}{
+		{"demo", "Pick a date", 212, 258},
+		{"dob", "Select date", 212, 258},
+		{"input", "Select date", 212, 258},
+		{"natural-language", "Select date", 212, 258},
+		{"rtl", "اختر تاريخًا", 212, 258},
+		{"range", fmt.Sprintf("Jan 20, %d - Feb 09, %d", year, year), 424, 258},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			tt := preview(t, c.name, 638, 470)
+			click(t, tt, c.trigger)
+			info, ok := tt.AccessByRole(ui.RolePopup, "")
+			if !ok {
+				t.Fatal("the calendar popover did not open")
+			}
+			if info.Bounds.W != c.w || info.Bounds.H != c.h {
+				t.Fatalf("popover %v×%v, want %v×%v", info.Bounds.W, info.Bounds.H, c.w, c.h)
+			}
+		})
+	}
+}
+
+// The time picker mirrors the docs' FieldGroup max-w-xs flex-row gap-5: the
+// date field takes the leftover 210 and the time field is 90.
+func TestTimeFields(t *testing.T) {
+	tt := preview(t, "time", 638, 460)
+	for _, c := range []struct {
+		label string
+		w     float32
+	}{{"Date", 210}, {"Time", 90}} {
+		r, ok := tt.Find(c.label)
+		if !ok {
+			t.Fatalf("missing %q", c.label)
+		}
+		if r.W != c.w {
+			t.Errorf("%s field is %v wide, want %v", c.label, r.W, c.w)
+		}
 	}
 }
 

@@ -37,12 +37,12 @@ function PaymentsPreview({ rtl = false, pageSize = 5 }: { rtl?: boolean; pageSiz
   const checkbox = <span className="block size-4 rounded border border-input" />
   const currency = new Intl.NumberFormat(rtl ? "ar-SA" : "en-US", { style: "currency", currency: "USD" })
   return (
-    <div dir={rtl ? "rtl" : "ltr"} className="w-full min-w-0 space-y-4 text-sm">
-      <div className="flex items-center justify-between gap-2">
-        <div className="h-8 min-w-0 flex-1 truncate rounded-lg border border-input px-2.5 py-1 text-muted-foreground max-w-sm">
+    <div dir={rtl ? "rtl" : "ltr"} className="w-full min-w-0 text-sm">
+      <div className="flex items-center py-4">
+        <div className="h-8 w-full max-w-sm min-w-0 truncate rounded-lg border border-input px-2.5 py-1 text-muted-foreground">
           {rtl ? "تصفية البريد الإلكتروني..." : "Filter emails..."}
         </div>
-        <div className="flex h-8 items-center gap-1.5 rounded-lg border px-2.5 font-medium">
+        <div className="ml-auto flex h-8 shrink-0 items-center gap-1.5 rounded-lg border bg-background px-2.5 font-medium">
           {rtl ? "الأعمدة" : "Columns"} <ChevronDown className="size-4" />
         </div>
       </div>
@@ -50,32 +50,32 @@ function PaymentsPreview({ rtl = false, pageSize = 5 }: { rtl?: boolean; pageSiz
         <table className="w-full text-start whitespace-nowrap">
           <thead>
             <tr className="h-10 border-b">
-              <th className="w-10 px-2">{checkbox}</th>
-              <th className="px-2 text-start font-medium">{rtl ? "الحالة" : "Status"}</th>
+              <th className="w-[33px] px-2 pr-0">{checkbox}</th>
+              <th className="w-[119px] px-2 text-start font-medium">{rtl ? "الحالة" : "Status"}</th>
               <th className="px-2 font-medium">
-                <span className="flex items-center gap-1.5">
+                <span className="-mx-2.5 inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium">
                   {rtl ? "البريد الإلكتروني" : "Email"} <ArrowUpDown className="size-4" />
                 </span>
               </th>
-              <th className="px-2 text-right font-medium">{rtl ? "المبلغ" : "Amount"}</th>
-              <th className="w-10" />
+              <th className="w-[100px] px-2 text-right font-medium">{rtl ? "المبلغ" : "Amount"}</th>
+              <th className="w-[55px]" />
             </tr>
           </thead>
           <tbody>
             {payments.slice(0, pageSize).map(([status, arabic, email, amount]) => (
               <tr key={email} className="h-10 border-b last:border-0 hover:bg-muted/50">
-                <td className="px-2">{checkbox}</td>
+                <td className="px-2 pr-0">{checkbox}</td>
                 <td className="px-2">{rtl ? arabic : status}</td>
                 <td className="px-2"><bdi>{email}</bdi></td>
                 <td className="px-2 text-right font-medium">{currency.format(amount)}</td>
-                <td className="px-3"><Ellipsis className="size-4" /></td>
+                <td className="px-2"><Ellipsis className="size-4" /></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="grow text-muted-foreground">{rtl ? "0 من 5 صف(وف) محدد." : "0 of 5 row(s) selected."}</span>
+      <div className="flex flex-wrap items-center gap-2 py-4">
+        <span className="grow text-sm text-muted-foreground">{rtl ? "0 من 5 صف(وف) محدد." : "0 of 5 row(s) selected."}</span>
         <span className="rounded-md border px-2.5 py-1 text-xs font-medium opacity-50">{rtl ? "السابق" : "Previous"}</span>
         <span className="rounded-md border px-2.5 py-1 text-xs font-medium data-disabled:opacity-50" data-disabled={pageSize >= payments.length || undefined}>
           {rtl ? "التالي" : "Next"}
@@ -145,19 +145,19 @@ var payments = []Payment{
       <DocHeading id="basic-table">Basic Table</DocHeading>
       <h3>Column definitions</h3>
       <p>
-        Draw the header and body cells in the same order. Use the same <code>Basis</code> and{" "}
-        <code>Grow</code> values in both places so the email column gets more room.
+        Draw the header and body cells in the same order. Use the same <code>Width</code> and{" "}
+        <code>Grow</code> values in both places so the email column takes the remaining room.
       </p>
       <CodeBlock lang="go" code={`func header() {
-    components.TableHeaderCell("Status").Style(s.Basis(100))
-    components.TableHeaderCell("Email").Style(s.Basis(218), s.Grow(2))
-    components.TableHeaderCell("Amount").Style(s.Basis(96))
+    components.TableHeaderCell("Status").Style(s.Width(119), s.Grow(0))
+    components.TableHeaderCell("Email").Style(s.Basis(0), s.Grow(1))
+    components.TableHeaderCell("Amount").Style(s.Width(100), s.Grow(0))
 }
 
 func row(p Payment) {
-    components.TableCell(p.Status).Style(s.Basis(100))
-    components.TableCell(p.Email).Style(s.Basis(218), s.Grow(2))
-    components.TableCell(fmt.Sprint(p.Amount)).Style(s.Basis(96))
+    components.TableCell(p.Status).Style(s.Width(119), s.Grow(0))
+    components.TableCell(p.Email).Style(s.Basis(0), s.Grow(1))
+    components.TableCell(fmt.Sprint(p.Amount)).Style(s.Width(100), s.Grow(0))
 }`} />
       <h3>Render the table</h3>
       <p>Pass the rows to a view function. Use <code>.Key</code> to keep each row&apos;s controls attached to the same payment.</p>
@@ -183,13 +183,13 @@ func row(p Payment) {
         <code>TableCellElement</code> to set the weight and alignment of its text.
       </p>
       <CodeBlock lang="go" code={`// In header:
-components.TableHeaderCell("Amount").Style(s.Basis(96), s.Justify(s.End))
+components.TableHeaderCell("Amount").Style(s.Width(100), s.Grow(0), s.Justify(s.End))
 
 // In row:
 components.TableCellElement(func() {
     ui.Text(fmt.Sprintf("$%d.00", p.Amount)).Style(
         s.Width(s.Fill), s.TextAlign(s.End), s.FontWeight(500))
-}).Style(s.Basis(96))`} />
+}).Style(s.Width(100), s.Grow(0))`} />
 
       <DocHeading id="row-actions">Row Actions</DocHeading>
       <p>
@@ -197,10 +197,11 @@ components.TableCellElement(func() {
         Keep an <code>open</code> signal for each row so each menu toggles independently. Capture the
         payment directly, even when the table is sorted.
       </p>
-      <CodeBlock lang="go" code={`// Reserve the same width in the header with ui.Box().Style(s.Width(40), s.Height(40)).
-ui.Row().Style(s.Width(40), s.Height(40), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-    button := components.Button("…", components.ButtonProps{
-        Variant: components.ButtonGhost, Title: "Open menu",
+      <CodeBlock lang="go" code={`// Reserve the same width in the header with ui.Box().Style(s.Width(55), s.Grow(0), s.Height(40)).
+ui.Row().Style(s.Width(55), s.Grow(0), s.Padding(8), s.Align(s.Center)).Children(func() {
+    button := components.Button("", components.ButtonProps{
+        Variant: components.ButtonGhost, Size: components.ButtonSizeIconXS,
+        Icon: more, Title: "Open menu",
     })
     open := ui.NewSignal(false)
     components.DropdownMenu(button, open, components.DropdownMenuProps{
@@ -287,7 +288,7 @@ root.Children(func() {
         signal. Each click cycles through ascending, descending, and the original order.
         The header updates the signal; your code sorts the slice.
       </p>
-      <CodeBlock lang="go" code={`components.DataTableSortHeader("Email", "email", s.sorting).Style(s.Basis(218), s.Grow(2))
+      <CodeBlock lang="go" code={`components.DataTableSortHeader("Email", "email", s.sorting)
 ui.Watch(func() components.DataTableSort { return s.sorting.Get() },
     func(next, prev components.DataTableSort) {
         if next != prev {
@@ -353,11 +354,11 @@ components.DropdownMenuCheckItem("Status", func() bool { return !s.isHidden("sta
 
 // In the header:
 if !s.isHidden("status") {
-    components.TableHeaderCell("Status").Style(s.Basis(100))
+    components.TableHeaderCell("Status").Style(s.Width(119), s.Grow(0))
 }
 // In each row:
 if !s.isHidden("status") {
-    components.TableCell(p.Status).Style(s.Basis(100))
+    components.TableCell(p.Status).Style(s.Width(119), s.Grow(0))
 }`} />
 
       <DocHeading id="row-selection">Row Selection</DocHeading>
@@ -368,7 +369,7 @@ if !s.isHidden("status") {
       </p>
       <CodeBlock lang="go" code={`for _, p := range page {
     components.TableSelectedRow(func() bool { return s.selected.Get()[p.ID] }, func() {
-        ui.Row().Style(s.Width(40), s.Padding(0, 8, 0, 8)).Children(func() {
+        ui.Row().Style(s.Width(33), s.Grow(0), s.PaddingStart(8)).Children(func() {
             checked := ui.NewSignal(s.isSelected(p.ID))
             components.Checkbox(checked, components.CheckboxProps{
                 Title: "Select row",
@@ -381,7 +382,7 @@ if !s.isHidden("status") {
             })
         })
         row(p)
-    }).Style(s.Justify(s.SpaceBetween)).Key(p.ID)
+    }).Key(p.ID)
 }`} />
       <h3>Show selected rows</h3>
       <p>
@@ -410,7 +411,7 @@ func (s *tableState) count(rows []Payment) int {
 }
 
 // First cell of the header:
-ui.Row().Style(s.Width(40), s.Padding(0, 8, 0, 8)).Children(func() {
+ui.Row().Style(s.Width(33), s.Grow(0), s.PaddingStart(8)).Children(func() {
     checked := ui.NewSignal(len(page) > 0 && s.count(page) == len(page))
     components.Checkbox(checked, components.CheckboxProps{
         Title: "Select all", Disabled: len(page) == 0,

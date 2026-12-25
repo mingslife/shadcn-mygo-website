@@ -1,25 +1,26 @@
 package drawer
 
 import (
-	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 )
 
-var nestedTitles = [...]string{"Drawer", "Nested Drawer", "Third Drawer", "Fourth Drawer"}
-var nestedDescriptions = [...]string{
-	"Open another drawer from the same direction.",
-	"The parent drawer stays mounted behind this one.",
-	"Two drawers are stacked behind this one.",
-	"This is the frontmost drawer in the stack.",
-}
+var (
+	nestedTitles       = [...]string{"Drawer", "Nested Drawer", "Third Drawer", "Fourth Drawer"}
+	nestedDescriptions = [...]string{
+		"Open another drawer from the same direction.",
+		"The parent drawer stays mounted behind this one.",
+		"Two drawers are stacked behind this one.",
+		"This is the frontmost drawer in the stack.",
+	}
+)
 
 func Nested() {
 	open := make([]*ui.Signal[bool], len(nestedTitles))
 	for i := range open {
 		open[i] = ui.NewSignal(false)
 	}
-	components.Button("Open Drawer", components.ButtonProps{Variant: components.ButtonSecondary}).Style(s.Radius(999)).OnClick(func() {
+	rheaButtonStyle(components.Button("Open Drawer", components.ButtonProps{Variant: components.ButtonSecondary})).OnClick(func() {
 		open[0].Set(true)
 	})
 	for level := range nestedTitles {
@@ -36,10 +37,10 @@ func Nested() {
 		}
 		components.Drawer(open[level], p, func() {
 			components.DrawerHeader(p.Title, nestedDescriptions[level])
-			placeholder(160)
+			placeholder(0)
 			components.DrawerFooter(func() {
 				if next := level + 1; next < len(open) {
-					components.Button("Open "+nestedTitles[next], components.ButtonProps{Variant: components.ButtonOutline}).Style(s.Radius(999)).OnClick(func() {
+					rheaButtonStyle(components.Button("Open "+nestedTitles[next], components.ButtonProps{Variant: components.ButtonOutline})).OnClick(func() {
 						open[next].Set(true)
 					})
 				}

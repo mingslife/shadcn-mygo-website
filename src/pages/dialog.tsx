@@ -141,6 +141,7 @@ Dialog
           ["Width", "float32", "384"],
           ["Title", "string", '""'],
           ["HideClose", "bool", "false"],
+          ["Rhea", "bool", "false"],
         ]}
       />
       <p>

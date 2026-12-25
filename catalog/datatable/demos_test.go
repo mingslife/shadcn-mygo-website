@@ -35,7 +35,9 @@ func click(t *testing.T, tt *ui.Tester, text string) {
 
 func TestPayments(t *testing.T) {
 	tt := preview(Demo, 638, 420)
-	if menu := find(t, tt, "Open menu"); menu.X < 580 || menu.X+menu.W > 618 {
+	// The actions column (55 wide) ends the table; the ghost icon button sits
+	// 8 inside it, as the docs' 55px actions cell with p-2.
+	if menu := find(t, tt, "Open menu"); menu.X < 562 || menu.X+menu.W > 618 {
 		t.Fatalf("row action not aligned with table end: %v", menu)
 	}
 	click(t, tt, "Select row")

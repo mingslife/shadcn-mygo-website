@@ -21,13 +21,13 @@ func Basic() {
 }
 
 func Submenu() {
-	show(button("Open"), 144, false,
+	show(button("Open"), 128, false,
 		action("Team", nil), invitations("Invite users", "Email", "Message", "More options", "Calendly", "Slack", "Webhook", "Advanced..."),
 		command("New Team", "⌘+T", nil))
 }
 
 func Shortcuts() {
-	show(button("Open"), 144, false,
+	show(button("Open"), 128, false,
 		heading("My Account"), command("Profile", "⇧⌘P", nil), command("Billing", "⌘B", nil),
 		command("Settings", "⌘S", nil), rule, command("Log out", "⇧⌘Q", nil))
 }

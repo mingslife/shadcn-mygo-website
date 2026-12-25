@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { CircleAlert } from "lucide-react"
 import { CodeBlock } from "@/components/code-block"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
@@ -29,7 +30,7 @@ export function DirectionPage() {
         The preview starts in RTL mode. Use the language selector to switch languages.
         For more examples, look for the RTL section on component pages.
       </p>
-      <Example id="demo" demo="direction/demo" height={460} preview={<LoginPreview />} />
+      <Example id="demo" demo="direction/demo" height={500} preview={<LoginPreview />} />
 
       <DocHeading id="installation">Installation</DocHeading>
       <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
@@ -77,7 +78,7 @@ function LoginPreview() {
       <div className="flex h-16 shrink-0 items-center border-b px-4" dir="ltr">
         <select
           aria-label="Language"
-          className="h-8 w-36 rounded-lg border bg-background px-2"
+          className="h-7 w-36 rounded-lg border bg-background px-2.5 text-sm"
           value={language}
           onChange={(event) => setLanguage(event.target.value as keyof typeof locales)}
         >
@@ -85,6 +86,13 @@ function LoginPreview() {
             <option key={code} value={code}>{locale.label}</option>
           ))}
         </select>
+        <button
+          type="button"
+          aria-label="Toggle"
+          className="ml-auto flex size-7 items-center justify-center rounded-lg text-foreground hover:bg-muted"
+        >
+          <CircleAlert className="size-4" />
+        </button>
       </div>
       <div className="flex flex-1 items-center justify-center px-5">
         <div dir={t.dir} lang={language} className="grid w-full max-w-sm gap-4 overflow-hidden rounded-xl border bg-card pt-4 text-card-foreground">

@@ -28,7 +28,7 @@ export function DrawerPage() {
   return (
     <DocsPage
       title="Drawer"
-      description="A swipeable panel that opens from the edge of the window."
+      description="A drawer component for MyGo."
       toc={toc}
       prev={{ title: "Direction", to: "/docs/components/direction" }}
       next={{ title: "Dropdown Menu", to: "/docs/components/dropdown-menu" }}
@@ -37,9 +37,9 @@ export function DrawerPage() {
         id="demo"
         demo="drawer/demo"
         source={demoSrc}
-        height={580}
+        height={630}
         scroll
-        preview={<Button variant="secondary" className="rounded-full">Open Drawer</Button>}
+        preview={<Button variant="secondary" className="rounded-2xl px-3">Open Drawer</Button>}
       />
       <p>
         Drawer is now a standalone MyGo component. The earlier Drawer example used a
@@ -135,12 +135,12 @@ components.DrawerFooter(actions)`} />
         the edge and the direction you swipe to close.
       </p>
       <Example id="position-example" demo="drawer/sides" source={examplesSrc} height={420}
-        preview={<Button variant="secondary" className="rounded-full">Open Left Drawer</Button>} />
+        preview={<Button variant="secondary" className="rounded-2xl px-3">Open Left Drawer</Button>} />
 
       <DocHeading id="swipe-handle">Swipe Handle</DocHeading>
       <p>Set <code>ShowSwipeHandle: true</code> to show a grip at the exposed edge. Drag it to dismiss the drawer.</p>
-      <Example id="swipe-handle-example" demo="drawer/swipe-handle" source={examplesSrc} height={560}
-        preview={<Button variant="secondary" className="rounded-full">Open Drawer</Button>} />
+      <Example id="swipe-handle-example" demo="drawer/swipe-handle" source={examplesSrc} height={580}
+        preview={<Button variant="secondary" className="rounded-2xl px-3">Open Drawer</Button>} />
 
       <DocHeading id="nested">Nested</DocHeading>
       <p>
@@ -149,7 +149,7 @@ components.DrawerFooter(actions)`} />
         to show the stack.
       </p>
       <Example id="nested-example" demo="drawer/nested" source={nestedSrc} height={520}
-        preview={<Button variant="secondary" className="rounded-full">Open Drawer</Button>} />
+        preview={<Button variant="secondary" className="rounded-2xl px-3">Open Drawer</Button>} />
 
       <DocHeading id="non-modal">Non Modal</DocHeading>
       <p>
@@ -158,7 +158,7 @@ components.DrawerFooter(actions)`} />
         open when the user clicks outside it.
       </p>
       <Example id="non-modal-example" demo="drawer/non-modal" source={examplesSrc} height={420}
-        preview={<Button variant="outline" className="rounded-full">Non Modal</Button>} />
+        preview={<Button variant="outline" className="rounded-2xl px-3">Non Modal</Button>} />
 
       <DocHeading id="snap-points">Snap Points</DocHeading>
       <p>
@@ -169,7 +169,7 @@ components.DrawerFooter(actions)`} />
         callback to track the active point.
       </p>
       <Example id="snap-points-example" demo="drawer/snap-points" source={examplesSrc} height={660}
-        preview={<Button variant="outline" className="rounded-full">Open Snap Drawer</Button>} />
+        preview={<Button variant="outline" className="rounded-2xl px-3">Open Snap Drawer</Button>} />
 
       <DocHeading id="responsive">Responsive</DocHeading>
       <p>
@@ -177,7 +177,7 @@ components.DrawerFooter(actions)`} />
         The demo uses a dialog in a wide preview and a bottom drawer in a narrow one.
       </p>
       <Example id="responsive-example" demo="drawer/dialog" source={responsiveSrc} height={460}
-        preview={<Button variant="outline" className="rounded-full">Edit Profile</Button>} />
+        preview={<Button variant="outline" className="rounded-2xl px-3">Edit Profile</Button>} />
 
       <DocHeading id="migrating-from-vaul">Migrating from the Sheet-based Drawer</DocHeading>
       <p>

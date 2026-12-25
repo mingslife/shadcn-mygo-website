@@ -173,8 +173,8 @@ func DatePickerDemo() {
 
       <DocHeading id="time-picker">Time Picker</DocHeading>
       <p>
-        Pair the date picker with <code>InputGroupTime</code>. It uses MyGo’s{" "}
-        <code>TimeInput</code> to edit hours and minutes only. Changing the date preserves the time.
+        Pair the date picker with <code>ui.TimeInput</code> for the time, stepping
+        the hours and minutes in place of the docs’ native time input.
       </p>
       <Example
         id="time-example"
@@ -184,7 +184,7 @@ func DatePickerDemo() {
         align="start"
         scroll
         preview={
-          <div className="grid w-full max-w-xs grid-cols-[1fr_8rem] gap-4">
+          <div className="grid w-full max-w-xs grid-cols-[1fr_5.625rem] gap-5">
             <FieldPreview label="Date" value="Select date" icon="dropdown" />
             <FieldPreview label="Time" value="10:30" />
           </div>
@@ -209,7 +209,10 @@ func DatePickerDemo() {
             <FieldPreview label="Schedule Date" value="In 2 days" icon="input" />
             <div className="px-1 text-sm text-muted-foreground">
               Your post will be published on{" "}
-              {scheduled.toLocaleDateString("en-US", { month: "long", day: "2-digit", year: "numeric" })}.
+              <span className="font-medium">
+                {scheduled.toLocaleDateString("en-US", { month: "long", day: "2-digit", year: "numeric" })}
+              </span>
+              .
             </div>
           </div>
         }

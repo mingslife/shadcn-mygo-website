@@ -19,26 +19,37 @@ func responsiveDrawer(title string) components.DrawerProps {
 	return components.DrawerProps{Title: title, ShowSwipeHandle: true}
 }
 
+// rheaButtonStyle gives e the Drawer page's base-rhea button look: rounded-2xl
+// (radius+8 = 18) and px-3 (12), as the docs' buttons in this style.
+func rheaButtonStyle(e ui.Element) ui.Element {
+	tk := theme.TokensOf()
+	return e.Style(s.Radius(tk.Radius+8), s.PaddingStart(12), s.PaddingEnd(12))
+}
+
 func triggerButton(label string, variant components.ButtonVariant) *ui.Signal[bool] {
 	open := ui.NewSignal(false)
-	components.Button(label, components.ButtonProps{Variant: variant}).Style(s.Radius(999)).OnClick(func() {
+	rheaButtonStyle(components.Button(label, components.ButtonProps{Variant: variant})).OnClick(func() {
 		open.Set(true)
 	})
 	return open
 }
 
 func closeButton(open *ui.Signal[bool], label string, variant components.ButtonVariant) {
-	components.Button(label, components.ButtonProps{Variant: variant}).Style(s.Radius(999)).OnClick(func() {
+	rheaButtonStyle(components.Button(label, components.ButtonProps{Variant: variant})).OnClick(func() {
 		open.Set(false)
 	})
 }
 
+// placeholder draws the docs' body tile: rounded-2xl bg-muted, either filling
+// the body (size-full, height 0) or a fixed h-80 / h-* height.
 func placeholder(height float32) {
 	tk := theme.TokensOf()
 	ui.Column().Style(s.Grow(1), s.MinHeight(0), s.Padding(16)).Children(func() {
-		body := ui.Box().Style(s.Grow(1), s.Width(s.Fill), s.Radius(tk.Radius+8), s.Background(tk.Muted))
+		body := ui.Box().Style(s.Width(s.Fill), s.Radius(tk.Radius+8), s.Background(tk.Muted))
 		if height > 0 {
 			body.Style(s.Height(height))
+		} else {
+			body.Style(s.Grow(1))
 		}
 	})
 }

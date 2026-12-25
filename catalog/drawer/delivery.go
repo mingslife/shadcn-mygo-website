@@ -16,13 +16,14 @@ var deliveryTimes = []struct{ label, description string }{
 }
 
 func Demo() {
-	trigger := components.Button("Open Drawer", components.ButtonProps{Variant: components.ButtonSecondary}).Style(style.Radius(999))
+	trigger := rheaButtonStyle(components.Button("Open Drawer", components.ButtonProps{Variant: components.ButtonSecondary}))
 	open := ui.NewSignal(false)
 	choice := ui.NewSignal(deliveryTimes[0].label)
 	trigger.OnClick(func() { open.Set(true) })
 	p := responsiveDrawer("Pick a delivery time")
 	components.Drawer(open, p, func() {
 		components.DrawerHeader(p.Title, "We'll prepare your order as soon as possible.")
+		// The docs' body: flex-1 scroll-fade overflow-y-auto p-4.
 		ui.ScrollView().Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0), style.Padding(16)).Scrollbars(false).Children(func() {
 			ui.Dynamic(func() {
 				components.RadioGroup(func() {
@@ -33,7 +34,7 @@ func Demo() {
 			})
 		})
 		components.DrawerFooter(func() {
-			components.Button("Confirm Delivery Time", components.ButtonProps{}).Style(style.Radius(999)).OnClick(func() {
+			rheaButtonStyle(components.Button("Confirm Delivery Time", components.ButtonProps{})).Style(style.Height(34)).OnClick(func() {
 				open.Set(false)
 				components.ToastShow("Delivery time confirmed", choice.Peek())
 			})
@@ -43,31 +44,53 @@ func Demo() {
 	components.ToastHost()
 }
 
+// deliveryOption is the docs' RadioGroup row: a FieldLabel wrapping a
+// horizontal Field (p-4, gap-3, items-start) with the title (and Fastest badge)
+// over a muted description, and the rhea radio at the trailing edge.
 func deliveryOption(selected *ui.Signal[string], title, description string, fastest bool) {
 	tk := theme.TokensOf()
 	on := selected.Get() == title
-	row := ui.Row().Style(style.NoShrink(true), style.Align(style.Center), style.Gap(8), style.Padding(10), style.Radius(tk.Radius), style.BorderWidth(1), style.BorderColor(tk.Border), style.Cursor(style.CursorPointer))
-	if on {
-		row.Style(style.BorderWidth(1), style.BorderColor(tk.Primary)).Style(style.Background(tk.Muted.Alpha(.4)))
-	}
+	row := ui.Row().Style(
+		style.Width(style.Fill), style.NoShrink(true),
+		style.Padding(16), style.Gap(12), style.Align(style.Start),
+		style.Cursor(style.CursorPointer),
+	)
 	row.OnClick(func() {
 		selected.Set(title)
 	})
 	row.Children(func() {
 		var label ui.Element
-		ui.Column().Style(style.Grow(1), style.Gap(4)).Children(func() {
-			ui.Row().Style(style.Align(style.Center), style.Gap(8), style.Wrap(true)).Children(func() {
-				label = ui.Text(title).Style(style.FontSize(14), style.FontWeight(500))
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)).Children(func() {
+			ui.Row().Style(style.Align(style.Center), style.Gap(8)).Children(func() {
+				label = ui.Text(title).Style(style.SingleLine(true), style.FontSize(14), style.FontWeight(500), style.LineHeight(1.375), style.TextColor(tk.Foreground))
 				if fastest {
 					components.Badge("Fastest", components.BadgeProps{Variant: components.BadgeSecondary})
 				}
 			})
-			ui.Text(description).Style(style.FontSize(13), style.TextColor(tk.MutedForeground))
+			// FieldDescription: text-sm muted leading-normal.
+			ui.Text(description).Style(style.FontSize(14), style.LineHeight(1.5), style.TextColor(tk.MutedForeground))
 		})
-		circle := ui.RadioBase(selected, title).Style(style.Width(16), style.Height(16), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.BorderWidth(1), style.BorderColor(tk.Input), style.Cursor(style.CursorPointer)).LabelledBy(label)
+		// rhea RadioGroupItem: 16 circle, bg-input/90; checked bg-primary with
+		// an 8 (10 in dark) primary-foreground dot, mt-px.
+		bg := theme.Adaptive(func(t *theme.Tokens) style.Color {
+			if on {
+				return t.Primary
+			}
+			return theme.Over(t.Background, t.Input.Alpha(0.9))
+		})
+		circle := ui.RadioBase(selected, title).Style(
+			style.Width(16), style.Height(16), style.NoShrink(true), style.MarginTop(1),
+			style.Radius(999), style.Align(style.Center), style.Justify(style.Center),
+			style.Cursor(style.CursorPointer), style.Background(bg),
+			style.FocusVisible(style.Shadow(style.BoxShadow{Spread: 3, Color: theme.Adaptive(func(t *theme.Tokens) style.Color { return t.Ring.Alpha(0.3) })})),
+		).FocusRing(false).LabelledBy(label)
 		if on {
-			circle.Style(style.BorderWidth(1), style.BorderColor(tk.Primary)).Children(func() {
-				ui.Box().Style(style.Width(8), style.Height(8), style.Radius(999), style.Background(tk.Primary))
+			dot := float32(8)
+			if tk.Dark {
+				dot = 10
+			}
+			circle.Children(func() {
+				ui.Box().Style(style.Width(dot), style.Height(dot), style.Radius(999), style.Background(theme.Adaptive(func(t *theme.Tokens) style.Color { return t.PrimaryForeground })))
 			})
 		}
 	})

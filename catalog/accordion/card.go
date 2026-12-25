@@ -6,9 +6,11 @@ import (
 	"github.com/mingslife/shadcn-mygo/components"
 )
 
-var cardPlans = ui.NewSignal(true)
-var cardBilling = ui.NewSignal(false)
-var cardCancel = ui.NewSignal(false)
+var (
+	cardPlans   = ui.NewSignal(true)
+	cardBilling = ui.NewSignal(false)
+	cardCancel  = ui.NewSignal(false)
+)
 
 func Card() {
 	items := []struct {
@@ -41,11 +43,11 @@ func Card() {
 			components.CardHeader("Subscription & Billing",
 				"Common questions about your account, plans, payments and cancellations.")
 			components.CardContent(func() {
-				// 384 card − 2 border − 2×16 content padding: a definite width so
-				// the panels wrap inside the card instead of stretching it.
+				// 384 card − 2×16 content padding: a definite width so the panels
+				// wrap inside the card instead of stretching it.
 				components.AccordionSingle(specs, func(i int) {
 					body(items[i].content)
-				}).Style(s.Width(350))
+				}).Style(s.Width(352))
 			})
 		}).Style(s.Width(384))
 	})

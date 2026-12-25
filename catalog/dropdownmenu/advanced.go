@@ -14,7 +14,7 @@ func Avatar() {
 	b.Children(func() {
 		components.Avatar(components.AvatarProps{Image: avatarDemo.ShadcnPortrait(), Fallback: "LR"})
 	})
-	show(b, 144, true,
+	show(b, 128, true,
 		action("Account", badge), action("Billing", card), action("Notifications", bell), rule,
 		action("Sign Out", logout))
 }
@@ -34,7 +34,7 @@ func Complex() {
 		sub("Open Recent", folderOpen,
 			heading("Recent Projects"), action("Project Alpha", code), action("Project Beta", code),
 			sub("More Projects", more, action("Project Gamma", code), action("Project Delta", code)),
-			rule, action("Browse...", folder)),
+			rule, action("Browse...", folderSearch)),
 		rule, command("Save", "⌘S", save), command("Export", "⇧⌘E", download),
 		rule, heading("View"),
 		toggle("Show Sidebar", s.email, eye, false), toggle("Show Status Bar", s.sms, layout, false),

@@ -70,11 +70,13 @@ func TestExamples(t *testing.T) {
 			height := 288
 			switch tc.name {
 			case "demo":
-				height = 480
+				height = 420
 			case "submenu", "shortcuts":
 				height = 340
-			case "complex", "rtl":
-				height = 620
+			case "complex":
+				height = 500
+			case "rtl":
+				height = 580
 			}
 			tt := preview(t, tc.name, 638, height)
 			if tc.name == "avatar" {
@@ -142,7 +144,7 @@ func TestNestedSubmenus(t *testing.T) {
 		{"rtl", "افتح القائمة", "دعوة المستخدمين", "المزيد", "خطاف ويب"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			tt := preview(t, test.name, 638, 620)
+			tt := preview(t, test.name, 638, 580)
 			click(t, tt, test.trigger)
 			hover(t, tt, test.parent)
 			hover(t, tt, test.child)
@@ -158,9 +160,11 @@ func TestNestedSubmenus(t *testing.T) {
 }
 
 func TestRTL(t *testing.T) {
-	tt := preview(t, "rtl", 638, 620)
+	tt := preview(t, "rtl", 638, 580)
 	click(t, tt, "افتح القائمة")
-	if find(t, tt, "T+⌘").X >= find(t, tt, "فريق جديد").X {
+	// The docs keep the shortcut text as written (⌘+T); RTL lays it out on the
+	// leading (left) side of the row.
+	if find(t, tt, "⌘+T").X >= find(t, tt, "فريق جديد").X {
 		t.Fatal("RTL shortcut is not on the leading visual side")
 	}
 	account := find(t, tt, "الحساب")
@@ -168,7 +172,7 @@ func TestRTL(t *testing.T) {
 	if find(t, tt, "الملف الشخصي").X >= account.X {
 		t.Fatal("RTL submenu did not open to the left")
 	}
-	tt.ClickAt(ui.Point{X: 630, Y: 610})
+	tt.ClickAt(ui.Point{X: 630, Y: 570})
 	tt.Advance(150 * time.Millisecond)
 	click(t, tt, languageChoices[1])
 	click(t, tt, languageChoices[2])

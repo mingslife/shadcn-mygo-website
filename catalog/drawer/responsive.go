@@ -4,10 +4,12 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
+	"github.com/mingslife/shadcn-mygo/theme"
 )
 
 func Responsive() {
-	trigger := components.Button("Edit Profile", components.ButtonProps{Variant: components.ButtonOutline}).Style(style.Radius(999))
+	tk := theme.TokensOf()
+	trigger := rheaButtonStyle(components.Button("Edit Profile", components.ButtonProps{Variant: components.ButtonOutline}))
 	drawerOpen := ui.NewSignal(false)
 	dialogOpen := ui.NewSignal(false)
 	draftEmail := ui.NewSignal("shadcn@example.com")
@@ -26,22 +28,27 @@ func Responsive() {
 	})
 	const title = "Edit profile"
 	const description = "Make changes to your profile here. Click save when you're done."
+	// The docs' ProfileForm: grid items-start gap-6 with gap-3 label fields.
 	form := func(open *ui.Signal[bool]) {
-		components.FieldGroup(func() {
-			components.Field(components.FieldProps{Label: "Email"}, func() ui.Element {
-				return components.Input(draftEmail, components.InputProps{}).Style(style.Width(style.Fill))
-			})
-			components.Field(components.FieldProps{Label: "Username"}, func() ui.Element {
-				return components.Input(draftUsername, components.InputProps{}).Style(style.Width(style.Fill))
-			})
-			components.Button("Save changes", components.ButtonProps{}).Style(style.Radius(999)).OnClick(func() {
+		ui.Column().Style(style.Width(style.Fill), style.Gap(24), style.Align(style.Start)).Children(func() {
+			field := func(label string, value *ui.Signal[string]) {
+				ui.Column().Style(style.Width(style.Fill), style.Gap(12)).Children(func() {
+					// base-rhea Label is leading-none (14) and Input is rounded-2xl (18).
+					lbl := components.Label(label, components.LabelProps{}).Style(style.FixedLineHeight(14))
+					in := components.Input(value, components.InputProps{}).Style(style.Width(style.Fill), style.Radius(tk.Radius+8))
+					components.LabelFor(lbl, in)
+				})
+			}
+			field("Email", draftEmail)
+			field("Username", draftUsername)
+			rheaButtonStyle(components.Button("Save changes", components.ButtonProps{})).OnClick(func() {
 				savedEmail.Set(draftEmail.Peek())
 				savedUsername.Set(draftUsername.Peek())
 				open.Set(false)
 			})
-		}).Style(style.Gap(20))
+		})
 	}
-	components.Dialog(dialogOpen, components.DialogProps{Title: title, Width: 425}, func() {
+	components.Dialog(dialogOpen, components.DialogProps{Title: title, Width: 425, Rhea: true}, func() {
 		components.DialogHeader(title, description)
 		form(dialogOpen)
 	})

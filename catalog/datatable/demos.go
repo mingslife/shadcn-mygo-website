@@ -114,9 +114,11 @@ func (s *tableState) count(rows []Payment) int {
 func paymentTable(rows []Payment, pageSize int, t labels) {
 	tk := theme.TokensOf()
 	s := newTableState()
-	root := ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Gap(16))
+	// As the docs demo: the toolbar and footer carry py-4 (16) and there is no
+	// gap between the blocks.
+	root := ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill))
 	root.Children(func() {
-		ui.Row().Style(style.Width(style.Fill), style.Gap(8), style.Justify(style.SpaceBetween)).Children(func() {
+		ui.Row().Style(style.Width(style.Fill), style.Gap(8), style.Align(style.Center), style.Justify(style.SpaceBetween), style.PaddingY(16)).Children(func() {
 			input := components.Input(s.filter, components.InputProps{Placeholder: t.filter})
 			input.Style(style.Grow(1)).Style(style.Basis(0)).Style(style.MinWidth(0)).Style(style.MaxWidth(384))
 			ui.Watch(s.filter.Get, func(_, _ string) {
@@ -157,7 +159,7 @@ func paymentTable(rows []Payment, pageSize int, t labels) {
 			frame.Children(func() {
 				components.Table(components.TableProps{Width: tableWidth}, func() {
 					components.TableHeader(func() {
-						components.TableRow(func() { s.header(pageRows, t) }).Style(style.Justify(style.SpaceBetween))
+						components.TableRow(func() { s.header(pageRows, t) })
 					})
 					components.TableBody(func() {
 						if len(pageRows) == 0 {
@@ -165,11 +167,16 @@ func paymentTable(rows []Payment, pageSize int, t labels) {
 								ui.Text(t.empty).Style(style.FontSize(14), style.TextColor(tk.Foreground))
 							})
 						}
-						for _, p := range pageRows {
+						for i, p := range pageRows {
 							p := p
-							components.TableSelectedRow(func() bool { return s.selected.Get()[p.ID] }, func() {
+							row := components.TableSelectedRow(func() bool { return s.selected.Get()[p.ID] }, func() {
 								s.row(p, t)
-							}).Style(style.Justify(style.SpaceBetween))
+							})
+							// As TableBody's [&_tr:last-child]:border-0: the last row has no
+							// rule above the container's border.
+							if i == len(pageRows)-1 {
+								row.Style(style.BorderWidth(0, 0, 0, 0))
+							}
 						}
 					})
 				})
@@ -206,8 +213,17 @@ func (s *tableState) columnToggle(t labels) {
 	})
 }
 
+// Column widths follow the official demo (33 / 119 / flexible / 100 / 55): the
+// checkbox cell drops its end padding as [&:has([role=checkbox])]:pr-0.
+const (
+	checkCol  = 33
+	statusCol = 119
+	amountCol = 100
+	actionCol = 55
+)
+
 func (s *tableState) header(page []Payment, t labels) {
-	ui.Row().Style(style.Width(40), style.Padding(0, 8, 0, 8)).Children(func() {
+	ui.Row().Style(style.Width(checkCol), style.Grow(0), style.PaddingStart(8)).Children(func() {
 		n := s.count(page)
 		checked := ui.NewSignal(n > 0 && n == len(page))
 		box := components.Checkbox(checked, components.CheckboxProps{Title: t.all, Disabled: len(page) == 0})
@@ -232,20 +248,26 @@ func (s *tableState) header(page []Payment, t labels) {
 			})
 		}
 	})
+	// The email column takes the leftover room; when it is hidden the status
+	// column takes it instead so the table still fills its width.
+	emailShown := !s.isHidden("email")
 	if !s.isHidden("status") {
-		components.TableHeaderCell(t.status).Style(style.Basis(100))
+		cell := components.TableHeaderCell(t.status).Style(style.Width(statusCol), style.Grow(0))
+		if !emailShown {
+			cell.Style(style.Grow(1))
+		}
 	}
-	if !s.isHidden("email") {
-		components.DataTableSortHeader(t.email, "email", s.sorting).Style(style.Basis(218)).Style(style.Grow(2))
+	if emailShown {
+		components.DataTableSortHeader(t.email, "email", s.sorting).Style(style.Basis(0), style.Grow(1))
 	}
 	if !s.isHidden("amount") {
-		components.TableHeaderCell(t.amount).Style(style.Basis(96)).Style(style.Justify(t.amountAlign))
+		components.TableHeaderCell(t.amount).Style(style.Width(amountCol), style.Grow(0)).Style(style.Justify(t.amountAlign))
 	}
-	ui.Box().Style(style.Width(40), style.Height(40))
+	ui.Box().Style(style.Width(actionCol), style.Grow(0), style.Height(40))
 }
 
 func (s *tableState) row(p Payment, t labels) {
-	ui.Row().Style(style.Width(40), style.Padding(0, 8, 0, 8)).Children(func() {
+	ui.Row().Style(style.Width(checkCol), style.Grow(0), style.PaddingStart(8)).Children(func() {
 		checked := ui.NewSignal(s.isSelected(p.ID))
 		components.Checkbox(checked, components.CheckboxProps{Title: t.selectRow})
 		ui.Watch(checked.Get, func(on, _ bool) {
@@ -255,18 +277,22 @@ func (s *tableState) row(p Payment, t labels) {
 			s.setSelected(p.ID, on)
 		})
 	})
+	emailShown := !s.isHidden("email")
 	if !s.isHidden("status") {
-		components.TableCell(t.statusText[p.Status]).Style(style.Basis(100))
+		cell := components.TableCell(t.statusText[p.Status]).Style(style.Width(statusCol), style.Grow(0))
+		if !emailShown {
+			cell.Style(style.Grow(1))
+		}
 	}
-	if !s.isHidden("email") {
-		components.TableCell(p.Email).Style(style.Basis(218)).Style(style.Grow(2))
+	if emailShown {
+		components.TableCell(p.Email).Style(style.Basis(0), style.Grow(1))
 	}
 	if !s.isHidden("amount") {
 		components.TableCellElement(func() {
 			ui.Text(t.currency(p.Amount)).Style(style.SingleLine(true), style.Width(style.Fill), style.TextAlign(t.amountAlign), style.FontSize(14), style.FontWeight(500), style.TextColor(theme.TokensOf().Foreground))
-		}).Style(style.Basis(96))
+		}).Style(style.Width(amountCol), style.Grow(0))
 	}
-	ui.Row().Style(style.Width(40), style.Height(40), style.Align(style.Center), style.Justify(style.Center)).Children(func() { s.actions(p, t) })
+	ui.Row().Style(style.Width(actionCol), style.Grow(0), style.Padding(8), style.Align(style.Center)).Children(func() { s.actions(p, t) })
 }
 
 func (s *tableState) actions(p Payment, t labels) {
@@ -297,7 +323,7 @@ func (s *tableState) actions(p Payment, t labels) {
 }
 
 func (s *tableState) footer(matches []Payment, pages, page int, t labels) {
-	ui.Row().Style(style.Width(style.Fill), style.Gap(8), style.Wrap(true)).Children(func() {
+	ui.Row().Style(style.Width(style.Fill), style.Gap(8), style.Wrap(true), style.Align(style.Center), style.PaddingY(16)).Children(func() {
 		summary := fmt.Sprintf(t.summary, s.count(matches), len(matches))
 		ui.Text(summary).Style(style.SingleLine(true), style.FontSize(14), style.TextColor(theme.TokensOf().MutedForeground), style.Grow(1))
 		ui.Row().Style(style.Gap(8)).Children(func() {

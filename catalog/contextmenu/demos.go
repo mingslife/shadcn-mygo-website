@@ -87,8 +87,8 @@ func Demo() {
 		components.ContextMenuItem("Forward", components.ContextMenuItemProps{Shortcut: "⌘]", Disabled: true}).OnClick(closeOn(demoOpen, demoTools))
 		components.ContextMenuItem("Reload", components.ContextMenuItemProps{Shortcut: "⌘R"}).OnClick(closeOn(demoOpen, demoTools))
 		components.ContextMenuSubMenu("More Tools", demoTools, func() {
-			// w-44 includes the panel's 4px padding and 1px border on each side.
-			ui.Column().Style(s.Width(176 - 2*(4+1))).Children(func() {
+			// w-44 includes the panel's 4px padding on each side.
+			ui.Column().Style(s.Width(176 - 2*4)).Children(func() {
 				components.ContextMenuItem("Save Page...", components.ContextMenuItemProps{}).OnClick(closeOn(demoOpen, demoTools))
 				components.ContextMenuItem("Create Shortcut...", components.ContextMenuItemProps{}).OnClick(closeOn(demoOpen, demoTools))
 				components.ContextMenuItem("Name Window...", components.ContextMenuItemProps{}).OnClick(closeOn(demoOpen, demoTools))
@@ -269,8 +269,8 @@ func Sides() {
 
 func rtlSubMenu(label string, open, sibling *ui.Signal[bool], content func()) {
 	components.ContextMenuSubMenu(label, open, func() {
-		// w-44 includes the panel's 4px padding and 1px border on each side.
-		ui.Column().Style(s.Width(176 - 2*(4+1))).Children(content)
+		// w-44 includes the panel's 4px padding on each side.
+		ui.Column().Style(s.Width(176 - 2*4)).Children(content)
 	})
 	ui.Watch(func() bool { return open.Get() }, func(on, _ bool) {
 		if on {

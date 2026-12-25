@@ -1,3 +1,4 @@
+import { ChevronDown, CircleAlert } from "lucide-react"
 import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
@@ -21,9 +22,9 @@ const examples = [
   { id: "destructive", title: "Destructive", description: <>Set <code>Destructive: true</code> for irreversible actions.</>, source: demoSrc, trigger: "Actions" },
   { id: "avatar", title: "Avatar", description: "An account menu triggered by an avatar.", source: advancedSrc,
     preview: <Button variant="ghost" size="icon" className="rounded-full" aria-label="Open account menu"><img src={portrait} alt="" className="size-8 rounded-full object-cover" /></Button> },
-  { id: "complex", title: "Complex", description: "A richer example combining groups, icons, and submenus.", source: advancedSrc, trigger: "Complex Menu", height: 620 },
+  { id: "complex", title: "Complex", description: "A richer example combining groups, icons, and submenus.", source: advancedSrc, trigger: "Complex Menu", height: 500 },
   { id: "rtl", title: "RTL", description: <>Wrap the trigger and menu in <code>DirectionProvider</code> to enable right-to-left layout. Use the language selector to compare Arabic, Hebrew, and English.</>,
-    source: rtlSrc, height: 620, preview: <Button dir="rtl" variant="outline">افتح القائمة</Button> },
+    source: rtlSrc, height: 580, preview: <RtlPreview /> },
 ]
 
 const toc: TocItem[] = [
@@ -34,6 +35,30 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
+function RtlPreview() {
+  return (
+    <div className="absolute inset-0 flex flex-col text-sm">
+      <div dir="ltr" className="flex h-16 shrink-0 items-center border-b px-4">
+        <div className="flex h-7 w-36 items-center justify-between rounded-lg border bg-background px-2.5">
+          Arabic (العربية) <ChevronDown className="size-4 text-muted-foreground" />
+        </div>
+        <button
+          type="button"
+          aria-label="Toggle"
+          className="ml-auto flex size-7 items-center justify-center rounded-lg text-foreground hover:bg-muted"
+        >
+          <CircleAlert className="size-4" />
+        </button>
+      </div>
+      <div className="flex flex-1 items-start justify-center pt-3">
+        <Button dir="rtl" variant="outline">
+          افتح القائمة
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 export function DropdownMenuPage() {
   return (
     <DocsPage
@@ -43,7 +68,7 @@ export function DropdownMenuPage() {
       prev={{ title: "Drawer", to: "/docs/components/drawer" }}
       next={{ title: "Empty", to: "/docs/components/empty" }}
     >
-      <Example id="demo" demo="dropdown-menu/demo" source={demoSrc} height={480} scroll
+      <Example id="demo" demo="dropdown-menu/demo" source={demoSrc} height={420} scroll
         preview={<Button variant="outline">Open</Button>} />
 
       <DocHeading id="installation">Installation</DocHeading>

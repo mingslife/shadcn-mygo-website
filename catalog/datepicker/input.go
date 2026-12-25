@@ -49,19 +49,27 @@ func NaturalLanguage() {
 	root.Children(func() {
 		components.Field(components.FieldProps{Label: "Schedule Date"}, func() ui.Element {
 			return s.field("Tomorrow or next week", components.CalendarProps{
-				Caption: components.CalendarDropdown, CellSize: 32,
-			}, parseSchedule)
+				Caption: components.CalendarDropdown,
+			}, parseSchedule, 8)
 		})
 		ui.Dynamic(func() {
 			if d := s.date.Get(); !d.IsZero() {
-				ui.Text("Your post will be published on "+d.Format(dateLayout)+".").
-					Style(style.FontSize(14), style.TextColor(theme.TokensOf().MutedForeground), style.Padding(0, 4, 0, 4))
+				// The docs' muted sentence with the date in medium weight.
+				ui.RichText(func() {
+					ui.Text("Your post will be published on ")
+					ui.Text(d.Format(dateLayout)).Style(style.FontWeight(500))
+					ui.Text(".")
+				}).Style(style.FontSize(14), style.TextColor(theme.Adaptive(func(t *theme.Tokens) style.Color { return t.MutedForeground })), style.Padding(0, 4, 0, 4))
 			}
 		})
 	})
 }
 
-func (s *dateInput) field(placeholder string, props components.CalendarProps, parse func(string, time.Time) time.Time) ui.Element {
+func (s *dateInput) field(placeholder string, props components.CalendarProps, parse func(string, time.Time) time.Time, sideOffset ...float32) ui.Element {
+	offset := float32(10)
+	if len(sideOffset) > 0 {
+		offset = sideOffset[0]
+	}
 	var trigger ui.Element
 	group := components.InputGroup(s.value, components.InputGroupProps{
 		Placeholder: placeholder,
@@ -92,7 +100,10 @@ func (s *dateInput) field(placeholder string, props components.CalendarProps, pa
 			s.dropdowns.YearOpen.Set(false)
 		}
 	})
-	components.Popover(trigger, s.open, components.PopoverProps{Align: style.End, Padding: 8}, func() {
+	// align=end with sideOffset 10, as the docs' date-picker-input; the natural
+	// language example opens 8 below (it uses the same field builder), see
+	// NaturalLanguage.
+	components.Popover(trigger, s.open, components.PopoverProps{Align: style.End, SideOffset: offset, Padding: 8}, func() {
 		cp := props
 		cp.Month, cp.Dropdowns, cp.Flush = s.month, s.dropdowns, true
 		cp.OnSelect = func(day time.Time) {
