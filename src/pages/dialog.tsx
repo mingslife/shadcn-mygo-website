@@ -2,7 +2,6 @@ import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
-import { Button } from "@/components/ui/button"
 import demoSrc from "@catalog/dialog/demos.go?raw"
 import closeSrc from "@catalog/dialog/close.go?raw"
 import scrollSrc from "@catalog/dialog/scroll.go?raw"
@@ -33,7 +32,6 @@ export function DialogPage() {
         demo="dialog/demo"
         source={demoSrc}
         height={440}
-        preview={<Button variant="outline">Open Dialog</Button>}
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -81,7 +79,6 @@ Dialog
         demo="dialog/close-button"
         source={closeSrc}
         height={320}
-        preview={<Button variant="outline">Share</Button>}
       />
 
       <DocHeading id="no-close-button">No Close Button</DocHeading>
@@ -93,7 +90,6 @@ Dialog
         id="no-close-button-example"
         demo="dialog/no-close-button"
         source={closeSrc}
-        preview={<Button variant="outline">No Close Button</Button>}
       />
 
       <DocHeading id="sticky-footer">Sticky Footer</DocHeading>
@@ -104,7 +100,6 @@ Dialog
         source={scrollSrc}
         height={500}
         scroll
-        preview={<Button variant="outline">Sticky Footer</Button>}
       />
 
       <DocHeading id="scrollable-content">Scrollable Content</DocHeading>
@@ -115,7 +110,6 @@ Dialog
         source={scrollSrc}
         height={420}
         scroll
-        preview={<Button variant="outline">Scrollable Content</Button>}
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -128,7 +122,6 @@ Dialog
         demo="dialog/rtl"
         source={demoSrc}
         height={440}
-        preview={<Button dir="rtl" variant="outline">فتح الحوار</Button>}
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>

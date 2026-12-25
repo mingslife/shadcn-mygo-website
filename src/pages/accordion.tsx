@@ -1,10 +1,7 @@
-import * as React from "react"
-import { ChevronDown } from "lucide-react"
 import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
-import { cn } from "@/lib/utils"
 import demoSrc from "@catalog/accordion/demos.go?raw"
 import basicSrc from "@catalog/accordion/basic.go?raw"
 import multipleSrc from "@catalog/accordion/multiple.go?raw"
@@ -40,20 +37,6 @@ export function AccordionPage() {
         demo="accordion/demo"
         source={demoSrc}
         height={320}
-        preview={
-          <PreviewAccordion
-            className="w-[512px]"
-            items={[
-              {
-                title: "What are your shipping options?",
-                content:
-                  "We offer standard (5-7 days), express (2-3 days), and overnight shipping. Free shipping on international orders.",
-              },
-              { title: "What is your return policy?" },
-              { title: "How can I contact customer support?" },
-            ]}
-          />
-        }
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -98,20 +81,6 @@ components.Accordion([]components.AccordionItem{
         source={basicSrc}
         height={320}
         align="start"
-        preview={
-          <PreviewAccordion
-            className="w-[512px]"
-            items={[
-              {
-                title: "How do I reset my password?",
-                content:
-                  "Click on 'Forgot Password' on the login page, enter your email address, and we'll send you a link to reset your password. The link will expire in 24 hours.",
-              },
-              { title: "Can I change my subscription plan?" },
-              { title: "What payment methods do you accept?" },
-            ]}
-          />
-        }
       />
 
       <DocHeading id="multiple">Multiple</DocHeading>
@@ -125,24 +94,6 @@ components.Accordion([]components.AccordionItem{
         source={multipleSrc}
         height={420}
         align="start"
-        preview={
-          <PreviewAccordion
-            className="w-[512px]"
-            items={[
-              {
-                title: "Notification Settings",
-                content:
-                  "Manage how you receive notifications. You can enable email alerts for updates or push notifications for mobile devices.",
-              },
-              {
-                title: "Privacy & Security",
-                content:
-                  "Control your privacy settings and security preferences. Enable two-factor authentication, manage connected devices, review active sessions, and configure data sharing preferences. You can also download your data or delete your account.",
-              },
-              { title: "Billing & Subscription" },
-            ]}
-          />
-        }
       />
 
       <DocHeading id="disabled">Disabled</DocHeading>
@@ -153,16 +104,6 @@ components.Accordion([]components.AccordionItem{
         source={disabledSrc}
         height={320}
         align="start"
-        preview={
-          <div className="w-[512px] text-sm">
-            <PreviewItem title="Can I access my account history?" />
-            <div className="flex items-center gap-2 border-b py-2.5 opacity-50">
-              <span className="flex-1 font-medium">Premium feature information</span>
-              <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
-            </div>
-            <PreviewItem title="How do I update my email address?" className="border-b-0" />
-          </div>
-        }
       />
 
       <DocHeading id="borders">Borders</DocHeading>
@@ -176,20 +117,6 @@ components.Accordion([]components.AccordionItem{
         source={bordersSrc}
         height={320}
         align="start"
-        preview={
-          <PreviewAccordion
-            className="w-[512px] rounded-lg border px-4"
-            items={[
-              {
-                title: "How does billing work?",
-                content:
-                  "We offer monthly and annual subscription plans. Billing is charged at the beginning of each cycle, and you can cancel anytime. All plans include automatic backups, 24/7 support, and unlimited team members.",
-              },
-              { title: "Is my data secure?" },
-              { title: "What integrations do you support?" },
-            ]}
-          />
-        }
       />
 
       <DocHeading id="card">Card</DocHeading>
@@ -202,29 +129,6 @@ components.Accordion([]components.AccordionItem{
         source={cardSrc}
         height={435}
         align="start"
-        preview={
-          <div className="w-[384px] rounded-xl border bg-card py-4 text-sm ring-1 ring-foreground/10">
-            <div className="space-y-1 px-4">
-              <p className="text-base font-medium">Subscription & Billing</p>
-              <p className="text-sm text-muted-foreground">
-                Common questions about your account, plans, payments and cancellations.
-              </p>
-            </div>
-            <div className="mt-4 px-4">
-              <PreviewAccordion
-                items={[
-                  {
-                    title: "What subscription plans do you offer?",
-                    content:
-                      "We offer three subscription tiers: Starter ($9/month), Professional ($29/month), and Enterprise ($99/month). Each plan includes increasing storage limits, API access, priority support, and team collaboration features.",
-                  },
-                  { title: "How does billing work?" },
-                  { title: "How do I cancel my subscription?" },
-                ]}
-              />
-            </div>
-          </div>
-        }
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -239,21 +143,6 @@ components.Accordion([]components.AccordionItem{
         source={rtlSrc}
         height={320}
         align="start"
-        preview={
-          <div dir="rtl" className="w-[448px]">
-            <PreviewAccordion
-              items={[
-                {
-                  title: "كيف يمكنني إعادة تعيين كلمة المرور؟",
-                  content:
-                    "انقر على 'نسيت كلمة المرور' في صفحة تسجيل الدخول، أدخل عنوان بريدك الإلكتروني، وسنرسل لك رابطًا لإعادة تعيين كلمة المرور. سينتهي صلاحية الرابط خلال 24 ساعة.",
-                },
-                { title: "هل يمكنني تغيير خطة الاشتراك الخاصة بي؟" },
-                { title: "ما هي طرق الدفع التي تقبلونها؟" },
-              ]}
-            />
-          </div>
-        }
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
@@ -282,57 +171,5 @@ components.Accordion([]components.AccordionItem{
         ]}
       />
     </DocsPage>
-  )
-}
-
-type PreviewItemSpec = { title: string; content?: string }
-
-function PreviewAccordion({
-  items,
-  className,
-}: {
-  items: PreviewItemSpec[]
-  className?: string
-}) {
-  return (
-    <div className={cn("text-sm", className)}>
-      {items.map((item, i) => (
-        <PreviewItem
-          key={item.title}
-          title={item.title}
-          open={i === 0}
-          className={i === items.length - 1 ? "border-b-0" : undefined}
-        >
-          {item.content}
-        </PreviewItem>
-      ))}
-    </div>
-  )
-}
-
-function PreviewItem({
-  title,
-  open = false,
-  className,
-  children,
-}: {
-  title: string
-  open?: boolean
-  className?: string
-  children?: React.ReactNode
-}) {
-  return (
-    <div className={cn("border-b", className)}>
-      <div className="flex items-center gap-2 py-2.5">
-        <span className="flex-1 font-medium">{title}</span>
-        <ChevronDown
-          className={cn(
-            "size-4 shrink-0 text-muted-foreground transition-transform",
-            open && "rotate-180"
-          )}
-        />
-      </div>
-      {open && children && <div className="pb-2.5 text-sm">{children}</div>}
-    </div>
   )
 }

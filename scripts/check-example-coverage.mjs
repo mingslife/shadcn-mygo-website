@@ -13,6 +13,9 @@ const pages = [
   "drawer", "dropdown-menu", "empty", "field", "hover-card", "input", "input-group", "input-otp", "item", "kbd", "label",
   "marker", "menubar", "message", "message-scroller",
   "navigation-menu", "pagination", "popover", "progress", "questionnaire",
+  "radio-group", "resizable", "scroll-area", "select", "separator",
+  "sheet", "sidebar", "skeleton", "slider", "spinner", "switch",
+  "table", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace", "typography",
 ]
 
 function literal(node) {
@@ -65,6 +68,14 @@ function scanPage(page, required, program) {
             value.templateSpans[0].expression.text === (page === "empty" ? "name" : "id") &&
             value.templateSpans[0].literal.text === ""
           ) dynamicDemo = true
+          else if (
+            page === "trace" && ts.isTemplateExpression(value) &&
+            value.head.text === "trace/" && value.templateSpans.length === 1 &&
+            ts.isPropertyAccessExpression(value.templateSpans[0].expression) &&
+            value.templateSpans[0].expression.expression.getText(file) === "section" &&
+            value.templateSpans[0].expression.name.text === "demo" &&
+            value.templateSpans[0].literal.text === ""
+          ) dynamicDemo = true
           else throw new Error(`${page}.tsx 存在未处理的动态 demo：${demo.getText(file)}`)
         }
       } else if (tag === "EmptyExample" && page === "empty") {
@@ -105,10 +116,20 @@ function scanPage(page, required, program) {
         dynamicIds.push(id)
       }
     }
+    if (page === "trace" && ts.isVariableDeclaration(node) && node.name.getText(file) === "sections") {
+      const array = unwrap(node.initializer)
+      if (!array || !ts.isArrayLiteralExpression(array)) throw new Error("trace.tsx 的 sections 不是静态数组")
+      for (const item of array.elements) {
+        const entry = unwrap(item)
+        const id = ts.isObjectLiteralExpression(entry) ? literal(unwrap(objectProperty(entry, "demo")?.initializer)) : undefined
+        if (id === undefined) throw new Error("trace.tsx 的动态示例 ID 不是字面量")
+        dynamicIds.push(id)
+      }
+    }
     node.forEachChild(visit)
   }
   visit(file)
-  if (["field", "empty", "dropdown-menu", "questionnaire"].includes(page)) {
+  if (["field", "empty", "dropdown-menu", "questionnaire", "trace"].includes(page)) {
     if (!dynamicDemo || !dynamicIds.length) throw new Error(`${page}.tsx 的动态示例结构已变化`)
     for (const id of dynamicIds) add(`${page}/${id}`)
   }

@@ -24,25 +24,7 @@ export function TypographyPage() {
       prev={{ title: "Trace", to: "/docs/components/trace" }}
       next={{ title: "Introduction", to: "/docs" }}
     >
-      <Example
-        id="demo"
-        demo="typography/demo"
-        source={demoSrc}
-        height={500}
-        preview={
-          <div className="w-full max-w-[480px] space-y-4">
-            <h1 className="text-4xl font-extrabold tracking-tight">The art of simplicity</h1>
-            <p className="text-xl text-muted-foreground">Design is not just what it looks like. Design is how it works.</p>
-            <p className="text-base leading-7">Good design is as little design as possible. Less, but better — because it concentrates on the essential aspects, and the products are not burdened with non-essentials.</p>
-            <blockquote className="border-l-2 pl-4 italic">Simplicity is the ultimate sophistication.</blockquote>
-            <div className="flex items-center gap-1.5">
-              <span className="text-base leading-7">Use</span>
-              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[13px] font-semibold">go get</code>
-              <span className="text-base leading-7">to install.</span>
-            </div>
-          </div>
-        }
-      />
+      <Example id="demo" demo="typography/demo" source={demoSrc} height={500} />
 
       <DocHeading id="installation">Installation</DocHeading>
       <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
@@ -55,67 +37,27 @@ components.Muted("Enter your email address.")`} />
 
       <DocHeading id="headings">Headings</DocHeading>
       <p>Use H1–H6 to establish a clear visual hierarchy.</p>
-      <Example id="headings-example" demo="typography/headings" source={demoSrc} height={340}
-        preview={
-            <div className="space-y-3">
-              <p className="text-4xl font-extrabold tracking-tight">Heading 1</p>
-              <p className="text-3xl font-semibold tracking-tight">Heading 2</p>
-              <p className="text-2xl font-semibold tracking-tight">Heading 3</p>
-              <p className="text-xl font-semibold tracking-tight">Heading 4</p>
-              <p className="text-lg font-semibold tracking-tight">Heading 5</p>
-              <p className="text-base font-semibold tracking-tight">Heading 6</p>
-            </div>
-        }
-      />
+      <Example id="headings-example" demo="typography/headings" source={demoSrc} height={340} />
 
       <DocHeading id="text">Text styles</DocHeading>
       <p>Choose a paragraph, emphasis, small text, or muted supporting text.</p>
-      <Example id="text-example" demo="typography/text" source={demoSrc}
-        preview={
-            <div className="space-y-2">
-              <p className="text-lg font-semibold">Large text</p>
-              <p className="text-base leading-7">Default paragraph text</p>
-              <p className="text-sm font-medium leading-none">Small text</p>
-              <p className="text-sm text-muted-foreground">Muted text</p>
-            </div>
-        }
-      />
+      <Example id="text-example" demo="typography/text" source={demoSrc} />
 
       <DocHeading id="lead">Lead</DocHeading>
       <p>Introduce a section with larger, muted text.</p>
-      <Example id="lead-example" demo="typography/lead" source={demoSrc}
-        preview={<p className="w-full max-w-[480px] text-xl text-muted-foreground">Design is not just what it looks like. Design is how it works.</p>}
-      />
+      <Example id="lead-example" demo="typography/lead" source={demoSrc} />
 
       <DocHeading id="inline-code">Inline code</DocHeading>
       <p>Highlight a short command or code fragment alongside text.</p>
-      <Example id="inline-code-example" demo="typography/inline-code" source={demoSrc}
-        preview={
-          <div className="flex items-center gap-1.5">
-            <span className="text-base leading-7">Run</span>
-            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[13px] font-semibold">go get</code>
-            <span className="text-base leading-7">to install.</span>
-          </div>
-        }
-      />
+      <Example id="inline-code-example" demo="typography/inline-code" source={demoSrc} />
 
       <DocHeading id="blockquote">Blockquote</DocHeading>
       <p>Set a quotation apart from the surrounding text.</p>
-      <Example id="blockquote-example" demo="typography/blockquote" source={demoSrc}
-        preview={<blockquote className="w-full max-w-[480px] border-l-2 py-0.5 pl-4 italic">Simplicity is the ultimate sophistication.</blockquote>}
-      />
+      <Example id="blockquote-example" demo="typography/blockquote" source={demoSrc} />
 
       <DocHeading id="selectable">Selectable</DocHeading>
       <p>Drag to select and copy text. A selectable container lets the selection span its text elements.</p>
-      <Example id="selectable-example" demo="typography/selectable" source={demoSrc}
-        preview={
-          <div className="w-full max-w-[480px] space-y-2 select-text">
-            <p className="text-2xl font-semibold tracking-tight">Select this text</p>
-            <p className="text-base leading-7">Drag across these paragraphs to select and copy them.</p>
-            <p className="text-base leading-7">The selection can span more than one text element.</p>
-          </div>
-        }
-      />
+      <Example id="selectable-example" demo="typography/selectable" source={demoSrc} />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
       <p>Each function accepts <code>(text string)</code> and returns a <code>ui.Element</code> that can be styled further.</p>

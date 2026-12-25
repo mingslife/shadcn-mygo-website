@@ -7,10 +7,14 @@ import (
 )
 
 var (
-	bookmark, rtlBookmark      = ui.NewSignal(false), ui.NewSignal(false)
-	outlineItalic, outlineBold = ui.NewSignal(false), ui.NewSignal(false)
-	textItalic                 = ui.NewSignal(false)
-	small, def, large          = ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)
+	bookmark      = ui.NewSignal(false)
+	rtlBookmark   = ui.NewSignal(false)
+	outlineItalic = ui.NewSignal(false)
+	outlineBold   = ui.NewSignal(false)
+	textItalic    = ui.NewSignal(false)
+	small         = ui.NewSignal(false)
+	def           = ui.NewSignal(false)
+	large         = ui.NewSignal(false)
 )
 
 var (
@@ -73,16 +77,6 @@ func Disabled() {
 		})
 		components.Toggle(off, "Disabled", components.ToggleProps{
 			Variant: components.ToggleOutline, Disabled: true, Title: "Toggle disabled outline",
-		})
-	})
-}
-
-// RTL lays the bookmark toggle right to left with an Arabic label.
-func RTL() {
-	components.DirectionProvider(components.DirectionRightToLeft, func() {
-		components.Toggle(rtlBookmark, "إشارة مرجعية", components.ToggleProps{
-			Variant: components.ToggleOutline, Size: components.ToggleSizeSM,
-			Icon: bookmarkIcon, IconOn: bookmarkFilled, Title: "Toggle bookmark",
 		})
 	})
 }

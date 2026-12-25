@@ -32,26 +32,6 @@ const toc: TocItem[] = [
   ["changelog", "Changelog"],
 ]
 
-function SidebarPreview() {
-  return (
-    <div className="flex h-full w-full overflow-hidden rounded-lg border">
-      <div className="w-60 shrink-0 border-r bg-muted/40 p-2 text-sm">
-        <div className="mb-2 flex items-center gap-2 px-1">
-          <div className="size-8 rounded-md bg-foreground" />
-          <div><p className="font-medium leading-tight">Acme Inc</p><p className="text-xs text-muted-foreground">Enterprise</p></div>
-        </div>
-        <p className="px-2 py-1 text-xs font-medium text-muted-foreground">Platform</p>
-        <p className="px-2 py-1.5">Playground</p>
-        <div className="ml-4 border-l pl-3 text-muted-foreground"><p className="py-1">History</p><p className="py-1">Starred</p><p className="py-1">Settings</p></div>
-        <p className="px-2 py-1.5">Models</p>
-        <p className="px-2 py-1.5">Documentation</p>
-        <p className="px-2 py-1.5">Settings</p>
-      </div>
-      <div className="flex-1 p-4"><div className="h-full rounded-xl bg-muted/50" /></div>
-    </div>
-  )
-}
-
 export function SidebarPage() {
   return (
     <DocsPage
@@ -61,7 +41,7 @@ export function SidebarPage() {
       prev={{ title: "Sheet", to: "/docs/components/sheet" }}
       next={{ title: "Skeleton", to: "/docs/components/skeleton" }}
     >
-      <Example id="demo" demo="sidebar/demo" source={demoSrc} height={560} scroll preview={<div className="absolute inset-0"><SidebarPreview /></div>} />
+      <Example id="demo" demo="sidebar/demo" source={demoSrc} height={560} scroll />
       <p className="text-center text-sm text-muted-foreground">A sidebar that collapses to icons.</p>
       <p>Build application navigation from composable, themeable sidebar sections and menu items.</p>
 
@@ -69,30 +49,34 @@ export function SidebarPage() {
       <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
 
       <DocHeading id="usage">Usage</DocHeading>
+      <p>Keep the collapsed signal in application-owned state so it persists across renders.</p>
       <CodeBlock lang="go" code={`import (
+    s "github.com/egoist/mygo/style"
     "github.com/egoist/mygo/ui"
     "github.com/mingslife/shadcn-mygo/components"
 )
 
-root := ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill))
-collapsed := ui.NewSignal(false)
-props := components.SidebarProps{Collapsed: collapsed}
-components.SidebarShortcut(props)
-root.Children(func() {
-    components.Sidebar(props, func() {
-        components.SidebarHeader(func() { /* workspace */ })
-        components.SidebarContent(func() {
-            components.SidebarGroup("Application", func() {
-                components.SidebarItem("Home", components.SidebarItemProps{Collapsed: collapsed})
-            }, collapsed)
+var collapsed = ui.NewSignal(false)
+
+func SidebarLayout() {
+    props := components.SidebarProps{Collapsed: collapsed}
+    components.SidebarShortcut(props)
+    ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+        components.Sidebar(props, func() {
+            components.SidebarHeader(func() { /* workspace */ })
+            components.SidebarContent(func() {
+                components.SidebarGroup("Application", func() {
+                    components.SidebarItem("Home", components.SidebarItemProps{Collapsed: collapsed})
+                }, collapsed)
+            })
+            components.SidebarFooter(func() { /* account */ })
         })
-        components.SidebarFooter(func() { /* account */ })
+        ui.Column().Style(s.Grow(1)).Children(func() {
+            components.SidebarTrigger(props)
+            // Main content
+        })
     })
-    ui.Column().Style(s.Grow(1)).Children(func() {
-        components.SidebarTrigger(props)
-        // Main content
-    })
-})`} />
+}`} />
 
       <DocHeading id="composition">Composition</DocHeading>
       <CodeBlock lang="text" code={`Row
@@ -124,7 +108,7 @@ root.Children(func() {
         ["Collapsible", '"icon" | "offcanvas" | "none"', '"icon"'],
         ["Side", '"left" | "right"', '"left"'],
       ]} />
-      <p>The floating and inset variants and a mobile drawer are not currently provided by MyGo.</p>
+      <p>The floating and inset variants and an automatic mobile drawer are not built into the MyGo sidebar component. The demo composes a mobile drawer with Sheet when the preview is narrower than 480 DIP.</p>
 
       <DocHeading id="use-sidebar">useSidebar</DocHeading>
       <p>Read or update the shared <code>Collapsed</code> signal directly. The MyGo API does not require a hook.</p>
@@ -180,7 +164,7 @@ root.Children(func() {
       <CodeBlock lang="go" code={`components.SidebarItem("Playground", components.SidebarItemProps{
     Collapsed: collapsed, Expanded: expanded,
 })
-ui.Show(expanded.Get() && !collapsed.Get(), func() {
+ui.Show(func() bool { return expanded.Get() && !collapsed.Get() }, func() {
     components.SidebarSub(func() {
         components.SidebarSubItem("History", false)
     })
@@ -212,8 +196,8 @@ ui.Show(expanded.Get() && !collapsed.Get(), func() {
       <p>Apply layout and styling methods to returned MyGo elements, or compose custom content in the header, groups and footer.</p>
 
       <DocHeading id="rtl">RTL</DocHeading>
-      <p>Use right-to-left layout and place the sidebar on the right. Switch languages to try both directions.</p>
-      <Example id="rtl-example" demo="sidebar/rtl" source={rtlSrc} height={560} scroll preview={<SidebarPreview />} />
+      <p>Use right-to-left layout and place the sidebar on the right. Switch languages to try both directions. The upstream documentation links to a separate RTL example.</p>
+      <Example id="rtl-example" demo="sidebar/rtl" source={rtlSrc} height={560} scroll />
 
       <DocHeading id="changelog">Changelog</DocHeading>
       <p>The upstream changelog describes React and CSS migration steps; MyGo uses its own component API and theme.</p>

@@ -1,5 +1,3 @@
-import { useState } from "react"
-import { BookOpenCheck, FileText, GitBranch, LoaderCircle, RotateCcw, Search } from "lucide-react"
 import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
@@ -23,39 +21,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function Row({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`flex min-h-4 items-center gap-2 text-sm text-muted-foreground ${className}`}>{children}</div>
-}
-
-function Rule() {
-  return <span className="mx-1 h-px min-w-0 flex-1 bg-border" />
-}
-
-function Sep({ children }: { children: React.ReactNode }) {
-  return (
-    <Row>
-      <Rule />
-      <span className="shrink-0">{children}</span>
-      <Rule />
-    </Row>
-  )
-}
-
-function Spinner() {
-  return <LoaderCircle aria-hidden className="size-4 shrink-0 animate-spin" />
-}
-
-function LinkButtonPreview() {
-  const [message, setMessage] = useState("")
-  return (
-    <div className="flex w-full max-w-sm flex-col gap-8 py-12 text-sm text-muted-foreground [&_svg]:size-4 [&_svg]:shrink-0">
-      <a href="#links-and-buttons" className="flex items-center gap-2 underline underline-offset-3 hover:text-foreground"><GitBranch aria-hidden />View the pull request</a>
-      <button type="button" className="flex items-center gap-2 text-left hover:text-foreground" onClick={() => setMessage("You clicked the revert button")}><RotateCcw aria-hidden />Revert this change</button>
-      {message && <span role="status">{message}</span>}
-    </div>
-  )
-}
-
 export function MarkerPage() {
   return (
     <DocsPage
@@ -71,14 +36,6 @@ export function MarkerPage() {
         source={demoSrc}
         height={300}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-8 py-12 [&_svg]:size-4 [&_svg]:shrink-0">
-            <Row><GitBranch />Switched to a new branch</Row>
-            <Row><Spinner /><span className="animate-pulse">Thinking...</span></Row>
-            <Sep>Conversation compacted</Sep>
-            <Row><Search />Explored 4 files</Row>
-          </div>
-        }
       />
       <p>
         The <code>Marker</code> component displays inline conversation markers such as status updates, system notes,
@@ -126,13 +83,6 @@ export function MarkerPage() {
         source={demoSrc}
         height={260}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-8 py-12">
-            <Row>A default marker for inline notes.</Row>
-            <Sep>A separator marker</Sep>
-            <Row className="border-b border-border pb-2">A border marker for row boundaries.</Row>
-          </div>
-        }
       />
       <div className="not-typeset overflow-x-auto" data-not-typeset>
         <table className="w-full text-sm">
@@ -170,12 +120,6 @@ export function MarkerPage() {
         source={demoSrc}
         height={220}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-8 py-12">
-            <Row><Spinner />Compacting conversation</Row>
-            <Sep><span className="flex items-center gap-2"><Spinner />Running tests</span></Sep>
-          </div>
-        }
       />
 
       <DocHeading id="shimmer">Shimmer</DocHeading>
@@ -188,12 +132,6 @@ export function MarkerPage() {
         source={demoSrc}
         height={220}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-8 py-12">
-            <Row><span className="animate-pulse">Thinking...</span></Row>
-            <Sep><span className="animate-pulse">Reading 4 files</span></Sep>
-          </div>
-        }
       />
 
       <DocHeading id="separator">Separator</DocHeading>
@@ -207,13 +145,6 @@ export function MarkerPage() {
         source={demoSrc}
         height={260}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-8 py-12">
-            <Sep>Today</Sep>
-            <Sep>Worked for 42s</Sep>
-            <Sep>Conversation compacted</Sep>
-          </div>
-        }
       />
 
       <DocHeading id="border">Border</DocHeading>
@@ -227,13 +158,6 @@ export function MarkerPage() {
         source={demoSrc}
         height={280}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-3 py-12 [&_svg]:size-4 [&_svg]:shrink-0">
-            <Row className="border-b border-border pb-2"><GitBranch />Switched to release-candidate</Row>
-            <Row className="border-b border-border pb-2"><Search />Reviewed 8 related files</Row>
-            <Row className="border-b border-border pb-2"><FileText />Opened implementation notes</Row>
-          </div>
-        }
       />
 
       <DocHeading id="with-icon">With Icon</DocHeading>
@@ -247,16 +171,6 @@ export function MarkerPage() {
         source={demoSrc}
         height={300}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-12 py-12 [&_svg]:size-4 [&_svg]:shrink-0">
-            <Row><GitBranch />Switched to a new branch</Row>
-            <Sep><span className="flex items-center gap-2"><Search />Explored 4 files</span></Sep>
-            <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
-              <BookOpenCheck />
-              Syncing completed
-            </div>
-          </div>
-        }
       />
 
       <DocHeading id="links-and-buttons">Links and Buttons</DocHeading>
@@ -269,7 +183,6 @@ export function MarkerPage() {
         source={demoSrc}
         height={220}
         scroll
-        preview={<LinkButtonPreview />}
       />
       <CodeBlock
         lang="go"

@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button"
 import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
@@ -18,14 +17,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function Trigger({ children }: { children: React.ReactNode }) {
-  return (
-    <Button variant="outline" className="h-9 px-4">
-      {children}
-    </Button>
-  )
-}
-
 export function AlertDialogPage() {
   return (
     <DocsPage
@@ -40,7 +31,6 @@ export function AlertDialogPage() {
         demo="alert-dialog/demo"
         source={demoSrc}
         height={320}
-        preview={<Trigger>Show Dialog</Trigger>}
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -95,7 +85,6 @@ components.AlertDialog(open,
         demo="alert-dialog/basic"
         source={demoSrc}
         height={320}
-        preview={<Trigger>Show Dialog</Trigger>}
       />
 
       <DocHeading id="small">Small</DocHeading>
@@ -109,7 +98,6 @@ components.AlertDialog(open,
         demo="alert-dialog/small"
         source={demoSrc}
         height={320}
-        preview={<Trigger>Show Dialog</Trigger>}
       />
 
       <DocHeading id="media">Media</DocHeading>
@@ -122,7 +110,6 @@ components.AlertDialog(open,
         demo="alert-dialog/media"
         source={demoSrc}
         height={320}
-        preview={<Trigger>Share Project</Trigger>}
       />
 
       <DocHeading id="small-with-media">Small with Media</DocHeading>
@@ -135,7 +122,6 @@ components.AlertDialog(open,
         demo="alert-dialog/small-media"
         source={demoSrc}
         height={320}
-        preview={<Trigger>Show Dialog</Trigger>}
       />
 
       <DocHeading id="destructive">Destructive</DocHeading>
@@ -149,11 +135,6 @@ components.AlertDialog(open,
         demo="alert-dialog/destructive"
         source={demoSrc}
         height={320}
-        preview={
-          <Button variant="destructive" className="h-9 px-4">
-            Delete Chat
-          </Button>
-        }
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -166,12 +147,6 @@ components.AlertDialog(open,
         demo="alert-dialog/rtl"
         source={demoSrc}
         height={320}
-        preview={
-          <div dir="rtl" className="flex gap-4">
-            <Trigger>إظهار الحوار</Trigger>
-            <Trigger>إظهار الحوار (صغير)</Trigger>
-          </div>
-        }
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>

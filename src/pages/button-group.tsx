@@ -1,16 +1,3 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  AudioLines,
-  Bot,
-  ChevronDown,
-  Ellipsis,
-  Minus,
-  Plus,
-  Search,
-} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group"
 import { CodeBlock } from "@/components/code-block"
 import { Example } from "@/components/example"
 import { ApiTable } from "@/components/component-page"
@@ -48,9 +35,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-const fieldCls =
-  "h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground"
-
 export function ButtonGroupPage() {
   return (
     <DocsPage
@@ -65,25 +49,6 @@ export function ButtonGroupPage() {
         demo="button-group/demo"
         source={demoSrc}
         height={500}
-        preview={
-          <ButtonGroup aria-label="Message actions">
-            <ButtonGroup>
-              <Button variant="outline" size="icon" aria-label="Go Back">
-                <ArrowLeft />
-              </Button>
-            </ButtonGroup>
-            <ButtonGroup>
-              <Button variant="outline">Archive</Button>
-              <Button variant="outline">Report</Button>
-            </ButtonGroup>
-            <ButtonGroup>
-              <Button variant="outline">Snooze</Button>
-              <Button variant="outline" size="icon" aria-label="More Options">
-                <Ellipsis />
-              </Button>
-            </ButtonGroup>
-          </ButtonGroup>
-        }
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -154,16 +119,6 @@ func view() {
         id="orientation-example"
         demo="button-group/orientation"
         source={orientationSrc}
-        preview={
-          <ButtonGroup orientation="vertical" aria-label="Media controls" className="h-fit">
-            <Button variant="outline" size="icon" aria-label="Zoom in">
-              <Plus />
-            </Button>
-            <Button variant="outline" size="icon" aria-label="Zoom out">
-              <Minus />
-            </Button>
-          </ButtonGroup>
-        }
       />
 
       <DocHeading id="size">Size</DocHeading>
@@ -175,24 +130,6 @@ func view() {
         demo="button-group/size"
         source={sizeSrc}
         height={240}
-        preview={
-          <div className="flex flex-col items-start gap-8">
-            {(["sm", "default", "lg"] as const).map((size, i) => (
-              <ButtonGroup key={size}>
-                <Button variant="outline" size={size}>{["Small", "Default", "Large"][i]}</Button>
-                <Button variant="outline" size={size}>Button</Button>
-                <Button variant="outline" size={size}>Group</Button>
-                <Button
-                  variant="outline"
-                  size={size === "sm" ? "icon-sm" : size === "lg" ? "icon-lg" : "icon"}
-                  aria-label="Add"
-                >
-                  <Plus />
-                </Button>
-              </ButtonGroup>
-            ))}
-          </div>
-        }
       />
 
       <DocHeading id="nested">Nested</DocHeading>
@@ -201,23 +138,6 @@ func view() {
         id="nested-example"
         demo="button-group/nested"
         source={nestedSrc}
-        preview={
-          <ButtonGroup>
-            <ButtonGroup>
-              <Button variant="outline" size="icon" aria-label="Add">
-                <Plus />
-              </Button>
-            </ButtonGroup>
-            <ButtonGroup>
-              <div className="flex h-9 w-60 items-center rounded-lg border border-input bg-transparent dark:bg-input/30">
-                <input placeholder="Send a message..." className={fieldCls} />
-                <span className="px-2 text-muted-foreground" title="Voice Mode">
-                  <AudioLines className="size-4" />
-                </span>
-              </div>
-            </ButtonGroup>
-          </ButtonGroup>
-        }
       />
 
       <DocHeading id="separator">Separator</DocHeading>
@@ -230,13 +150,6 @@ func view() {
         id="separator-example"
         demo="button-group/separator"
         source={separatorSrc}
-        preview={
-          <ButtonGroup>
-            <Button variant="secondary" size="sm">Copy</Button>
-            <ButtonGroupSeparator />
-            <Button variant="secondary" size="sm">Paste</Button>
-          </ButtonGroup>
-        }
       />
 
       <DocHeading id="split">Split</DocHeading>
@@ -245,15 +158,6 @@ func view() {
         id="split-example"
         demo="button-group/split"
         source={splitSrc}
-        preview={
-          <ButtonGroup>
-            <Button variant="secondary">Button</Button>
-            <ButtonGroupSeparator />
-            <Button variant="secondary" size="icon" aria-label="Add">
-              <Plus />
-            </Button>
-          </ButtonGroup>
-        }
       />
 
       <DocHeading id="input">Input</DocHeading>
@@ -262,14 +166,6 @@ func view() {
         id="input-example"
         demo="button-group/input"
         source={inputSrc}
-        preview={
-          <ButtonGroup>
-            <input placeholder="Search..." className={`${fieldCls} h-8 w-56 rounded-l-lg border border-input px-2.5 focus-visible:relative focus-visible:z-10 dark:bg-input/30`} />
-            <Button variant="outline" size="icon" aria-label="Search" className="rounded-l-none border-l-0 focus-visible:relative focus-visible:z-10">
-              <Search />
-            </Button>
-          </ButtonGroup>
-        }
       />
 
       <DocHeading id="input-group">Input Group</DocHeading>
@@ -278,30 +174,6 @@ func view() {
         id="input-group-example"
         demo="button-group/input-group"
         source={inputGroupSrc}
-        preview={
-          <ButtonGroup className="gap-2">
-            <ButtonGroup>
-              <Button variant="outline" size="icon" className="rounded-full" aria-label="Add">
-                <Plus />
-              </Button>
-            </ButtonGroup>
-            <ButtonGroup>
-              <div className="flex h-9 w-64 items-center rounded-full border border-input bg-transparent pl-1 dark:bg-input/30">
-                <input placeholder="Send a message..." className={fieldCls} />
-                <span className="pr-1.5">
-                  <button
-                    type="button"
-                    aria-label="Voice Mode"
-                    title="Voice Mode"
-                    className="flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
-                  >
-                    <AudioLines className="size-3.5" />
-                  </button>
-                </span>
-              </div>
-            </ButtonGroup>
-          </ButtonGroup>
-        }
       />
 
       <DocHeading id="dropdown-menu">Dropdown Menu</DocHeading>
@@ -311,14 +183,6 @@ func view() {
         demo="button-group/dropdown"
         source={dropdownSrc}
         height={520}
-        preview={
-          <ButtonGroup>
-            <Button variant="outline">Follow</Button>
-            <Button variant="outline" className="pl-2!" aria-label="More Options">
-              <ChevronDown />
-            </Button>
-          </ButtonGroup>
-        }
       />
 
       <DocHeading id="select">Select</DocHeading>
@@ -328,24 +192,6 @@ func view() {
         demo="button-group/select"
         source={selectSrc}
         height={260}
-        preview={
-          <ButtonGroup>
-            <ButtonGroup>
-              <button
-                type="button"
-                className="flex h-8 items-center gap-1.5 rounded-l-lg border border-input px-2.5 font-mono text-sm dark:bg-input/30"
-              >
-                $ <ChevronDown className="size-4 text-muted-foreground" />
-              </button>
-              <input placeholder="10.00" className={`${fieldCls} h-8 w-40 border border-input border-l-0 px-2.5 dark:bg-input/30`} />
-            </ButtonGroup>
-            <ButtonGroup>
-              <Button variant="outline" size="icon" aria-label="Send">
-                <ArrowRight />
-              </Button>
-            </ButtonGroup>
-          </ButtonGroup>
-        }
       />
 
       <DocHeading id="popover">Popover</DocHeading>
@@ -355,16 +201,6 @@ func view() {
         demo="button-group/popover"
         source={popoverSrc}
         height={480}
-        preview={
-          <ButtonGroup>
-            <Button variant="outline">
-              <Bot /> Copilot
-            </Button>
-            <Button variant="outline" size="icon" aria-label="Open Popover">
-              <ChevronDown />
-            </Button>
-          </ButtonGroup>
-        }
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -377,27 +213,6 @@ func view() {
         demo="button-group/rtl"
         source={rtlSrc}
         height={500}
-        preview={
-          <div dir="rtl">
-            <ButtonGroup aria-label="Message actions">
-              <ButtonGroup>
-                <Button variant="outline" size="icon" aria-label="Go Back">
-                  <ArrowRight />
-                </Button>
-              </ButtonGroup>
-              <ButtonGroup>
-                <Button variant="outline">أرشفة</Button>
-                <Button variant="outline">تقرير</Button>
-              </ButtonGroup>
-              <ButtonGroup>
-                <Button variant="outline">تأجيل</Button>
-                <Button variant="outline" size="icon" aria-label="More Options">
-                  <Ellipsis />
-                </Button>
-              </ButtonGroup>
-            </ButtonGroup>
-          </div>
-        }
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>

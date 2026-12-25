@@ -20,9 +20,9 @@ func tagArea(title string) {
 	tk := theme.TokensOf()
 	components.ScrollArea(components.ScrollAreaProps{Height: 288, Width: 192}, func() {
 		ui.Column().Style(s.Width(s.Fill), s.Padding(16), s.Align(s.Start)).Children(func() {
-			ui.Text(title).Style(s.FontSize(14), s.FontWeight(500), s.TextColor(tk.Foreground), s.Margin(0, 0, 16, 0))
+			ui.Text(title).Style(s.FontSize(14), s.FontWeight(500), s.FixedLineHeight(14), s.TextColor(tk.Foreground), s.Margin(0, 0, 16, 0))
 			for i := 50; i >= 1; i-- {
-				ui.Textf("v1.2.0-beta.%d", i).Style(s.FontSize(14), s.TextColor(tk.Foreground))
+				ui.Textf("v1.2.0-beta.%d", i).Style(s.FontSize(14), s.FixedLineHeight(20), s.TextColor(tk.Foreground))
 				components.Separator(components.SeparatorHorizontal).Style(s.MarginY(8))
 			}
 		})
@@ -45,8 +45,8 @@ func Horizontal() {
 					artworkImage(work.url).Style(s.Width(300), s.Height(400)).Style(s.Radius(tk.Radius)).Style(s.Overflow(s.Clip)).
 						Label("Photo by " + work.artist)
 					ui.Row().Style(s.Padding(8, 0, 0, 0)).Children(func() {
-						ui.Text("Photo by ").Style(s.FontSize(12), s.TextColor(tk.MutedForeground))
-						ui.Text(work.artist).Style(s.FontSize(12), s.FontWeight(600), s.TextColor(tk.Foreground))
+						ui.Text("Photo by ").Style(s.FontSize(12), s.FixedLineHeight(16), s.TextColor(tk.MutedForeground))
+						ui.Text(work.artist).Style(s.FontSize(12), s.FontWeight(600), s.FixedLineHeight(16), s.TextColor(tk.Foreground))
 					})
 				})
 			}

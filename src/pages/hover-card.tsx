@@ -1,9 +1,7 @@
-import { useState } from "react"
 import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
-import { Button } from "@/components/ui/button"
 import demoSrc from "@catalog/hovercard/demos.go?raw"
 
 const toc: TocItem[] = [
@@ -17,46 +15,6 @@ const toc: TocItem[] = [
   ["rtl", "RTL"],
   ["api-reference", "API Reference"],
 ]
-
-function BasicPreview() {
-  return (
-    <div className="group relative">
-      <Button variant="link">Hover Here</Button>
-      <div className="pointer-events-none absolute top-full left-1/2 z-10 mt-1 hidden w-64 -translate-x-1/2 flex-col gap-0.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 group-hover:flex group-focus-within:flex">
-        <div className="font-semibold">@nextjs</div>
-        <div>The React Framework – created and maintained by @vercel.</div>
-        <div className="mt-1 text-xs text-muted-foreground">Joined December 2021</div>
-      </div>
-    </div>
-  )
-}
-
-function RTLPreview() {
-  const [language, setLanguage] = useState<"en" | "ar" | "he">("ar")
-  const labels = {
-    en: ["Left", "Top", "Bottom", "Right", "Inline Start", "Inline End"],
-    ar: ["يسار", "أعلى", "أسفل", "يمين", "بداية السطر", "نهاية السطر"],
-    he: ["שמאל", "למעלה", "למטה", "ימין", "תחילת השורה", "סוף השורה"],
-  }[language]
-  return (
-    <div className="absolute inset-0 flex flex-col">
-      <div className="flex h-16 shrink-0 items-center border-b px-4">
-        <select aria-label="Language" value={language} onChange={(event) => setLanguage(event.target.value as "en" | "ar" | "he")} className="h-8 w-36 rounded-lg border bg-background px-2 text-sm">
-          <option value="en">English</option>
-          <option value="ar">Arabic (العربية)</option>
-          <option value="he">Hebrew (עברית)</option>
-        </select>
-      </div>
-      <div dir={language === "en" ? "ltr" : "rtl"} className="flex flex-1 flex-col items-center justify-center gap-4">
-        {[labels.slice(0, 4), labels.slice(4)].map((row, index) => (
-          <div key={index} className="flex flex-wrap justify-center gap-2">
-            {row.map((label) => <Button key={label} variant="outline">{label}</Button>)}
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
 
 export function HoverCardPage() {
   return (
@@ -72,7 +30,6 @@ export function HoverCardPage() {
         demo="hover-card/demo"
         source={demoSrc}
         height={320}
-        preview={<BasicPreview />}
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -142,7 +99,6 @@ components.HoverCard(anchor, open, components.HoverCardProps{
         demo="hover-card/demo"
         source={demoSrc}
         height={320}
-        preview={<BasicPreview />}
       />
 
       <DocHeading id="sides">Sides</DocHeading>
@@ -151,7 +107,6 @@ components.HoverCard(anchor, open, components.HoverCardProps{
         demo="hover-card/sides"
         source={demoSrc}
         height={352}
-        preview={<div className="flex flex-wrap justify-center gap-2">{["Left", "Top", "Bottom", "Right"].map((side) => <Button key={side} variant="outline">{side}</Button>)}</div>}
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -164,7 +119,6 @@ components.HoverCard(anchor, open, components.HoverCardProps{
         demo="hover-card/rtl"
         source={demoSrc}
         height={320}
-        preview={<RTLPreview />}
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>

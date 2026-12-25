@@ -1,16 +1,3 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
-  ArrowUpRight,
-  CircleFadingArrowUp,
-  GitBranch,
-  GitFork,
-  Loader2,
-  MoreHorizontal,
-  Plus,
-} from "lucide-react"
-import { Button, buttonVariants } from "@/components/ui/button"
 import { CodeBlock } from "@/components/code-block"
 import { Example } from "@/components/example"
 import { ApiTable } from "@/components/component-page"
@@ -66,14 +53,6 @@ export function ButtonPage() {
         demo="button/demo"
         source={demoSrc}
         height={300}
-        preview={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline">Button</Button>
-            <Button variant="outline" size="icon" aria-label="Submit">
-              <ArrowUp />
-            </Button>
-          </div>
-        }
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -121,27 +100,6 @@ func view() {
         demo="button/size"
         source={sizeSrc}
         height={220}
-        preview={
-          <div className="flex flex-col items-start gap-8 sm:flex-row">
-            {(
-              [
-                ["Extra Small", "xs", "icon-xs"],
-                ["Small", "sm", "icon-sm"],
-                ["Default", "default", "icon"],
-                ["Large", "lg", "icon-lg"],
-              ] as const
-            ).map(([label, size, iconSize]) => (
-              <div key={label} className="flex items-start gap-2">
-                <Button size={size} variant="outline">
-                  {label}
-                </Button>
-                <Button size={iconSize} aria-label="Submit" variant="outline">
-                  <ArrowUpRight />
-                </Button>
-              </div>
-            ))}
-          </div>
-        }
       />
 
       <DocHeading id="default">Default</DocHeading>
@@ -149,7 +107,6 @@ func view() {
         id="default-example"
         demo="button/default"
         source={defaultSrc}
-        preview={<Button>Button</Button>}
       />
 
       <DocHeading id="outline">Outline</DocHeading>
@@ -157,7 +114,6 @@ func view() {
         id="outline-example"
         demo="button/outline"
         source={outlineSrc}
-        preview={<Button variant="outline">Outline</Button>}
       />
 
       <DocHeading id="secondary">Secondary</DocHeading>
@@ -165,7 +121,6 @@ func view() {
         id="secondary-example"
         demo="button/secondary"
         source={secondarySrc}
-        preview={<Button variant="secondary">Secondary</Button>}
       />
 
       <DocHeading id="ghost">Ghost</DocHeading>
@@ -173,7 +128,6 @@ func view() {
         id="ghost-example"
         demo="button/ghost"
         source={ghostSrc}
-        preview={<Button variant="ghost">Ghost</Button>}
       />
 
       <DocHeading id="destructive">Destructive</DocHeading>
@@ -181,7 +135,6 @@ func view() {
         id="destructive-example"
         demo="button/destructive"
         source={destructiveSrc}
-        preview={<Button variant="destructive">Destructive</Button>}
       />
 
       <DocHeading id="link">Link</DocHeading>
@@ -189,7 +142,6 @@ func view() {
         id="link-example"
         demo="button/link"
         source={linkSrc}
-        preview={<Button variant="link">Link</Button>}
       />
 
       <DocHeading id="icon">Icon</DocHeading>
@@ -197,11 +149,6 @@ func view() {
         id="icon-example"
         demo="button/icon"
         source={iconSrc}
-        preview={
-          <Button variant="outline" size="icon" aria-label="Upgrade">
-            <CircleFadingArrowUp />
-          </Button>
-        }
       />
 
       <DocHeading id="with-icon">With Icon</DocHeading>
@@ -214,16 +161,6 @@ func view() {
         id="with-icon-example"
         demo="button/with-icon"
         source={withIconSrc}
-        preview={
-          <div className="flex gap-2">
-            <Button variant="outline">
-              <GitBranch /> New Branch
-            </Button>
-            <Button variant="outline">
-              Fork <GitFork />
-            </Button>
-          </div>
-        }
       />
 
       <DocHeading id="rounded">Rounded</DocHeading>
@@ -235,14 +172,6 @@ func view() {
         id="rounded-example"
         demo="button/rounded"
         source={roundedSrc}
-        preview={
-          <div className="flex gap-2">
-            <Button className="rounded-full">Get Started</Button>
-            <Button variant="outline" size="icon" className="rounded-full" aria-label="Submit">
-              <ArrowUp />
-            </Button>
-          </div>
-        }
       />
 
       <DocHeading id="spinner">Spinner</DocHeading>
@@ -255,16 +184,6 @@ func view() {
         id="spinner-example"
         demo="button/spinner"
         source={spinnerSrc}
-        preview={
-          <div className="flex gap-2">
-            <Button variant="outline" disabled>
-              <Loader2 className="animate-spin" /> Generating
-            </Button>
-            <Button variant="secondary" disabled>
-              Downloading <Loader2 className="animate-spin" />
-            </Button>
-          </div>
-        }
       />
 
       <DocHeading id="button-group">Button Group</DocHeading>
@@ -277,25 +196,6 @@ func view() {
         demo="button-group/demo"
         source={groupSrc}
         height={500}
-        preview={
-          <div className="flex [&>div>button:first-child]:rounded-r-none [&>div>button:last-child]:rounded-l-none [&>div>button:last-child]:border-l-0">
-            <div className="flex">
-              <Button variant="outline" size="icon" aria-label="Go Back">
-                <ArrowLeft />
-              </Button>
-            </div>
-            <div className="flex">
-              <Button variant="outline">Archive</Button>
-              <Button variant="outline">Report</Button>
-            </div>
-            <div className="flex">
-              <Button variant="outline">Snooze</Button>
-              <Button variant="outline" size="icon" aria-label="More Options">
-                <MoreHorizontal />
-              </Button>
-            </div>
-          </div>
-        }
       />
 
       <DocHeading id="as-link">As Link</DocHeading>
@@ -308,11 +208,6 @@ func view() {
         id="as-link-example"
         demo="button/render"
         source={renderSrc}
-        preview={
-          <a href="#" className={buttonVariants({ variant: "secondary", size: "sm" })}>
-            Login
-          </a>
-        }
       />
       <CodeBlock
         lang="go"
@@ -333,21 +228,6 @@ func view() {
         demo="button/rtl"
         source={rtlSrc}
         height={220}
-        preview={
-          <div className="flex flex-wrap items-center gap-2" dir="rtl">
-            <Button variant="outline">زر</Button>
-            <Button variant="destructive">حذف</Button>
-            <Button variant="outline">
-              إرسال <ArrowRight className="rtl:rotate-180" />
-            </Button>
-            <Button variant="outline" size="icon" aria-label="Add">
-              <Plus />
-            </Button>
-            <Button variant="secondary" disabled>
-              <Loader2 className="animate-spin" /> جاري التحميل
-            </Button>
-          </div>
-        }
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>

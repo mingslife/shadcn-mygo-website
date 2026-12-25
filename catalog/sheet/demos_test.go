@@ -61,10 +61,18 @@ func TestProfile(t *testing.T) {
 	}
 	edit("Alice")
 	click(t, tt, "Save changes")
-	click(t, tt, "Open")
+	if _, ok := tt.AccessByRole(ui.RoleDialog, "Edit profile"); !ok {
+		t.Fatal("save unexpectedly dismissed sheet")
+	}
 	name, _ = tt.AccessByRole(ui.RoleTextField, "Name")
 	if name.Value != "Alice" {
-		t.Fatalf("save failed: %q", name.Value)
+		t.Fatalf("save changed the input: %q", name.Value)
+	}
+	click(t, tt, "Close")
+	click(t, tt, "Open")
+	name, _ = tt.AccessByRole(ui.RoleTextField, "Name")
+	if name.Value != "Pedro Duarte" {
+		t.Fatalf("reopened sheet retained edited name: %q", name.Value)
 	}
 }
 
@@ -109,6 +117,10 @@ func TestSides(t *testing.T) {
 			if after, _ := tt.Find("Cancel"); after != cancel {
 				t.Fatal("footer moved while scrolling")
 			}
+			click(t, tt, "Save changes")
+			if _, ok := tt.AccessByRole(ui.RoleDialog, "Edit profile"); !ok {
+				t.Fatal("save unexpectedly dismissed sheet")
+			}
 			click(t, tt, "Cancel")
 			if _, ok := tt.AccessByRole(ui.RoleDialog, "Edit profile"); ok {
 				t.Fatal("cancel did not dismiss sheet")
@@ -133,15 +145,28 @@ func TestNoCloseButton(t *testing.T) {
 	}
 }
 
-func TestShortSidePreview(t *testing.T) {
+func TestSidePreviewSpacing(t *testing.T) {
 	for _, side := range []string{"Top", "Bottom"} {
 		t.Run(side, func(t *testing.T) {
-			tt := preview(t, "side", 638, 380)
+			tt := preview(t, "side", 638, 600)
 			click(t, tt, side)
 			panel, _ := tt.AccessByRole(ui.RoleDialog, "Edit profile")
-			cancel, ok := tt.Find("Cancel")
+			description, ok := tt.Find(english.description)
+			if !ok || description.X-panel.Bounds.X != 16 || description.Y-panel.Bounds.Y < 16 {
+				t.Fatalf("unexpected header padding: panel=%+v description=%+v", panel.Bounds, description)
+			}
+			cancelButton, ok := tt.AccessByRole(ui.RoleButton, "Cancel")
+			cancel := cancelButton.Bounds
 			if !ok || cancel.Y < panel.Bounds.Y || cancel.Y+cancel.H > panel.Bounds.Y+panel.Bounds.H {
 				t.Fatalf("footer outside panel: panel=%+v cancel=%+v", panel.Bounds, cancel)
+			}
+			if cancel.X-panel.Bounds.X != 16 || panel.Bounds.Y+panel.Bounds.H-(cancel.Y+cancel.H) < 16 || panel.Bounds.Y+panel.Bounds.H-(cancel.Y+cancel.H) > 17 {
+				t.Fatalf("unexpected footer padding: panel=%+v cancel=%+v", panel.Bounds, cancel)
+			}
+			saveButton, ok := tt.AccessByRole(ui.RoleButton, "Save changes")
+			save := saveButton.Bounds
+			if !ok || cancel.Y-(save.Y+save.H) != 8 {
+				t.Fatalf("unexpected footer gap: save=%+v cancel=%+v", save, cancel)
 			}
 			body, ok := tt.Find(paragraph)
 			if !ok || body.Y+10 >= cancel.Y {
@@ -150,7 +175,7 @@ func TestShortSidePreview(t *testing.T) {
 			tt.Scroll(ui.Point{X: 319, Y: body.Y + 5}, 0, 100)
 			tt.Advance(300 * time.Millisecond)
 			if after, _ := tt.Find(paragraph); after == body {
-				t.Fatal("body did not scroll in short preview")
+				t.Fatal("body did not scroll in side preview")
 			}
 		})
 	}
@@ -165,6 +190,10 @@ func TestRTL(t *testing.T) {
 	}
 	if _, ok := tt.AccessByRole(ui.RoleTextField, "الاسم"); !ok {
 		t.Fatal("missing translated input")
+	}
+	click(t, tt, "حفظ التغييرات")
+	if _, ok := tt.AccessByRole(ui.RoleDialog, "تعديل الملف الشخصي"); !ok {
+		t.Fatal("save unexpectedly dismissed RTL sheet")
 	}
 	click(t, tt, "إغلاق")
 	click(t, tt, "Arabic (العربية)")

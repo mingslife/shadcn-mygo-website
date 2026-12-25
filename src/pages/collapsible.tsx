@@ -16,34 +16,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function ChevronsUpDown() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" />
-    </svg>
-  )
-}
-
-function OrderPreview({ rtl = false }: { rtl?: boolean }) {
-  const t = rtl
-    ? { order: "الطلب #4189", status: "الحالة", shipped: "تم الشحن" }
-    : { order: "Order #4189", status: "Status", shipped: "Shipped" }
-  return (
-    <div dir={rtl ? "rtl" : undefined} className="flex w-[350px] flex-col gap-2 text-sm">
-      <div className="flex items-center justify-between gap-4 px-4">
-        <h4 className="font-semibold">{t.order}</h4>
-        <span className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted">
-          <ChevronsUpDown />
-        </span>
-      </div>
-      <div className="flex items-center justify-between rounded-md border px-4 py-2">
-        <span className="text-muted-foreground">{t.status}</span>
-        <span className="font-medium">{t.shipped}</span>
-      </div>
-    </div>
-  )
-}
-
 export function CollapsiblePage() {
   return (
     <DocsPage
@@ -59,7 +31,6 @@ export function CollapsiblePage() {
         source={demoSrc}
         height={320}
         align="start"
-        preview={<OrderPreview />}
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -109,14 +80,6 @@ open.Set(true)`}
         source={demoSrc}
         height={280}
         align="start"
-        preview={
-          <div className="w-full max-w-sm rounded-xl border p-4">
-            <div className="flex w-full items-center rounded-md px-2.5 py-1.5 text-sm font-medium hover:bg-muted">
-              Product details
-              <svg className="ml-auto" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
-            </div>
-          </div>
-        }
       />
 
       <DocHeading id="settings-panel">Settings Panel</DocHeading>
@@ -126,21 +89,6 @@ open.Set(true)`}
         demo="collapsible/settings"
         source={demoSrc}
         height={320}
-        preview={
-          <div className="w-full max-w-xs rounded-xl border p-4 text-sm">
-            <p className="font-medium">Radius</p>
-            <p className="mb-3 text-muted-foreground">Set the corner radius of the element.</p>
-            <div className="flex items-start gap-2">
-              <div className="grid flex-1 grid-cols-2 gap-2">
-                <span className="rounded-md border px-3 py-1.5">0</span>
-                <span className="rounded-md border px-3 py-1.5">0</span>
-              </div>
-              <span className="flex size-8 items-center justify-center rounded-md border">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg>
-              </span>
-            </div>
-          </div>
-        }
       />
 
       <DocHeading id="file-tree">File Tree</DocHeading>
@@ -154,25 +102,6 @@ open.Set(true)`}
         source={demoSrc}
         height={660}
         align="start"
-        preview={
-          <div className="w-64 rounded-xl border p-3 text-sm">
-            <div className="mb-2 flex rounded-lg bg-muted p-1 text-xs">
-              <span className="flex-1 rounded-md bg-background py-1 text-center font-medium shadow-sm">Explorer</span>
-              <span className="flex-1 py-1 text-center text-muted-foreground">Outline</span>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="font-medium">▾ components</span>
-              <span className="pl-5 font-medium">▾ ui</span>
-              <span className="pl-10 text-muted-foreground">button.tsx</span>
-              <span className="pl-10 text-muted-foreground">card.tsx</span>
-              <span className="pl-5 text-muted-foreground">login-form.tsx</span>
-              <span className="font-medium">▸ lib</span>
-              <span className="font-medium">▸ hooks</span>
-              <span className="text-muted-foreground">app.tsx</span>
-              <span className="text-muted-foreground">package.json</span>
-            </div>
-          </div>
-        }
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -186,7 +115,6 @@ open.Set(true)`}
         source={demoSrc}
         height={320}
         align="start"
-        preview={<OrderPreview rtl />}
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>

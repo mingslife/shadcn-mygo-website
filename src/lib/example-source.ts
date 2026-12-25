@@ -6,6 +6,9 @@ const auditedPages = new Set([
   "Drawer", "Dropdown Menu", "Empty", "Field", "Hover Card", "Input", "Input Group", "Input OTP", "Item", "Kbd", "Label",
   "Marker", "Menubar", "Message", "Message Scroller",
   "Navigation Menu", "Pagination", "Popover", "Progress", "Questionnaire",
+  "Radio Group", "Resizable", "Scroll Area", "Select", "Separator",
+  "Sheet", "Sidebar", "Skeleton", "Slider", "Spinner", "Switch",
+  "Table", "Tabs", "Textarea", "Toast", "Toggle", "Toggle Group", "Tooltip", "Trace", "Typography",
 ])
 
 export function requiresExampleSource(page: string, demo?: string, original?: string): boolean {

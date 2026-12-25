@@ -41,12 +41,12 @@ func Card() {
 		components.CardContent(func() {
 			components.Skeleton().Style(s.Width(s.Fill)).Style(s.AspectRatio(16.0 / 9.0))
 		})
-	}).Style(s.Width(320))
+	}).Style(s.Width(320), s.MaxWidth(s.Percent(100)))
 }
 
 // Text loads a paragraph: two full lines and a three-quarter line.
 func Text() {
-	ui.Column().Style(s.Width(320), s.Gap(8)).Children(func() {
+	ui.Column().Style(s.Width(320), s.MaxWidth(s.Percent(100)), s.Gap(8)).Children(func() {
 		components.Skeleton().Style(s.Height(16)).Style(s.Width(s.Fill))
 		components.Skeleton().Style(s.Height(16)).Style(s.Width(s.Fill))
 		components.Skeleton().Style(s.Height(16)).Style(s.Width(s.Percent(75)))
@@ -55,7 +55,7 @@ func Text() {
 
 // Form loads two labelled inputs and a submit button.
 func Form() {
-	ui.Column().Style(s.Width(320), s.Gap(28)).Children(func() {
+	ui.Column().Style(s.Width(320), s.MaxWidth(s.Percent(100)), s.Gap(28)).Children(func() {
 		ui.Column().Style(s.Gap(12), s.Width(s.Fill)).Children(func() {
 			components.Skeleton().Style(s.Width(80), s.Height(16))
 			components.Skeleton().Style(s.Height(32)).Style(s.Width(s.Fill))
@@ -70,7 +70,7 @@ func Form() {
 
 // Table loads five rows of three columns.
 func Table() {
-	ui.Column().Style(s.Width(384), s.Gap(8)).Children(func() {
+	ui.Column().Style(s.Width(384), s.MaxWidth(s.Percent(100)), s.Gap(8)).Children(func() {
 		for range 5 {
 			ui.Row().Style(s.Gap(16), s.Width(s.Fill)).Children(func() {
 				components.Skeleton().Style(s.Height(16)).Style(s.Grow(1))
@@ -79,9 +79,4 @@ func Table() {
 			})
 		}
 	})
-}
-
-// RTL mirrors the hero right to left.
-func RTL() {
-	components.DirectionProvider(components.DirectionRightToLeft, func() { hero() })
 }

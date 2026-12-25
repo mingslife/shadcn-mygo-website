@@ -8,14 +8,18 @@ import (
 )
 
 var (
-	bold, italic, underline = ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)
-	outlineSel              = ui.NewSignal("all")
-	sizesSmallSel           = ui.NewSignal("Top")
-	sizesDefaultSel         = ui.NewSignal("Top")
-	spacingSel              = ui.NewSignal("Top")
-	vBold, vItalic, vUnder  = ui.NewSignal(true), ui.NewSignal(true), ui.NewSignal(false)
-	fontWeight              = ui.NewSignal("normal")
-	rtlSel                  = ui.NewSignal("list")
+	bold            = ui.NewSignal(false)
+	italic          = ui.NewSignal(false)
+	underline       = ui.NewSignal(false)
+	outlineSel      = ui.NewSignal("all")
+	sizesSmallSel   = ui.NewSignal("Top")
+	sizesDefaultSel = ui.NewSignal("Top")
+	spacingSel      = ui.NewSignal("Top")
+	vBold           = ui.NewSignal(true)
+	vItalic         = ui.NewSignal(true)
+	vUnder          = ui.NewSignal(false)
+	fontWeight      = ui.NewSignal("normal")
+	rtlSel          = ui.NewSignal("list")
 )
 
 var (
@@ -32,7 +36,7 @@ func singleItem(selected *ui.Signal[string], value string) *ui.Signal[bool] {
 		if v {
 			selected.Set(value)
 		} else if selected.Peek() == value {
-			on.Set(true)
+			selected.Set("")
 		}
 	})
 	ui.Watch(selected.Get, func(v, _ string) {
@@ -150,17 +154,6 @@ func FontWeight() {
 				ui.Text("font-"+fontWeight.Get()).Style(s.Font("monospace"), s.FontSize(12), s.Background(tk.Muted), s.Padding(2, 4), s.Radius(6))
 			})
 			ui.Text("to set the font weight.").Style(s.FontSize(13), s.TextColor(tk.MutedForeground))
-		})
-	})
-}
-
-// RTL lays the view group right to left with Arabic labels.
-func RTL() {
-	components.DirectionProvider(components.DirectionRightToLeft, func() {
-		components.ToggleGroup(components.ToggleGroupProps{Variant: components.ToggleOutline}, func() {
-			selectItem(rtlSel, "list", "قائمة")
-			selectItem(rtlSel, "grid", "شبكة")
-			selectItem(rtlSel, "cards", "بطاقات")
 		})
 	})
 }

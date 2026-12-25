@@ -22,34 +22,6 @@ const toc: TocItem[] = [
   ["rtl", "RTL"],
 ]
 
-function Chevron() {
-  return (
-    <svg className="shrink-0 text-muted-foreground" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
-  )
-}
-
-function Field({ text, placeholder, invalid = false, disabled = false, clear = false, addon = false, rtl = false }: {
-  text?: string; placeholder: string; invalid?: boolean; disabled?: boolean; clear?: boolean; addon?: boolean; rtl?: boolean
-}) {
-  return (
-    <div
-      dir={rtl ? "rtl" : undefined}
-      className={`flex h-8 w-56 items-center gap-1.5 rounded-lg border px-2.5 text-sm ${
-        invalid ? "border-destructive ring-[3px] ring-destructive/20" : "border-input"
-      } ${disabled ? "opacity-50" : ""}`}
-    >
-      {addon && (
-        <svg className="shrink-0 text-muted-foreground" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>
-      )}
-      <span className={`flex-1 truncate ${text ? "" : "text-muted-foreground"}`}>{text ?? placeholder}</span>
-      {clear && text && (
-        <svg className="shrink-0 text-muted-foreground" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-      )}
-      <Chevron />
-    </div>
-  )
-}
-
 export function ComboboxPage() {
   return (
     <DocsPage
@@ -66,7 +38,6 @@ export function ComboboxPage() {
         height={320}
         align="start"
         scroll
-        preview={<Field placeholder="Select a framework" />}
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -139,7 +110,6 @@ components.ComboboxMultiple(values, open, state, components.ComboboxProps{
         height={320}
         align="start"
         scroll
-        preview={<Field placeholder="Select a framework" />}
       />
 
       <DocHeading id="multiple">Multiple</DocHeading>
@@ -151,14 +121,6 @@ components.ComboboxMultiple(values, open, state, components.ComboboxProps{
         height={340}
         align="start"
         scroll
-        preview={
-          <div className="flex min-h-8 w-80 flex-wrap items-center gap-1 rounded-lg border border-input px-1 py-1 text-sm">
-            <span className="flex h-[21px] items-center gap-1 rounded-sm bg-muted px-1.5 text-xs font-medium">
-              Next.js
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-50"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-            </span>
-          </div>
-        }
       />
 
       <DocHeading id="clear-button">Clear Button</DocHeading>
@@ -172,7 +134,6 @@ components.ComboboxMultiple(values, open, state, components.ComboboxProps{
         height={320}
         align="start"
         scroll
-        preview={<Field text="Next.js" placeholder="Select a framework" clear />}
       />
 
       <DocHeading id="groups">Groups</DocHeading>
@@ -186,7 +147,6 @@ components.ComboboxMultiple(values, open, state, components.ComboboxProps{
         height={420}
         align="start"
         scroll
-        preview={<Field placeholder="Select a timezone" />}
       />
 
       <DocHeading id="custom">Custom</DocHeading>
@@ -200,7 +160,6 @@ components.ComboboxMultiple(values, open, state, components.ComboboxProps{
         height={420}
         align="start"
         scroll
-        preview={<Field placeholder="Search countries..." />}
       />
 
       <DocHeading id="invalid">Invalid</DocHeading>
@@ -214,7 +173,6 @@ components.ComboboxMultiple(values, open, state, components.ComboboxProps{
         height={320}
         align="start"
         scroll
-        preview={<Field placeholder="Select a framework" invalid />}
       />
 
       <DocHeading id="disabled">Disabled</DocHeading>
@@ -228,7 +186,6 @@ components.ComboboxMultiple(values, open, state, components.ComboboxProps{
         height={200}
         align="start"
         scroll
-        preview={<Field placeholder="Select a framework" disabled />}
       />
 
       <DocHeading id="auto-highlight">Auto Highlight</DocHeading>
@@ -242,7 +199,6 @@ components.ComboboxMultiple(values, open, state, components.ComboboxProps{
         height={320}
         align="start"
         scroll
-        preview={<Field placeholder="Select a framework" />}
       />
 
       <DocHeading id="popup">Popup</DocHeading>
@@ -257,7 +213,6 @@ components.ComboboxMultiple(values, open, state, components.ComboboxProps{
         height={420}
         align="start"
         scroll
-        preview={<Field text="Select country" placeholder="Select country" />}
       />
 
       <DocHeading id="input-group">Input Group</DocHeading>
@@ -272,7 +227,6 @@ components.ComboboxMultiple(values, open, state, components.ComboboxProps{
         height={420}
         align="start"
         scroll
-        preview={<Field placeholder="Select a timezone" addon />}
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -287,7 +241,6 @@ components.ComboboxMultiple(values, open, state, components.ComboboxProps{
         height={320}
         align="start"
         scroll
-        preview={<Field placeholder="اختر فئة" rtl />}
       />
     </DocsPage>
   )

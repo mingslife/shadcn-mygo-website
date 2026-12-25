@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react"
 import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
@@ -15,58 +14,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function Bar({ value, className }: { value: number; className?: string }) {
-  return (
-    <div className={`h-1 w-full overflow-hidden rounded-full bg-muted ${className ?? ""}`}>
-      <div className="h-full bg-primary transition-all" style={{ width: `${value}%` }} />
-    </div>
-  )
-}
-
-function DemoPreview() {
-  const [value, setValue] = useState(13)
-  useEffect(() => {
-    const timer = setTimeout(() => setValue(66), 500)
-    return () => clearTimeout(timer)
-  }, [])
-  return <div className="w-[60%]"><Bar value={value} /></div>
-}
-
-function ControlledPreview() {
-  const [value, setValue] = useState(50)
-  return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
-      <Bar value={value} />
-      <input aria-label="Progress" type="range" min={0} max={100} step={1} value={value} onChange={(event) => setValue(Number(event.target.value))} className="w-full accent-primary" />
-    </div>
-  )
-}
-
-function RTLPreview() {
-  const [language, setLanguage] = useState<"en" | "ar" | "he">("ar")
-  const label = { en: "Upload progress", ar: "تقدم الرفع", he: "התקדמות העלאה" }[language]
-  return (
-    <div className="absolute inset-0 flex flex-col">
-      <div className="flex h-16 shrink-0 items-center border-b px-4">
-        <select aria-label="Language" value={language} onChange={(event) => setLanguage(event.target.value as "en" | "ar" | "he")} className="h-8 w-36 rounded-lg border bg-background px-2 text-sm">
-          <option value="en">English</option>
-          <option value="ar">Arabic (العربية)</option>
-          <option value="he">Hebrew (עברית)</option>
-        </select>
-      </div>
-      <div className="flex flex-1 items-center justify-center px-10">
-        <div dir={language === "en" ? "ltr" : "rtl"} className="flex w-full max-w-sm flex-col gap-3">
-          <div className="flex items-center text-sm">
-            <span className="font-medium">{label}</span>
-            <span className="ms-auto text-muted-foreground tabular-nums">{language === "ar" ? "٥٦%" : "56%"}</span>
-          </div>
-          <Bar value={56} />
-        </div>
-      </div>
-    </div>
-  )
-}
-
 export function ProgressPage() {
   return (
     <DocsPage
@@ -80,7 +27,7 @@ export function ProgressPage() {
         id="demo"
         demo="progress/demo"
         source={demoSrc}
-        preview={<DemoPreview />}
+
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -119,15 +66,6 @@ export function ProgressPage() {
         id="label-example"
         demo="progress/label"
         source={demoSrc}
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-3">
-            <div className="flex items-center text-sm">
-              <span className="font-medium">Upload progress</span>
-              <span className="ms-auto text-muted-foreground tabular-nums">56%</span>
-            </div>
-            <Bar value={56} />
-          </div>
-        }
       />
 
       <DocHeading id="controlled">Controlled</DocHeading>
@@ -136,7 +74,7 @@ export function ProgressPage() {
         id="controlled-example"
         demo="progress/controlled"
         source={demoSrc}
-        preview={<ControlledPreview />}
+
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -148,7 +86,7 @@ export function ProgressPage() {
         id="rtl-example"
         demo="progress/rtl"
         source={demoSrc}
-        preview={<RTLPreview />}
+
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>

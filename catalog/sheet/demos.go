@@ -26,11 +26,9 @@ func profileSheet(l labels, side components.SheetSide, username string) {
 	opened := ui.NewSignal(false)
 	draftName := ui.NewSignal("Pedro Duarte")
 	draftUsername := ui.NewSignal(username)
-	savedName := ui.NewSignal("Pedro Duarte")
-	savedUsername := ui.NewSignal(username)
 	trigger.OnClick(func() {
-		draftName.Set(savedName.Peek())
-		draftUsername.Set(savedUsername.Peek())
+		draftName.Set("Pedro Duarte")
+		draftUsername.Set(username)
 		opened.Set(true)
 	})
 	sheetui.SlideUnpadded(opened, components.SheetProps{Side: side, Title: l.title}, func() {
@@ -44,11 +42,7 @@ func profileSheet(l labels, side components.SheetSide, username string) {
 			})
 		})
 		footer(func() {
-			components.Button(l.save, components.ButtonProps{}).Style(style.Width(style.Fill)).OnClick(func() {
-				savedName.Set(draftName.Peek())
-				savedUsername.Set(draftUsername.Peek())
-				opened.Set(false)
-			})
+			components.Button(l.save, components.ButtonProps{}).Style(style.Width(style.Fill))
 			components.Button(l.close, components.ButtonProps{Variant: components.ButtonOutline}).Style(style.Width(style.Fill)).OnClick(func() {
 				opened.Set(false)
 			})
@@ -57,23 +51,15 @@ func profileSheet(l labels, side components.SheetSide, username string) {
 }
 
 func header(title, description string) {
-	headerWithPadding(title, description, 16)
-}
-
-func headerWithPadding(title, description string, padding float32) {
 	tk := theme.TokensOf()
-	ui.Column().Style(style.Width(style.Fill), style.NoShrink(true), style.Padding(padding), style.Gap(2)).Children(func() {
+	ui.Column().Style(style.Width(style.Fill), style.NoShrink(true), style.Padding(16), style.Gap(2)).Children(func() {
 		ui.Text(title).Style(style.FontSize(16), style.FontWeight(500), style.TextColor(tk.Foreground))
 		ui.Text(description).Style(style.FontSize(14), style.LineHeight(1.4), style.TextColor(tk.MutedForeground))
 	})
 }
 
 func footer(content func()) {
-	footerWithPadding(16, content)
-}
-
-func footerWithPadding(padding float32, content func()) {
-	ui.Column().Style(style.Width(style.Fill), style.NoShrink(true), style.Padding(padding), style.Gap(8)).Children(content)
+	ui.Column().Style(style.Width(style.Fill), style.NoShrink(true), style.Padding(16), style.Gap(8)).Children(content)
 }
 
 const paragraph = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
@@ -99,32 +85,18 @@ func sideDemo(name string, side components.SheetSide) {
 		p.Size = h / 2
 	}
 	sheetui.SlideUnpadded(open, p, func() {
-		compact := (side == components.SheetTop || side == components.SheetBottom) && h < 480
-		padding := float32(16)
-		if compact {
-			padding = 8
-		}
-		draw := func() {
-			headerWithPadding(english.title, english.description, padding)
-			ui.ScrollView().Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0), style.Padding(0, 16, 0, 16)).Scrollbars(false).Children(func() {
-				for range 10 {
-					ui.Text(paragraph).Style(style.FontSize(14), style.LineHeight(1.625), style.Margin(0, 0, 8, 0), style.NoShrink(true))
-				}
+		header(english.title, english.description)
+		ui.ScrollView().Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0), style.Padding(0, 16, 0, 16)).Scrollbars(false).Children(func() {
+			for range 10 {
+				ui.Text(paragraph).Style(style.FontSize(14), style.LineHeight(1.625), style.Margin(0, 0, 8, 0), style.NoShrink(true))
+			}
+		})
+		footer(func() {
+			components.Button("Save changes", components.ButtonProps{}).Style(style.Width(style.Fill))
+			components.Button("Cancel", components.ButtonProps{Variant: components.ButtonOutline}).Style(style.Width(style.Fill)).OnClick(func() {
+				open.Set(false)
 			})
-			footerWithPadding(padding, func() {
-				components.Button("Save changes", components.ButtonProps{}).Style(style.Width(style.Fill)).OnClick(func() {
-					open.Set(false)
-				})
-				components.Button("Cancel", components.ButtonProps{Variant: components.ButtonOutline}).Style(style.Width(style.Fill)).OnClick(func() {
-					open.Set(false)
-				})
-			})
-		}
-		if compact {
-			ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Gap(4)).Children(draw)
-		} else {
-			draw()
-		}
+		})
 	})
 }
 

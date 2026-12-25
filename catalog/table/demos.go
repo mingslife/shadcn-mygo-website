@@ -164,22 +164,47 @@ func Actions() {
 
 // RTL lays the hero out right to left with Arabic labels.
 func RTL() {
-	components.DirectionProvider(components.DirectionRightToLeft, func() {
-		status := map[string]string{"Paid": "مدفوع", "Pending": "قيد الانتظار", "Unpaid": "غير مدفوع"}
-		method := map[string]string{"Credit Card": "بطاقة ائتمانية", "PayPal": "PayPal", "Bank Transfer": "تحويل بنكي"}
-		ui.Column().Children(func() {
-			components.Table(components.TableProps{Width: 560}, func() {
-				components.TableHeader(func() {
-					invoiceHead("الفاتورة", "الحالة", "الطريقة", "المبلغ")
-				})
-				components.TableBody(func() {
-					for _, in := range invoices {
-						invoiceRow(in, status[in.status], method[in.method])
-					}
-				})
-				totalRow("المجموع", "$2,500.00")
+	language := ui.NewSignal("Arabic (العربية)")
+	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+		tk := theme.TokensOf()
+		ui.Row().Direction(ui.LeftToRight).Style(s.Height(64), s.NoShrink(true), s.Width(s.Fill), s.Padding(0, 16, 0, 16), s.Align(s.Center), s.BorderColor(tk.Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+			components.Select(language, components.SelectProps{
+				Options: []string{"English", "Arabic (العربية)", "Hebrew (עברית)"},
+				Width:   144, Title: "Language",
 			})
-			components.TableCaption("قائمة بفواتيرك الأخيرة.")
+		})
+		ui.Dynamic(func() {
+			dir := components.DirectionRightToLeft
+			labels := [6]string{"الفاتورة", "الحالة", "الطريقة", "المبلغ", "المجموع", "قائمة بفواتيرك الأخيرة."}
+			status := map[string]string{"Paid": "مدفوع", "Pending": "قيد الانتظار", "Unpaid": "غير مدفوع"}
+			method := map[string]string{"Credit Card": "بطاقة ائتمانية", "PayPal": "PayPal", "Bank Transfer": "تحويل بنكي"}
+			switch language.Get() {
+			case "English":
+				dir = components.DirectionLeftToRight
+				labels = [6]string{"Invoice", "Status", "Method", "Amount", "Total", "A list of your recent invoices."}
+				status = map[string]string{"Paid": "Paid", "Pending": "Pending", "Unpaid": "Unpaid"}
+				method = map[string]string{"Credit Card": "Credit Card", "PayPal": "PayPal", "Bank Transfer": "Bank Transfer"}
+			case "Hebrew (עברית)":
+				labels = [6]string{"חשבונית", "סטטוס", "שיטה", "סכום", `סה"כ`, "רשימת החשבוניות האחרונות שלך."}
+				status = map[string]string{"Paid": "שולם", "Pending": "ממתין", "Unpaid": "לא שולם"}
+				method = map[string]string{"Credit Card": "כרטיס אשראי", "PayPal": "PayPal", "Bank Transfer": "העברה בנקאית"}
+			}
+			components.DirectionProvider(dir, func() {
+				ui.Dynamic(func() {
+					ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+						components.Table(components.TableProps{Width: min(560, max(1, ui.Current().Size().Get().Width-40))}, func() {
+							components.TableHeader(func() { invoiceHead(labels[0], labels[1], labels[2], labels[3]) })
+							components.TableBody(func() {
+								for _, in := range invoices {
+									invoiceRow(in, status[in.status], method[in.method])
+								}
+							})
+							totalRow(labels[4], "$2,500.00")
+						})
+						components.TableCaption(labels[5])
+					})
+				})
+			}).Style(s.Width(s.Fill)).Style(s.Grow(1))
 		})
 	})
 }

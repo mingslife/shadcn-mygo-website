@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
@@ -17,41 +16,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function Bar({ titles }: { titles: string[] }) {
-  return (
-    <div className="flex h-8 w-72 items-center gap-0.5 rounded-lg border p-[3px] text-sm">
-      {titles.map((m) => (
-        <span key={m} className="rounded-sm px-1.5 py-0.5 font-medium">
-          {m}
-        </span>
-      ))}
-    </div>
-  )
-}
-
-function RTLPreview() {
-  const [language, setLanguage] = useState<"en" | "ar" | "he">("ar")
-  const titles = {
-    en: ["File", "Edit", "View", "Profiles"],
-    ar: ["ملف", "تعديل", "عرض", "الملفات الشخصية"],
-    he: ["קובץ", "ערוך", "תצוגה", "פרופילים"],
-  }[language]
-  return (
-    <div className="absolute inset-5 flex flex-col">
-      <div className="flex h-16 shrink-0 items-center border-b px-4">
-        <select aria-label="Language" value={language} onChange={(event) => setLanguage(event.target.value as "en" | "ar" | "he")} className="h-8 w-36 rounded-lg border bg-background px-2 text-sm">
-          <option value="en">English</option>
-          <option value="ar">Arabic (العربية)</option>
-          <option value="he">Hebrew (עברית)</option>
-        </select>
-      </div>
-      <div className="flex flex-1 items-center justify-center pb-[240px]" dir={language === "en" ? "ltr" : "rtl"}>
-        <Bar titles={titles} />
-      </div>
-    </div>
-  )
-}
-
 export function MenubarPage() {
   return (
     <DocsPage
@@ -67,7 +31,6 @@ export function MenubarPage() {
         source={demoSrc}
         height={420}
         scroll
-        preview={<Bar titles={["File", "Edit", "View", "Profiles"]} />}
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -137,7 +100,6 @@ func ExampleMenubar() {
         source={demoSrc}
         height={340}
         scroll
-        preview={<Bar titles={["View", "Format"]} />}
       />
 
       <DocHeading id="radio">Radio</DocHeading>
@@ -150,7 +112,6 @@ func ExampleMenubar() {
         source={demoSrc}
         height={340}
         scroll
-        preview={<Bar titles={["Profiles", "Theme"]} />}
       />
 
       <DocHeading id="submenu">Submenu</DocHeading>
@@ -163,7 +124,6 @@ func ExampleMenubar() {
         source={demoSrc}
         height={380}
         scroll
-        preview={<Bar titles={["File", "Edit"]} />}
       />
 
       <DocHeading id="with-icons">With Icons</DocHeading>
@@ -176,7 +136,6 @@ func ExampleMenubar() {
         source={demoSrc}
         height={320}
         scroll
-        preview={<Bar titles={["File", "More"]} />}
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -190,7 +149,6 @@ func ExampleMenubar() {
         source={demoSrc}
         height={420}
         scroll
-        preview={<RTLPreview />}
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>

@@ -25,7 +25,9 @@ var targets = []string{
 	"datepicker", "dialog", "direction", "drawer", "dropdownmenu", "empty", "field", "hovercard",
 	"input", "inputgroup", "inputotp", "item", "kbd", "label", "marker", "menubar",
 	"message", "messagescroller", "navigationmenu", "pagination", "popover",
-	"progress", "questionnaire",
+	"progress", "questionnaire", "radiogroup", "resizable", "scrollarea", "selectui", "separator",
+	"sheet", "sidebar", "skeleton", "slider", "spinner", "switchui",
+	"table", "tabs", "textarea", "toast", "toggle", "togglegroup", "tooltip", "trace", "typography",
 }
 
 type entry struct {

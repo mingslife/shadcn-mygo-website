@@ -3,7 +3,9 @@ package sidebar
 import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+	"github.com/mingslife/shadcn-mygo-website/catalog/internal/chattheme"
 	"github.com/mingslife/shadcn-mygo/components"
+	sheetui "github.com/mingslife/shadcn-mygo/components/sheet"
 	"github.com/mingslife/shadcn-mygo/theme"
 )
 
@@ -52,6 +54,8 @@ var rtlCopy = []rtlTranslations{
 type rtlState struct {
 	language    *ui.Signal[string]
 	collapsed   *ui.Signal[bool]
+	mobileOpen  *ui.Signal[bool]
+	mobileFold  *ui.Signal[bool]
 	expanded    [4]*ui.Signal[bool]
 	projectOpen [3]*ui.Signal[bool]
 	userOpen    *ui.Signal[bool]
@@ -62,6 +66,8 @@ func newRTLState() *rtlState {
 	return &rtlState{
 		language:    ui.NewSignal(rtlLanguages[1]),
 		collapsed:   ui.NewSignal(false),
+		mobileOpen:  ui.NewSignal(false),
+		mobileFold:  ui.NewSignal(false),
 		expanded:    [4]*ui.Signal[bool]{ui.NewSignal(true), ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)},
 		projectOpen: [3]*ui.Signal[bool]{ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)},
 		userOpen:    ui.NewSignal(false),
@@ -74,6 +80,14 @@ func newRTLState() *rtlState {
 func RTL() {
 	root := ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill))
 	st := newRTLState()
+	size := ui.Current().Size()
+	ui.Shortcut(ui.Cmd, ui.KeyB, func() {
+		if size.Get().Width < 480 {
+			st.mobileOpen.Set(!st.mobileOpen.Peek())
+		} else {
+			st.collapsed.Set(!st.collapsed.Peek())
+		}
+	})
 	root.Children(func() {
 		ui.Row().Direction(ui.LeftToRight).Style(style.Height(64), style.NoShrink(true), style.Width(style.Fill), style.Padding(0, 16, 0, 16),
 			style.Align(style.Center), style.BorderColor(func() style.Color { return theme.TokensOf().Border }), style.BorderWidth(0, 0, 1, 0)).
@@ -96,15 +110,21 @@ func RTL() {
 				dir, side = ui.RightToLeft, "right"
 			}
 			t := rtlCopy[index]
-			props := components.SidebarProps{Collapsed: st.collapsed, Side: side}
-			components.SidebarShortcut(props)
+			mobile := size.Get().Width < 480
+			fold := st.collapsed
+			width := float32(240)
+			if mobile {
+				fold = st.mobileFold
+				width = 288
+			}
+			props := components.SidebarProps{Collapsed: fold, Side: side, Width: width}
 			tk := theme.TokensOf()
 			ui.Row().Direction(dir).Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0), style.Background(tk.Background)).
 				Children(func() {
 					// A nested Dynamic keeps the direction read out of the language one.
 					ui.Dynamic(func() {
-						ui.Column().Style(style.Padding(8), style.Height(style.Fill), style.NoShrink(true)).Children(func() {
-							collapsed := st.collapsed.Get()
+						sidebarContent := func() {
+							collapsed := fold.Get()
 							sidebar := components.Sidebar(props, func() {
 								components.SidebarHeader(func() {
 									row := ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Gap(8), style.Hover(style.Background(tk.Muted)))
@@ -126,14 +146,32 @@ func RTL() {
 										}
 									})
 								})
-								components.SidebarContent(func() { rtlNavigation(st, t) })
-								components.SidebarFooter(func() { rtlAccount(st, t) })
+								components.SidebarContent(func() { rtlNavigation(st, t, fold, mobile) })
+								components.SidebarFooter(func() { rtlAccount(st, t, fold, mobile) })
 							})
-							sidebar.Style(style.Radius(tk.Radius)).Style(style.BorderWidth(1), style.BorderColor(tk.Border))
-						})
+							if !mobile {
+								sidebar.Style(style.Radius(tk.Radius)).Style(style.BorderWidth(1), style.BorderColor(tk.Border))
+							}
+						}
+						if mobile {
+							sheetSide := components.SheetLeft
+							if index != 0 {
+								sheetSide = components.SheetRight
+							}
+							sheetui.SlideUnpadded(st.mobileOpen, components.SheetProps{Side: sheetSide, Size: 288, Title: "Sidebar", HideClose: true}, func() {
+								ui.Row().Direction(dir).Style(style.Width(style.Fill), style.Height(style.Fill)).Children(sidebarContent)
+							})
+						} else {
+							ui.Column().Style(style.Padding(8), style.Height(style.Fill), style.NoShrink(true)).Children(sidebarContent)
+						}
 						ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Height(style.Fill)).Children(func() {
 							ui.Row().Style(style.Height(64), style.Width(style.Fill), style.Align(style.Center), style.Padding(0, 16, 0, 16)).
-								Children(func() { components.SidebarTrigger(props) })
+								Children(func() {
+									trigger := components.SidebarTrigger(props)
+									if mobile {
+										trigger.OnClick(func() { st.mobileOpen.Set(!st.mobileOpen.Peek()) })
+									}
+								})
 						})
 					})
 				})
@@ -141,9 +179,9 @@ func RTL() {
 	})
 }
 
-func rtlNavigation(st *rtlState, t rtlTranslations) {
+func rtlNavigation(st *rtlState, t rtlTranslations, fold *ui.Signal[bool], mobile bool) {
 	tk := theme.TokensOf()
-	collapsed := st.collapsed.Get()
+	collapsed := fold.Get()
 	groups := []struct {
 		title string
 		icon  *ui.SVG
@@ -157,7 +195,7 @@ func rtlNavigation(st *rtlState, t rtlTranslations) {
 	components.SidebarGroup(t.platform, func() {
 		for i, group := range groups {
 			components.SidebarItem(group.title, components.SidebarItemProps{
-				Icon: group.icon, Collapsed: st.collapsed, Expanded: st.expanded[i],
+				Icon: group.icon, Collapsed: fold, Expanded: st.expanded[i],
 			})
 			if st.expanded[i].Get() && !collapsed {
 				components.SidebarSub(func() {
@@ -170,7 +208,7 @@ func rtlNavigation(st *rtlState, t rtlTranslations) {
 				})
 			}
 		}
-	}, st.collapsed)
+	}, fold)
 	if collapsed {
 		return
 	}
@@ -181,21 +219,24 @@ func rtlNavigation(st *rtlState, t rtlTranslations) {
 		}{{t.design, frameIcon}, {t.sales, pie}, {t.travel, mapIcon}}
 		for i, project := range projects {
 			i, project := i, project
-			ui.Row().Style(style.Width(style.Fill), style.Align(style.Center)).Children(func() {
+			ui.Row().Style(style.Width(style.Fill), style.Align(style.Center)).Group().Children(func() {
 				components.SidebarItem(project.name, components.SidebarItemProps{Icon: project.icon, Active: st.selected.Get() == project.name}).OnClick(func() {
 					st.selected.Set(project.name)
 				}).Style(style.Grow(1)).Style(style.MinWidth(0))
 				action := ui.Row().Style(style.Width(28), style.Height(28), style.Align(style.Center), style.Justify(style.Center),
 					style.NoShrink(true), style.Cursor(style.CursorPointer), style.Hover(style.Background(tk.Accent)), style.Radius(tk.Radius-4)).
 					Role(ui.RoleButton).Focusable().Label(t.more + " " + project.name)
+				projectActionVisibility(action, st.projectOpen[i], mobile)
 				action.Children(func() {
 					ui.Icon(moreIcon).Style(style.FontSize(16), style.TextColor(tk.Foreground))
 				})
-				rtlInlineMenu(action, st.projectOpen[i], ui.Current().Direction() == ui.RightToLeft, func() {
-					for _, label := range []string{t.view, t.share, t.delete} {
+				rtlInlineMenu(action, st.projectOpen[i], ui.Current().Direction() == ui.RightToLeft, mobile, func() {
+					for itemIndex, label := range []string{t.view, t.share, t.delete} {
+						if itemIndex == 2 {
+							components.DropdownMenuSeparator()
+						}
 						label := label
-						components.DropdownMenuItem(label, components.DropdownMenuItemProps{}).OnClick(func() {
-							st.selected.Set(project.name)
+						components.DropdownMenuItem(label, components.DropdownMenuItemProps{Icon: []*ui.SVG{folderIcon, forwardIcon, trashIcon}[itemIndex]}).OnClick(func() {
 							st.projectOpen[i].Set(false)
 						})
 					}
@@ -206,9 +247,9 @@ func rtlNavigation(st *rtlState, t rtlTranslations) {
 	})
 }
 
-func rtlAccount(st *rtlState, t rtlTranslations) {
+func rtlAccount(st *rtlState, t rtlTranslations, fold *ui.Signal[bool], mobile bool) {
 	tk := theme.TokensOf()
-	collapsed := st.collapsed.Get()
+	collapsed := fold.Get()
 	row := ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Gap(8), style.Radius(tk.Radius), style.Cursor(style.CursorPointer),
 		style.Hover(style.Background(tk.Accent))).Role(ui.RoleButton).Focusable().Label("Open account menu")
 	if collapsed {
@@ -217,9 +258,9 @@ func rtlAccount(st *rtlState, t rtlTranslations) {
 		row.Style(style.Padding(4))
 	}
 	row.Children(func() {
-		ui.Row().Style(style.Width(32), style.Height(32), style.Align(style.Center), style.Justify(style.Center), style.NoShrink(true), style.Radius(8), style.Background(tk.Muted)).
+		ui.Row().Style(style.Width(32), style.Height(32), style.NoShrink(true), style.Radius(8), style.Overflow(style.Clip)).Role(ui.RoleImage).Label("Account avatar").
 			Children(func() {
-				ui.Text("CN").Style(style.FontSize(11), style.FontWeight(600), style.TextColor(tk.MutedForeground))
+				ui.Image(func() ui.ImageSource { return chattheme.ShadcnPortrait() }).Fit(ui.Cover).Style(style.Width(32), style.Height(32))
 			})
 		if !collapsed {
 			ui.Column().Style(style.Grow(1)).Children(func() {
@@ -229,13 +270,15 @@ func rtlAccount(st *rtlState, t rtlTranslations) {
 			ui.Icon(upDown).Style(style.FontSize(16), style.TextColor(tk.Foreground))
 		}
 	})
-	rtlInlineMenu(row, st.userOpen, ui.Current().Direction() == ui.RightToLeft, func() {
+	rtlInlineMenu(row, st.userOpen, ui.Current().Direction() == ui.RightToLeft, mobile, func() {
 		components.DropdownMenuLabel("shadcn  ·  m@example.com")
 		components.DropdownMenuSeparator()
-		for _, label := range []string{t.upgrade, t.account, t.billing, t.notifications, t.logout} {
+		for i, label := range []string{t.upgrade, t.account, t.billing, t.notifications, t.logout} {
+			if i == 1 || i == 4 {
+				components.DropdownMenuSeparator()
+			}
 			label := label
-			components.DropdownMenuItem(label, components.DropdownMenuItemProps{}).OnClick(func() {
-				st.selected.Set(label)
+			components.DropdownMenuItem(label, components.DropdownMenuItemProps{Icon: []*ui.SVG{sparkIcon, badgeIcon, cardIcon, bellIcon, logoutIcon}[i]}).OnClick(func() {
 				st.userOpen.Set(false)
 			})
 		}
@@ -243,7 +286,11 @@ func rtlAccount(st *rtlState, t rtlTranslations) {
 }
 
 // inline-end is physically left in RTL and right in LTR.
-func rtlInlineMenu(trigger ui.Element, open *ui.Signal[bool], rtl bool, content func()) {
+func rtlInlineMenu(trigger ui.Element, open *ui.Signal[bool], rtl, mobile bool, content func()) {
+	if mobile {
+		components.DropdownMenu(trigger, open, components.DropdownMenuProps{Width: 192, AlignEnd: true}, content)
+		return
+	}
 	tk := theme.TokensOf()
 	trigger.OnClick(func() {
 		open.Set(!open.Peek())

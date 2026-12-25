@@ -103,6 +103,26 @@ func TestHandleResizeAndSmallWindow(t *testing.T) {
 	}
 }
 
+func TestNestedDividerResize(t *testing.T) {
+	tt := tester(Demo, 638, 320)
+	before := splitters(tt)
+	if len(before) != 2 {
+		t.Fatalf("got %d splitters, want 2", len(before))
+	}
+	s := before[1].Bounds
+	x, y := s.X+s.W/2, s.Y+s.H/2
+	tt.Press(ui.Point{X: x, Y: y}, 0)
+	tt.MoveTo(ui.Point{X: x, Y: y + 30})
+	tt.Release(ui.Point{X: x, Y: y + 30})
+	after := splitters(tt)
+	if after[1].Bounds.Y <= s.Y+15 {
+		t.Fatalf("nested divider did not move: %v -> %v", s, after[1].Bounds)
+	}
+	if after[0].Bounds.X != before[0].Bounds.X {
+		t.Fatalf("nested drag moved outer divider: %v -> %v", before[0].Bounds, after[0].Bounds)
+	}
+}
+
 func TestRTLLanguageAndDrag(t *testing.T) {
 	tt := rtlTester(638, 360)
 	one, _ := tt.Find("واحد")

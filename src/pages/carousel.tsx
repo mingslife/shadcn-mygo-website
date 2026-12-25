@@ -25,26 +25,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function NumberSlide({ n, className = "size-64 text-4xl" }: { n: number; className?: string }) {
-  return (
-    <div className="p-1">
-      <div className={`flex items-center justify-center rounded-xl border bg-card font-semibold ring-1 ring-foreground/10 ${className}`}>
-        {n}
-      </div>
-    </div>
-  )
-}
-
-function Arrow({ children, disabled = false }: { children: string; disabled?: boolean }) {
-  return (
-    <span
-      className={`flex size-8 shrink-0 items-center justify-center rounded-full border bg-background text-muted-foreground ${disabled ? "opacity-50" : ""}`}
-    >
-      {children}
-    </span>
-  )
-}
-
 export function CarouselPage() {
   return (
     <DocsPage
@@ -59,13 +39,6 @@ export function CarouselPage() {
         demo="carousel/demo"
         source={demoSrc}
         height={432}
-        preview={
-          <div className="flex items-center gap-3">
-            <Arrow disabled>‹</Arrow>
-            <NumberSlide n={1} />
-            <Arrow>›</Arrow>
-          </div>
-        }
       />
 
       <DocHeading id="about">About</DocHeading>
@@ -118,16 +91,6 @@ ui.Row().Style(s.Align(s.Center), s.Justify(s.Center), s.Gap(12)).Children(func(
         demo="carousel/size"
         source={sizeSrc}
         height={240}
-        preview={
-          <div className="flex items-center gap-3">
-            <Arrow disabled>‹</Arrow>
-            <div className="flex">
-              <NumberSlide n={1} className="size-40 text-3xl" />
-              <NumberSlide n={2} className="size-40 text-3xl" />
-            </div>
-            <Arrow>›</Arrow>
-          </div>
-        }
       />
       <CodeBlock
         lang="go"
@@ -145,17 +108,6 @@ p := components.CarouselProps{Index: index, Width: 336, Height: 172, Visible: 2}
         demo="carousel/spacing"
         source={sizeSrc}
         height={248}
-        preview={
-          <div className="flex items-center gap-3">
-            <Arrow disabled>‹</Arrow>
-            <div className="flex">
-              <NumberSlide n={1} className="size-28 text-2xl" />
-              <NumberSlide n={2} className="size-28 text-2xl" />
-              <NumberSlide n={3} className="size-28 text-2xl" />
-            </div>
-            <Arrow>›</Arrow>
-          </div>
-        }
       />
 
       <DocHeading id="orientation">Orientation</DocHeading>
@@ -168,16 +120,6 @@ p := components.CarouselProps{Index: index, Width: 336, Height: 172, Visible: 2}
         demo="carousel/orientation"
         source={orientationSrc}
         height={420}
-        preview={
-          <div className="flex flex-col items-center gap-3">
-            <Arrow disabled>⌃</Arrow>
-            <div className="flex flex-col">
-              <NumberSlide n={1} className="h-32 w-64 text-3xl" />
-              <NumberSlide n={2} className="h-32 w-64 text-3xl" />
-            </div>
-            <Arrow>⌄</Arrow>
-          </div>
-        }
       />
       <CodeBlock
         lang="go"
@@ -204,16 +146,6 @@ p := components.CarouselProps{Index: index, Width: 336, Height: 172, Visible: 2}
         demo="carousel/api"
         source={apiSrc}
         height={460}
-        preview={
-          <div className="flex flex-col items-center gap-2">
-            <div className="flex items-center gap-3">
-              <Arrow disabled>‹</Arrow>
-              <NumberSlide n={1} />
-              <Arrow>›</Arrow>
-            </div>
-            <p className="py-2 text-sm text-muted-foreground">Slide 1 of 5</p>
-          </div>
-        }
       />
 
       <DocHeading id="events">Events</DocHeading>
@@ -239,13 +171,6 @@ p := components.CarouselProps{Index: index, Width: 336, Height: 172, Visible: 2}
         demo="carousel/plugin"
         source={pluginSrc}
         height={432}
-        preview={
-          <div className="flex items-center gap-3">
-            <Arrow>‹</Arrow>
-            <NumberSlide n={1} />
-            <Arrow>›</Arrow>
-          </div>
-        }
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -259,13 +184,6 @@ p := components.CarouselProps{Index: index, Width: 336, Height: 172, Visible: 2}
         demo="carousel/rtl"
         source={rtlSrc}
         height={432}
-        preview={
-          <div dir="rtl" className="flex items-center gap-3">
-            <Arrow disabled>›</Arrow>
-            <NumberSlide n={1} className="size-64 text-4xl" />
-            <Arrow>‹</Arrow>
-          </div>
-        }
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>

@@ -18,38 +18,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-const desktop = [186, 305, 237, 73, 209, 214]
-const mobile = [80, 200, 120, 190, 130, 140]
-const desktop30 = [222, 97, 167, 242, 373, 301, 245, 409, 59, 261, 327, 292, 342, 137, 120, 138, 446, 364, 243, 89, 137, 224, 138, 387, 215, 75, 383, 122, 315, 454]
-const maxV = 305 / 0.95
-
-function BarsPreview({ grid = false, axis = false }: { grid?: boolean; axis?: boolean }) {
-  return (
-    <div className="w-full max-w-xl text-xs text-muted-foreground">
-      <div className="relative flex items-end px-2" style={{ height: 200 }}>
-        {grid && (
-          <div className="pointer-events-none absolute inset-x-2 inset-y-0 flex flex-col justify-between">
-            {[0, 1, 2, 3, 4].map((i) => <div key={i} className="border-t border-border/60" />)}
-          </div>
-        )}
-        {desktop.map((d, i) => (
-          <div key={i} className="flex flex-1 items-end justify-center gap-1">
-            <span className="w-[43%] rounded-t bg-[#2563eb]" style={{ height: `${(d / maxV) * 200}px` }} />
-            <span className="w-[43%] rounded-t bg-[#60a5fa]" style={{ height: `${(mobile[i] / maxV) * 200}px` }} />
-          </div>
-        ))}
-      </div>
-      {axis && (
-        <div className="flex px-2 pt-2">
-          {["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((m) => (
-            <span key={m} className="flex-1 text-center">{m}</span>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
 export function ChartPage() {
   return (
     <DocsPage
@@ -66,29 +34,6 @@ export function ChartPage() {
         height={430}
         align="start"
         scroll
-        preview={
-          <div className="absolute inset-0 flex flex-col bg-background text-sm">
-            <div className="flex border-b">
-              <div className="flex flex-1 flex-col justify-center gap-1 px-6 py-4">
-                <p className="text-base font-medium">Bar Chart - Interactive</p>
-                <p className="text-sm text-muted-foreground">Showing total visitors for the last 3 months</p>
-              </div>
-              <div className="flex flex-col justify-center gap-1 border-l bg-muted/50 px-8 py-6">
-                <span className="text-xs text-muted-foreground">Desktop</span>
-                <span className="text-3xl leading-none font-bold">7,324</span>
-              </div>
-              <div className="flex flex-col justify-center gap-1 border-l px-8 py-6">
-                <span className="text-xs text-muted-foreground">Mobile</span>
-                <span className="text-3xl leading-none font-bold">7,250</span>
-              </div>
-            </div>
-            <div className="flex flex-1 items-end gap-1 px-9 py-6">
-              {desktop30.map((v, i) => (
-                <span key={i} className="flex-1 bg-[oklch(0.623_0.214_259.815)]" style={{ height: `${(v / 478) * 100}%` }} />
-              ))}
-            </div>
-          </div>
-        }
       />
       <p>
         Introducing <strong>Charts</strong>. A collection of chart components that you can
@@ -146,7 +91,6 @@ components.ChartBar(months, series, components.ChartProps{})`}
         demo="chart/example"
         source={demoSrc}
         height={300}
-        preview={<BarsPreview />}
       />
       <h3>Add a Grid</h3>
       <p>
@@ -158,7 +102,6 @@ components.ChartBar(months, series, components.ChartProps{})`}
         demo="chart/example-grid"
         source={demoSrc}
         height={300}
-        preview={<BarsPreview grid />}
       />
       <h3>Add an Axis</h3>
       <p>
@@ -170,7 +113,6 @@ components.ChartBar(months, series, components.ChartProps{})`}
         demo="chart/example-axis"
         source={demoSrc}
         height={300}
-        preview={<BarsPreview grid axis />}
       />
       <h3>Add Tooltip</h3>
       <p>
@@ -182,7 +124,6 @@ components.ChartBar(months, series, components.ChartProps{})`}
         demo="chart/example-tooltip"
         source={demoSrc}
         height={300}
-        preview={<BarsPreview grid axis />}
       />
       <h3>Add Legend</h3>
       <p>
@@ -194,15 +135,6 @@ components.ChartBar(months, series, components.ChartProps{})`}
         demo="chart/example-legend"
         source={demoSrc}
         height={330}
-        preview={
-          <div className="w-full max-w-xl">
-            <BarsPreview grid axis />
-            <div className="flex justify-center gap-4 pt-2 text-xs">
-              <span className="flex items-center gap-1.5"><span className="size-2 rounded-[2px] bg-[#2563eb]" />Desktop</span>
-              <span className="flex items-center gap-1.5"><span className="size-2 rounded-[2px] bg-[#60a5fa]" />Mobile</span>
-            </div>
-          </div>
-        }
       />
 
       <DocHeading id="chart-config">Chart Config</DocHeading>
@@ -260,7 +192,6 @@ s := []components.ChartSeries{
         demo="chart/area"
         source={demoSrc}
         height={330}
-        preview={<div className="h-32 w-full max-w-xl rounded-t-xl bg-gradient-to-b from-[oklch(0.6_0.118_184.704/0.4)] to-transparent" />}
       />
 
       <DocHeading id="donut-chart">Donut Chart</DocHeading>
@@ -270,14 +201,6 @@ s := []components.ChartSeries{
         demo="chart/pie"
         source={demoSrc}
         height={380}
-        preview={
-          <div className="flex size-40 items-center justify-center rounded-full bg-[conic-gradient(oklch(0.646_0.222_41.116)_0_30%,oklch(0.6_0.118_184.704)_30%_52%,oklch(0.398_0.07_227.392)_52%_72%,oklch(0.828_0.189_84.429)_72%_90%,oklch(0.769_0.188_70.08)_90%_100%)]">
-            <span className="flex size-28 flex-col items-center justify-center rounded-full bg-background">
-              <b className="text-2xl">925</b>
-              <span className="text-xs text-muted-foreground">Total visitors</span>
-            </span>
-          </div>
-        }
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -291,11 +214,6 @@ s := []components.ChartSeries{
         demo="chart/rtl"
         source={demoSrc}
         height={360}
-        preview={
-          <div dir="rtl" className="w-full max-w-xl">
-            <BarsPreview grid axis />
-          </div>
-        }
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>

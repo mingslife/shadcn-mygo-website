@@ -1,5 +1,3 @@
-import { useState } from "react"
-import { CalendarIcon, ChevronDown } from "lucide-react"
 import { CodeBlock } from "@/components/code-block"
 import { DocHeading, DocsPage, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
@@ -20,41 +18,7 @@ const toc: TocItem[] = [
   ["rtl", "RTL"],
 ]
 
-function Trigger({ rtl = false }: { rtl?: boolean }) {
-  return (
-    <button
-      type="button"
-      dir={rtl ? "rtl" : "ltr"}
-      className="flex h-8 w-[212px] items-center justify-between rounded-lg border bg-background px-2.5 text-sm text-muted-foreground"
-    >
-      {rtl ? "اختر تاريخًا" : "Pick a date"}
-      <ChevronDown className="size-4" />
-    </button>
-  )
-}
-
-function FieldPreview({ label, value, icon }: {
-  label: string
-  value: string
-  icon?: "range" | "input" | "dropdown"
-}) {
-  return (
-    <div className="flex flex-col gap-1.5 text-sm">
-      <span className="font-medium">{label}</span>
-      <div className="flex h-8 items-center gap-1.5 rounded-lg border bg-background px-2.5 whitespace-nowrap">
-        {icon === "range" && <CalendarIcon className="size-4" />}
-        {value}
-        {icon === "input" && <CalendarIcon className="ms-auto size-4" />}
-        {icon === "dropdown" && <ChevronDown className="ms-auto size-4" />}
-      </div>
-    </div>
-  )
-}
-
 export function DatePickerPage() {
-  const [today] = useState(() => new Date())
-  const year = today.getFullYear()
-  const scheduled = new Date(year, today.getMonth(), today.getDate() + 2)
   return (
     <DocsPage
       title="Date Picker"
@@ -63,7 +27,7 @@ export function DatePickerPage() {
       prev={{ title: "Data Table", to: "/docs/components/data-table" }}
       next={{ title: "Dialog", to: "/docs/components/dialog" }}
     >
-      <Example id="demo" demo="date-picker/demo" source={demoSrc} height={400} align="start" preview={<Trigger />} />
+      <Example id="demo" demo="date-picker/demo" source={demoSrc} height={400} align="start" />
 
       <DocHeading id="installation">Installation</DocHeading>
       <p>
@@ -121,7 +85,6 @@ func DatePickerDemo() {
         source={demoSrc}
         height={400}
         align="start"
-        preview={<div className="w-44"><FieldPreview label="Date" value="Pick a date" /></div>}
       />
 
       <DocHeading id="range-picker">Range Picker</DocHeading>
@@ -135,11 +98,6 @@ func DatePickerDemo() {
         source={rangeSrc}
         height={470}
         align="start"
-        preview={
-          <div className="w-60">
-            <FieldPreview label="Date Picker Range" value={`Jan 20, ${year} - Feb 09, ${year}`} icon="range" />
-          </div>
-        }
       />
 
       <DocHeading id="date-of-birth">Date of Birth</DocHeading>
@@ -154,7 +112,6 @@ func DatePickerDemo() {
         height={460}
         align="start"
         scroll
-        preview={<div className="w-44"><FieldPreview label="Date of birth" value="Select date" /></div>}
       />
 
       <DocHeading id="input">Input</DocHeading>
@@ -168,7 +125,6 @@ func DatePickerDemo() {
         source={inputSrc}
         height={400}
         align="start"
-        preview={<div className="w-48"><FieldPreview label="Subscription Date" value="June 01, 2025" icon="input" /></div>}
       />
 
       <DocHeading id="time-picker">Time Picker</DocHeading>
@@ -183,12 +139,6 @@ func DatePickerDemo() {
         height={460}
         align="start"
         scroll
-        preview={
-          <div className="grid w-full max-w-xs grid-cols-[1fr_5.625rem] gap-5">
-            <FieldPreview label="Date" value="Select date" icon="dropdown" />
-            <FieldPreview label="Time" value="10:30" />
-          </div>
-        }
       />
 
       <DocHeading id="natural-language-picker">Natural Language Picker</DocHeading>
@@ -204,18 +154,6 @@ func DatePickerDemo() {
         height={460}
         align="start"
         scroll
-        preview={
-          <div className="w-full max-w-xs space-y-1.5">
-            <FieldPreview label="Schedule Date" value="In 2 days" icon="input" />
-            <div className="px-1 text-sm text-muted-foreground">
-              Your post will be published on{" "}
-              <span className="font-medium">
-                {scheduled.toLocaleDateString("en-US", { month: "long", day: "2-digit", year: "numeric" })}
-              </span>
-              .
-            </div>
-          </div>
-        }
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -223,7 +161,7 @@ func DatePickerDemo() {
         Wrap the trigger and popover in <a href="/docs/components/direction">DirectionProvider</a>{" "}
         and set <code>Locale: "ar"</code> for Arabic month and weekday names.
       </p>
-      <Example id="rtl-example" demo="date-picker/rtl" source={demoSrc} height={440} align="start" preview={<Trigger rtl />} />
+      <Example id="rtl-example" demo="date-picker/rtl" source={demoSrc} height={440} align="start" />
     </DocsPage>
   )
 }

@@ -2,7 +2,6 @@ import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
-import { Button } from "@/components/ui/button"
 import demoSrc from "@catalog/drawer/delivery.go?raw"
 import examplesSrc from "@catalog/drawer/examples.go?raw"
 import nestedSrc from "@catalog/drawer/nested.go?raw"
@@ -39,7 +38,6 @@ export function DrawerPage() {
         source={demoSrc}
         height={630}
         scroll
-        preview={<Button variant="secondary" className="rounded-2xl px-3">Open Drawer</Button>}
       />
       <p>
         Drawer is now a standalone MyGo component. The earlier Drawer example used a
@@ -134,13 +132,11 @@ components.DrawerFooter(actions)`} />
         <code>DrawerDown</code> (the default), or <code>DrawerLeft</code>. It names both
         the edge and the direction you swipe to close.
       </p>
-      <Example id="position-example" demo="drawer/sides" source={examplesSrc} height={420}
-        preview={<Button variant="secondary" className="rounded-2xl px-3">Open Left Drawer</Button>} />
+      <Example id="position-example" demo="drawer/sides" source={examplesSrc} height={420} />
 
       <DocHeading id="swipe-handle">Swipe Handle</DocHeading>
       <p>Set <code>ShowSwipeHandle: true</code> to show a grip at the exposed edge. Drag it to dismiss the drawer.</p>
-      <Example id="swipe-handle-example" demo="drawer/swipe-handle" source={examplesSrc} height={580}
-        preview={<Button variant="secondary" className="rounded-2xl px-3">Open Drawer</Button>} />
+      <Example id="swipe-handle-example" demo="drawer/swipe-handle" source={examplesSrc} height={580} />
 
       <DocHeading id="nested">Nested</DocHeading>
       <p>
@@ -148,8 +144,7 @@ components.DrawerFooter(actions)`} />
         frontmost drawer. Pass each parent the number of open descendants as <code>StackDepth</code>{" "}
         to show the stack.
       </p>
-      <Example id="nested-example" demo="drawer/nested" source={nestedSrc} height={520}
-        preview={<Button variant="secondary" className="rounded-2xl px-3">Open Drawer</Button>} />
+      <Example id="nested-example" demo="drawer/nested" source={nestedSrc} height={520} />
 
       <DocHeading id="non-modal">Non Modal</DocHeading>
       <p>
@@ -157,8 +152,7 @@ components.DrawerFooter(actions)`} />
         Combine it with <code>DisablePointerDismissal: true</code> to keep the drawer
         open when the user clicks outside it.
       </p>
-      <Example id="non-modal-example" demo="drawer/non-modal" source={examplesSrc} height={420}
-        preview={<Button variant="outline" className="rounded-2xl px-3">Non Modal</Button>} />
+      <Example id="non-modal-example" demo="drawer/non-modal" source={examplesSrc} height={420} />
 
       <DocHeading id="snap-points">Snap Points</DocHeading>
       <p>
@@ -168,16 +162,14 @@ components.DrawerFooter(actions)`} />
         Pass a <code>SnapPoint</code> signal and an optional <code>OnSnapPointChange</code>{" "}
         callback to track the active point.
       </p>
-      <Example id="snap-points-example" demo="drawer/snap-points" source={examplesSrc} height={660}
-        preview={<Button variant="outline" className="rounded-2xl px-3">Open Snap Drawer</Button>} />
+      <Example id="snap-points-example" demo="drawer/snap-points" source={examplesSrc} height={660} />
 
       <DocHeading id="responsive">Responsive</DocHeading>
       <p>
         Share the same form between <code>Dialog</code> and <code>Drawer</code>.
         The demo uses a dialog in a wide preview and a bottom drawer in a narrow one.
       </p>
-      <Example id="responsive-example" demo="drawer/dialog" source={responsiveSrc} height={460}
-        preview={<Button variant="outline" className="rounded-2xl px-3">Edit Profile</Button>} />
+      <Example id="responsive-example" demo="drawer/dialog" source={responsiveSrc} height={460} />
 
       <DocHeading id="migrating-from-vaul">Migrating from the Sheet-based Drawer</DocHeading>
       <p>

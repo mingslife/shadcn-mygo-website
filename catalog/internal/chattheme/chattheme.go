@@ -19,9 +19,12 @@ var (
 	a03 []byte
 	//go:embed avatars/10.png
 	a10 []byte
+	//go:embed avatars/shadcn.jpg
+	shadcnJPG []byte
 )
 
 var portraits = map[string]ui.ImageSource{}
+var shadcnPortrait ui.ImageSource
 
 func photo(data []byte) ui.ImageSource {
 	bmp, err := ui.DecodeBitmap(data)
@@ -29,6 +32,14 @@ func photo(data []byte) ui.ImageSource {
 		panic(err)
 	}
 	return bmp
+}
+
+// ShadcnPortrait returns the official documentation avatar.
+func ShadcnPortrait() ui.ImageSource {
+	if shadcnPortrait == nil {
+		shadcnPortrait = photo(shadcnJPG)
+	}
+	return shadcnPortrait
 }
 
 // Portrait returns the docs' avatar by number, as /avatars/NN.png:

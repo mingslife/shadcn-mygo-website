@@ -1,53 +1,5 @@
-import type * as React from "react"
-import { ArrowUpRight, BadgeCheck, Bookmark, LoaderCircle } from "lucide-react"
 import { ComponentPage } from "@/components/component-page"
-import { cn } from "@/lib/utils"
 import demoSrc from "@catalog/badge/demos.go?raw"
-
-type BVariant = "default" | "secondary" | "destructive" | "outline" | "ghost" | "link"
-
-const variantClass: Record<BVariant, string> = {
-  default: "bg-primary text-primary-foreground",
-  secondary: "bg-secondary text-secondary-foreground",
-  destructive: "bg-destructive/10 text-destructive dark:bg-destructive/20",
-  outline: "border-border text-foreground",
-  ghost: "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
-  link: "text-primary underline-offset-4 hover:underline",
-}
-
-function B({
-  variant = "default",
-  className,
-  children,
-  href,
-}: {
-  variant?: BVariant
-  className?: string
-  children: React.ReactNode
-  href?: string
-}) {
-  const cls = cn(
-    "inline-flex h-5 shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-full border border-transparent px-2 text-xs font-medium transition-all [&>svg]:size-3",
-    variantClass[variant],
-    className
-  )
-  if (href) {
-    return (
-      <a href={href} className={cls}>
-        {children}
-      </a>
-    )
-  }
-  return <span className={cls}>{children}</span>
-}
-
-const colorPairs = [
-  ["Blue", "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300"],
-  ["Green", "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300"],
-  ["Sky", "bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300"],
-  ["Purple", "bg-purple-50 text-purple-700 dark:bg-purple-950 dark:text-purple-300"],
-  ["Red", "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300"],
-] as const
 
 export function BadgePage() {
   return (
@@ -58,14 +10,6 @@ export function BadgePage() {
         id: "demo",
         demo: "badge/demo",
         source: demoSrc,
-        preview: (
-          <div className="flex w-full flex-wrap justify-center gap-2">
-            <B>Badge</B>
-            <B variant="secondary">Secondary</B>
-            <B variant="destructive">Destructive</B>
-            <B variant="outline">Outline</B>
-          </div>
-        ),
       }}
       usage={`import "github.com/mingslife/shadcn-mygo/components"
 
@@ -82,15 +26,6 @@ components.Badge("Badge", components.BadgeProps{})
           ),
           demo: "badge/variants",
           source: demoSrc,
-          preview: (
-            <div className="flex flex-wrap gap-2">
-              <B>Default</B>
-              <B variant="secondary">Secondary</B>
-              <B variant="destructive">Destructive</B>
-              <B variant="outline">Outline</B>
-              <B variant="ghost">Ghost</B>
-            </div>
-          ),
         },
         {
           id: "with-icon",
@@ -104,18 +39,6 @@ components.Badge("Badge", components.BadgeProps{})
           ),
           demo: "badge/icon",
           source: demoSrc,
-          preview: (
-            <div className="flex flex-wrap gap-2">
-              <B variant="secondary" className="pl-1.5">
-                <BadgeCheck />
-                Verified
-              </B>
-              <B variant="outline" className="pr-1.5">
-                Bookmark
-                <Bookmark />
-              </B>
-            </div>
-          ),
         },
         {
           id: "with-spinner",
@@ -128,18 +51,6 @@ components.Badge("Badge", components.BadgeProps{})
           ),
           demo: "badge/spinner",
           source: demoSrc,
-          preview: (
-            <div className="flex flex-wrap gap-2">
-              <B variant="destructive" className="pl-1.5">
-                <LoaderCircle className="animate-spin" />
-                Deleting
-              </B>
-              <B variant="secondary" className="pr-1.5">
-                Generating
-                <LoaderCircle className="animate-spin" />
-              </B>
-            </div>
-          ),
         },
         {
           id: "link",
@@ -151,12 +62,6 @@ components.Badge("Badge", components.BadgeProps{})
           ),
           demo: "badge/link",
           source: demoSrc,
-          preview: (
-            <B href="#link" className="pr-1.5">
-              Open Link
-              <ArrowUpRight />
-            </B>
-          ),
         },
         {
           id: "custom-colors",
@@ -169,15 +74,6 @@ components.Badge("Badge", components.BadgeProps{})
           ),
           demo: "badge/colors",
           source: demoSrc,
-          preview: (
-            <div className="flex flex-wrap gap-2">
-              {colorPairs.map(([label, cls]) => (
-                <B key={label} className={cls}>
-                  {label}
-                </B>
-              ))}
-            </div>
-          ),
         },
         {
           id: "rtl",
@@ -189,22 +85,6 @@ components.Badge("Badge", components.BadgeProps{})
           ),
           demo: "badge/rtl",
           source: demoSrc,
-          preview: (
-            <div dir="rtl" className="flex w-full flex-wrap justify-center gap-2">
-              <B>شارة</B>
-              <B variant="secondary">ثانوي</B>
-              <B variant="destructive">مدمر</B>
-              <B variant="outline">مخطط</B>
-              <B variant="secondary" className="pl-1.5">
-                <BadgeCheck />
-                متحقق
-              </B>
-              <B variant="outline" className="pr-1.5">
-                إشارة مرجعية
-                <Bookmark />
-              </B>
-            </div>
-          ),
         },
       ]}
       api={[

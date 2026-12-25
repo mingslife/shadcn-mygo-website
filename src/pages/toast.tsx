@@ -13,10 +13,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function PreviewButton({ children }: { children: React.ReactNode }) {
-  return <button type="button" className="h-8 rounded-lg border bg-background px-2.5 text-sm font-medium">{children}</button>
-}
-
 export function ToastPage() {
   return (
     <DocsPage
@@ -26,9 +22,7 @@ export function ToastPage() {
       prev={{ title: "Textarea", to: "/docs/components/textarea" }}
       next={{ title: "Toggle", to: "/docs/components/toggle" }}
     >
-      <Example id="demo" demo="toast/demo" source={demoSrc} height={300}
-        preview={<PreviewButton>Show Toast</PreviewButton>}
-      />
+      <Example id="demo" demo="toast/demo" source={demoSrc} height={300} />
 
       <DocHeading id="installation">Installation</DocHeading>
       <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
@@ -43,9 +37,8 @@ components.ToastHost()`} />
 
       <DocHeading id="types">Types</DocHeading>
       <p>Set <code>Type</code> to show a status icon: <code>success</code>, <code>info</code>, <code>warning</code>, <code>error</code>, or <code>loading</code>.</p>
-      <Example id="types-example" demo="toast/types" source={demoSrc} height={300}
-        preview={<div className="flex flex-wrap justify-center gap-2">{["Default", "Success", "Info", "Warning", "Error"].map((label) => <PreviewButton key={label}>{label}</PreviewButton>)}</div>}
-      />
+      <p>The MyGo runtime announces all toasts politely; unlike the Base UI example, it does not expose a high-priority announcement option for errors.</p>
+      <Example id="types-example" demo="toast/types" source={demoSrc} height={300} />
 
       <DocHeading id="action">Action</DocHeading>
       <p>Set <code>Action</code> and <code>OnAction</code> to render a button. Activating it runs the callback and closes the toast, unless the callback updates the same ID.</p>
@@ -57,10 +50,8 @@ components.ToastHost()`} />
 })`} />
 
       <DocHeading id="promise">Promise</DocHeading>
-      <p>Show a loading toast while work is in progress, then update the same ID when it succeeds or fails. The example simulates an event being created.</p>
-      <Example id="promise-example" demo="toast/promise" source={demoSrc} height={300}
-        preview={<PreviewButton>Create Event</PreviewButton>}
-      />
+      <p>Show a loading toast while work is in progress, then update the same ID when it succeeds or fails. Like the official example, this simulation always succeeds after two seconds; its completion handler also supports an error. Invoke that handler on the UI thread.</p>
+      <Example id="promise-example" demo="toast/promise" source={demoSrc} height={300} />
       <CodeBlock lang="go" code={`id := ui.Current().AddToast(ui.Toast{
     Type: "loading", Title: "Creating event…", Timeout: -1,
 })`} />

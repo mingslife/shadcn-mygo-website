@@ -1,17 +1,6 @@
 import { ComponentPage } from "@/components/component-page"
 import demoSrc from "@catalog/aspectratio/demos.go?raw"
 
-// The docs' photo: avatar.vercel.sh/shadcn1, grayscale, dimmed in dark mode.
-function Photo() {
-  return (
-    <img
-      src="https://avatar.vercel.sh/shadcn1"
-      alt="Photo"
-      className="absolute inset-0 size-full rounded-lg object-cover grayscale dark:brightness-20"
-    />
-  )
-}
-
 export function AspectRatioPage() {
   return (
     <ComponentPage
@@ -22,11 +11,6 @@ export function AspectRatioPage() {
         demo: "aspect-ratio/demo",
         source: demoSrc,
         height: 300,
-        preview: (
-          <div className="relative aspect-video w-96 rounded-lg bg-muted">
-            <Photo />
-          </div>
-        ),
       }}
       usage={`import "github.com/mingslife/shadcn-mygo/components"
 
@@ -46,11 +30,6 @@ components.AspectRatio(16.0/9.0, func() {
           demo: "aspect-ratio/square",
           source: demoSrc,
           height: 280,
-          preview: (
-            <div className="relative size-48 rounded-lg bg-muted">
-              <Photo />
-            </div>
-          ),
         },
         {
           id: "portrait",
@@ -64,11 +43,6 @@ components.AspectRatio(16.0/9.0, func() {
           demo: "aspect-ratio/portrait",
           source: demoSrc,
           height: 384,
-          preview: (
-            <div className="relative h-[284px] w-40 rounded-lg bg-muted">
-              <Photo />
-            </div>
-          ),
         },
         {
           id: "rtl",
@@ -82,16 +56,6 @@ components.AspectRatio(16.0/9.0, func() {
           demo: "aspect-ratio/rtl",
           source: demoSrc,
           height: 320,
-          preview: (
-            <figure dir="rtl" className="w-96">
-              <div className="relative aspect-video rounded-lg bg-muted">
-                <Photo />
-              </div>
-              <figcaption className="mt-2 text-center text-sm text-muted-foreground">
-                منظر طبيعي جميل
-              </figcaption>
-            </figure>
-          ),
         },
       ]}
       api={[

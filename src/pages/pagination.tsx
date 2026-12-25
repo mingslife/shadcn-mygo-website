@@ -1,10 +1,7 @@
-import { useState } from "react"
-import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
 import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
-import { cn } from "@/lib/utils"
 import demoSrc from "@catalog/pagination/demos.go?raw"
 
 const toc: TocItem[] = [
@@ -18,95 +15,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
   ["changelog", "Changelog"],
 ]
-
-function PgLink({ children, active = false }: { children: React.ReactNode; active?: boolean }) {
-  return (
-    <a
-      href="#"
-      onClick={(e) => e.preventDefault()}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-medium transition-colors",
-        active ? "border border-input bg-background" : "hover:bg-muted"
-      )}
-    >
-      {children}
-    </a>
-  )
-}
-
-function PgPrevious({ children = "Previous", rtl = false }: { children?: React.ReactNode; rtl?: boolean }) {
-  return (
-    <a
-      href="#"
-      onClick={(e) => e.preventDefault()}
-      aria-label="Go to previous page"
-      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg pl-1.5 pr-2.5 text-sm font-medium transition-colors hover:bg-muted"
-    >
-      <ChevronLeft className={cn("size-4", rtl && "rotate-180")} />
-      <span className="hidden sm:block">{children}</span>
-    </a>
-  )
-}
-
-function PgNext({ children = "Next", rtl = false }: { children?: React.ReactNode; rtl?: boolean }) {
-  return (
-    <a
-      href="#"
-      onClick={(e) => e.preventDefault()}
-      aria-label="Go to next page"
-      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg pl-2.5 pr-1.5 text-sm font-medium transition-colors hover:bg-muted"
-    >
-      <span className="hidden sm:block">{children}</span>
-      <ChevronRight className={cn("size-4", rtl && "rotate-180")} />
-    </a>
-  )
-}
-
-function PgEllipsis() {
-  return (
-    <span aria-hidden className="flex size-8 shrink-0 items-center justify-center">
-      <MoreHorizontal className="size-4" />
-    </span>
-  )
-}
-
-function Pg({ children }: { children: React.ReactNode }) {
-  return (
-    <nav role="navigation" aria-label="pagination" className="mx-auto flex w-full justify-center">
-      <div className="flex items-center gap-0.5">{children}</div>
-    </nav>
-  )
-}
-
-function RTLPreview() {
-  const [language, setLanguage] = useState<"en" | "ar" | "he">("ar")
-  const [previous, next, numbers] = {
-    en: ["Previous", "Next", ["1", "2", "3"]],
-    ar: ["السابق", "التالي", ["١", "٢", "٣"]],
-    he: ["הקודם", "הבא", ["1", "2", "3"]],
-  }[language] as [string, string, string[]]
-  const rtl = language !== "en"
-  return (
-    <div className="absolute inset-0 flex flex-col">
-      <div className="flex h-16 shrink-0 items-center border-b px-4">
-        <select aria-label="Language" value={language} onChange={(event) => setLanguage(event.target.value as "en" | "ar" | "he")} className="h-8 w-36 rounded-lg border bg-background px-2 text-sm">
-          <option value="en">English</option>
-          <option value="ar">Arabic (العربية)</option>
-          <option value="he">Hebrew (עברית)</option>
-        </select>
-      </div>
-      <div dir={rtl ? "rtl" : "ltr"} className="flex flex-1 items-center justify-center">
-        <Pg>
-          <PgPrevious rtl={rtl}>{previous}</PgPrevious>
-          {numbers.map((number, i) => <PgLink key={number} active={i === 1}>{number}</PgLink>)}
-          <PgEllipsis />
-          <PgNext rtl={rtl}>{next}</PgNext>
-        </Pg>
-      </div>
-    </div>
-  )
-}
 
 export function PaginationPage() {
   return (
@@ -122,16 +30,6 @@ export function PaginationPage() {
         demo="pagination/demo"
         source={demoSrc}
         height={160}
-        preview={
-          <Pg>
-            <PgPrevious />
-            <PgLink>1</PgLink>
-            <PgLink active>2</PgLink>
-            <PgLink>3</PgLink>
-            <PgEllipsis />
-            <PgNext />
-          </Pg>
-        }
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -190,15 +88,6 @@ export function PaginationPage() {
         demo="pagination/simple"
         source={demoSrc}
         height={160}
-        preview={
-          <Pg>
-            <PgLink>1</PgLink>
-            <PgLink active>2</PgLink>
-            <PgLink>3</PgLink>
-            <PgLink>4</PgLink>
-            <PgLink>5</PgLink>
-          </Pg>
-        }
       />
 
       <DocHeading id="icons-only">Icons Only</DocHeading>
@@ -213,20 +102,6 @@ export function PaginationPage() {
         height={320}
         // The rows-per-page popup may need to scroll: keep the wheel in the demo.
         scroll
-        preview={
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <label htmlFor="pagination-rows-per-page" className="whitespace-nowrap text-sm font-medium">Rows per page</label>
-              <select id="pagination-rows-per-page" defaultValue="25" className="h-8 w-20 rounded-lg border border-input bg-background px-2.5 text-sm">
-                {["10", "25", "50", "100"].map((value) => <option key={value} value={value}>{value}</option>)}
-              </select>
-            </div>
-            <Pg>
-              <PgPrevious />
-              <PgNext />
-            </Pg>
-          </div>
-        }
       />
 
       <DocHeading id="link-component">Link component</DocHeading>
@@ -250,7 +125,7 @@ export function PaginationPage() {
         demo="pagination/rtl"
         source={demoSrc}
         height={288}
-        preview={<RTLPreview />}
+
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>

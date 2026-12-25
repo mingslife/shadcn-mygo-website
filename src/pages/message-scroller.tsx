@@ -29,20 +29,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function Card({ title, desc }: { title: string; desc: string }) {
-  return (
-    <div className="flex h-140 w-full max-w-sm flex-col overflow-hidden rounded-3xl border bg-card py-5">
-      <div className="flex flex-col gap-1 border-b px-5 pb-5">
-        <span className="text-base font-medium">{title}</span>
-        <span className="text-sm text-muted-foreground">{desc}</span>
-      </div>
-      <div className="flex grow items-center justify-center p-5 text-center text-sm text-muted-foreground">
-        The interactive preview requires the MyGo WASM build.
-      </div>
-    </div>
-  )
-}
-
 export function MessageScrollerPage() {
   return (
     <DocsPage
@@ -58,7 +44,6 @@ export function MessageScrollerPage() {
         source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="New Chat" desc="How can I help you today?" />}
       />
       <DocHeading id="what-makes">What Makes a Great Streaming Chat Experience</DocHeading>
       <p>
@@ -172,7 +157,6 @@ components.MessageScrollerWith(feed, components.MessageScrollerProps{
         source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Anchoring Turns" desc="Choose which role settles near the top edge." />}
       />
 
       <h3 id="group-chat">Group Chat</h3>
@@ -186,7 +170,6 @@ components.MessageScrollerWith(feed, components.MessageScrollerProps{
         source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Group Chat" desc="A group chat with several participants and an assistant." />}
       />
 
       <h3 id="keeping-context-visible">Keeping Context Visible</h3>
@@ -201,7 +184,6 @@ components.MessageScrollerWith(feed, components.MessageScrollerProps{
         source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Keeping Context Visible" desc="New turns keep part of the previous reply in view." />}
       />
 
       <h3 id="following-the-live-edge">Following the Live Edge</h3>
@@ -216,7 +198,6 @@ components.MessageScrollerWith(feed, components.MessageScrollerProps{
         source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Streaming Messages" desc="Auto-scroll follows the live edge of the conversation." />}
       />
 
       <h3 id="opening-saved-threads">Opening Saved Threads</h3>
@@ -232,7 +213,6 @@ components.MessageScrollerWith(feed, components.MessageScrollerProps{
         source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Opening Position" desc="Choose where a saved transcript opens." />}
       />
 
       <h3 id="avoiding-a-flash-on-reload">Avoiding a Flash on Reload</h3>
@@ -253,7 +233,6 @@ components.MessageScrollerWith(feed, components.MessageScrollerProps{
         source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Load History" desc="Prepended messages keep your place." />}
       />
 
       <h3 id="animating-new-messages">Animating New Messages</h3>
@@ -267,7 +246,6 @@ components.MessageScrollerWith(feed, components.MessageScrollerProps{
         source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Animation" desc="Choose how user messages are animated." />}
       />
 
       <h3 id="jumping-to-messages">Jumping to Messages</h3>
@@ -289,7 +267,6 @@ components.MessageScrollerToStart(feed)`}
         source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Commands" desc="Drive the transcript from outside." />}
       />
 
       <h3 id="tracking-the-readers-position">Tracking the Reader's Position</h3>
@@ -303,7 +280,6 @@ components.MessageScrollerToStart(feed)`}
         source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Transcript Outline" desc="Track the current anchored turn." />}
       />
 
       <h3 id="reading-scroll-state">Reading Scroll State</h3>
@@ -317,7 +293,6 @@ components.MessageScrollerToStart(feed)`}
         source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Scroll Status" desc="Where the reader can go scroll to." />}
       />
 
       <DocHeading id="performance">Performance</DocHeading>

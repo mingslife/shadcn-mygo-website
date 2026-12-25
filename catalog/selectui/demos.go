@@ -6,9 +6,6 @@ import (
 	"github.com/mingslife/shadcn-mygo/components"
 )
 
-// alignOn is the Base UI default: the chosen item lays over the trigger.
-var alignOn = true
-
 // fruitItems is the docs' fruit list, leading with the null placeholder
 // choice ("Select a fruit", value "").
 var fruitItems = []components.SelectItem{
@@ -20,45 +17,39 @@ var fruitItems = []components.SelectItem{
 	{Label: "Pineapple", Value: "pineapple"},
 }
 
-var (
-	demoFruit     = ui.NewSignal("")
-	alignItem     = ui.NewSignal(true)
-	alignFruit    = ui.NewSignal("banana")
-	groupsFruit   = ui.NewSignal("")
-	scrollTZ      = ui.NewSignal("")
-	disabledFruit = ui.NewSignal("")
-	invalidFruit  = ui.NewSignal("")
-	rtlFruit      = ui.NewSignal("")
-)
+var demoFruit = ui.NewSignal("")
+var alignItem = ui.NewSignal(false)
+var alignFruit = ui.NewSignal("banana")
+var groupsFruit = ui.NewSignal("")
+var scrollTZ = ui.NewSignal("")
+var disabledFruit = ui.NewSignal("")
+var invalidFruit = ui.NewSignal("")
 
 // Demo is the docs hero: a fruit select with a labelled group.
 func Demo() {
 	components.Select(demoFruit, components.SelectProps{
 		Placeholder: "Select a fruit", Width: 192, Title: "Fruit",
-		AlignItemWithTrigger: &alignOn,
 		Groups: []components.SelectGroup{
 			{Label: "Fruits", Items: fruitItems},
 		},
 	})
 }
 
-// AlignItem toggles AlignItemWithTrigger with a switch beside a select
-// whose choice (banana) lays over the trigger when aligned.
+// AlignItem shows the current edge-aligned behavior.
 func AlignItem() {
 	ui.Column().Style(s.Width(320), s.Gap(16)).Children(func() {
 		components.FieldRoot(components.FieldHorizontal, func() {
 			var label ui.Element
 			components.FieldContent(func() {
 				label = components.FieldLabel("Align Item", false)
-				components.FieldDescription("Toggle to align the item with the trigger.", false)
+				components.FieldDescription("Item alignment is not supported yet.", false)
 			})
-			control := components.Switch(alignItem, components.SwitchProps{Title: "Align Item"})
+			control := components.Switch(alignItem, components.SwitchProps{Title: "Align Item", Disabled: true})
 			components.LabelFor(label, control)
 		})
 		components.Select(alignFruit, components.SelectProps{
 			Placeholder: "Select a fruit", Width: 320, Title: "Fruit",
-			AlignItemWithTrigger: &alignOn,
-			Groups:               []components.SelectGroup{{Items: fruitItems}},
+			Groups: []components.SelectGroup{{Items: fruitItems}},
 		})
 	})
 }
@@ -67,7 +58,6 @@ func AlignItem() {
 func Groups() {
 	components.Select(groupsFruit, components.SelectProps{
 		Placeholder: "Select a fruit", Width: 192, Title: "Fruit",
-		AlignItemWithTrigger: &alignOn,
 		Groups: []components.SelectGroup{
 			{Label: "Fruits", Items: []components.SelectItem{
 				{Label: "Apple", Value: "apple"},
@@ -128,8 +118,7 @@ var timezoneGroups = []components.SelectGroup{
 func Scrollable() {
 	components.Select(scrollTZ, components.SelectProps{
 		Placeholder: "Select a timezone", Width: 256, Title: "Timezone",
-		AlignItemWithTrigger: &alignOn,
-		Groups:               timezoneGroups,
+		Groups: timezoneGroups,
 	})
 }
 
@@ -144,8 +133,7 @@ func Disabled() {
 	}
 	components.Select(disabledFruit, components.SelectProps{
 		Placeholder: "Select a fruit", Width: 192, Title: "Fruit", Disabled: true,
-		AlignItemWithTrigger: &alignOn,
-		Groups:               []components.SelectGroup{{Items: items}},
+		Groups: []components.SelectGroup{{Items: items}},
 	})
 }
 
@@ -156,7 +144,6 @@ func Invalid() {
 	}, func() ui.Element {
 		return components.Select(invalidFruit, components.SelectProps{
 			Placeholder: "Select a fruit", Width: 192, Title: "Fruit", Invalid: true,
-			AlignItemWithTrigger: &alignOn,
 			Groups: []components.SelectGroup{{Items: []components.SelectItem{
 				{Label: "Select a fruit", Value: ""},
 				{Label: "Apple", Value: "apple"},
@@ -165,28 +152,4 @@ func Invalid() {
 			}}},
 		})
 	}).Style(s.Width(192))
-}
-
-// RTL lays the grouped fruit and vegetable select right to left in Arabic.
-func RTL() {
-	components.DirectionProvider(components.DirectionRightToLeft, func() {
-		components.Select(rtlFruit, components.SelectProps{
-			Placeholder: "اختر فاكهة", Width: 128, Title: "Fruit",
-			AlignItemWithTrigger: &alignOn,
-			Groups: []components.SelectGroup{
-				{Label: "الفواكه", Items: []components.SelectItem{
-					{Label: "تفاح", Value: "apple"},
-					{Label: "موز", Value: "banana"},
-					{Label: "توت أزرق", Value: "blueberry"},
-					{Label: "عنب", Value: "grapes"},
-					{Label: "أناناس", Value: "pineapple"},
-				}},
-				{Label: "الخضروات", SeparatorBefore: true, Items: []components.SelectItem{
-					{Label: "جزر", Value: "carrot"},
-					{Label: "بروكلي", Value: "broccoli"},
-					{Label: "سبانخ", Value: "spinach"},
-				}},
-			},
-		})
-	})
 }

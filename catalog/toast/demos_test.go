@@ -1,6 +1,7 @@
 package toast
 
 import (
+	"errors"
 	"fmt"
 	"testing"
 	"time"
@@ -8,6 +9,7 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
+	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
 )
 
@@ -46,6 +48,23 @@ func TestDemoUndo(t *testing.T) {
 	click(t, tt, "Close toast")
 	if tt.HasText("Event created") {
 		t.Fatal("close button did not close the toast")
+	}
+}
+
+func TestDemoBuildsStackWithoutBlockingTrigger(t *testing.T) {
+	tt := preview(t, "demo", 638)
+	for range 3 {
+		click(t, tt, "Show Toast")
+		tt.Advance(600 * time.Millisecond)
+	}
+	var cards []ui.Rect
+	for _, item := range tt.AccessAll() {
+		if item.Role == ui.RoleStatus {
+			cards = append(cards, item.Bounds)
+		}
+	}
+	if len(cards) != 3 || cards[2].Y-cards[0].Y != 24 {
+		t.Fatalf("expected three stacked event notifications: %+v", cards)
 	}
 }
 
@@ -173,6 +192,51 @@ func TestPromiseIndependentUpdates(t *testing.T) {
 	tt.Advance(4 * time.Second)
 	if len(toasts.list) != 0 {
 		t.Fatalf("success toasts did not time out: %+v", *toasts)
+	}
+}
+
+func TestPromiseFailure(t *testing.T) {
+	snap := &toastSnap{}
+	var finish func(error)
+	var dismiss func()
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		components.Button("Start", components.ButtonProps{}).OnClick(func() {
+			eventPromiseToast(ui.Current(), func(done func(error)) { finish = done })
+		})
+		ui.ToastViewportBase(func(ui.Element) {}, func(parts ui.ToastParts) {
+			g := snap.set(parts.Toast)
+			ui.OnCleanup(func() { snap.remove(parts.ID, g) })
+			dismiss = parts.Dismiss
+		})
+	}, 400, 300)
+	click(t, tt, "Start")
+	tt.Advance(time.Millisecond)
+	if len(snap.list) != 1 || snap.list[0].Type != "loading" {
+		t.Fatalf("missing loading toast: %+v", snap.list)
+	}
+	id := snap.list[0].ID
+	finish(errors.New("failed"))
+	tt.Advance(time.Millisecond)
+	if len(snap.list) != 1 || snap.list[0].ID != id || snap.list[0].Type != "error" || snap.list[0].Title != "Could not create event." {
+		t.Fatalf("failure did not update the same toast: %+v", snap.list)
+	}
+	finish(nil)
+	tt.Advance(time.Millisecond)
+	if len(snap.list) != 1 || snap.list[0].Type != "error" {
+		t.Fatalf("duplicate completion changed the result: %+v", snap.list)
+	}
+	tt.Advance(4 * time.Second)
+	if len(snap.list) != 0 {
+		t.Fatalf("error toast did not time out: %+v", snap.list)
+	}
+	click(t, tt, "Start")
+	tt.Advance(time.Millisecond)
+	dismiss()
+	finish(errors.New("failed after dismissal"))
+	tt.Advance(time.Millisecond)
+	if len(snap.list) != 0 {
+		t.Fatalf("dismissed toast reappeared: %+v", snap.list)
 	}
 }
 

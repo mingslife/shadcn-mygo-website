@@ -42,23 +42,37 @@ func Types() {
 	components.ToastHost()
 }
 
-// Promise simulates the official two-second promise without making a request.
+// eventPromiseToast updates one toast when the asynchronous operation completes.
+// The completion callback must run on the UI thread.
+func eventPromiseToast(c *ui.Context, start func(func(error))) {
+	dismissed, completed := false, false
+	id := c.AddToast(ui.Toast{
+		Title:   "Creating event…",
+		Type:    "loading",
+		Timeout: -1,
+		OnClose: func() { dismissed = true },
+	})
+	start(func(err error) {
+		if dismissed || completed {
+			return
+		}
+		completed = true
+		result := ui.Toast{ID: id, Type: "success", Title: "Event created."}
+		if err != nil {
+			result.Type = "error"
+			result.Title = "Could not create event."
+		}
+		c.AddToast(result)
+	})
+}
+
+// Promise simulates the official two-second, always-successful operation.
 func Promise() {
 	ui.Column().Children(func() {
 		components.Button("Create Event", components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
 			c := ui.Current()
-			dismissed := false
-			id := c.AddToast(ui.Toast{
-				Title:   "Creating event…",
-				Type:    "loading",
-				Timeout: -1,
-				OnClose: func() { dismissed = true },
-			})
-			c.After(2*time.Second, func() {
-				if dismissed {
-					return
-				}
-				c.AddToast(ui.Toast{ID: id, Type: "success", Title: "Event created."})
+			eventPromiseToast(c, func(done func(error)) {
+				c.After(2*time.Second, func() { done(nil) })
 			})
 		})
 	})

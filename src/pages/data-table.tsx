@@ -1,4 +1,3 @@
-import { ArrowUpDown, ChevronDown, Ellipsis } from "lucide-react"
 import { CodeBlock } from "@/components/code-block"
 import { DocHeading, DocsPage, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
@@ -25,66 +24,6 @@ const toc: TocItem[] = [
   ...features,
 ]
 
-const payments = [
-  ["Success", "ناجح", "ken99@example.com", 316],
-  ["Success", "ناجح", "abe45@example.com", 242],
-  ["Processing", "قيد المعالجة", "monserrat44@example.com", 837],
-  ["Success", "ناجح", "silas22@example.com", 874],
-  ["Failed", "فشل", "carmella@example.com", 721],
-] as const
-
-function PaymentsPreview({ rtl = false, pageSize = 5 }: { rtl?: boolean; pageSize?: number }) {
-  const checkbox = <span className="block size-4 rounded border border-input" />
-  const currency = new Intl.NumberFormat(rtl ? "ar-SA" : "en-US", { style: "currency", currency: "USD" })
-  return (
-    <div dir={rtl ? "rtl" : "ltr"} className="w-full min-w-0 text-sm">
-      <div className="flex items-center py-4">
-        <div className="h-8 w-full max-w-sm min-w-0 truncate rounded-lg border border-input px-2.5 py-1 text-muted-foreground">
-          {rtl ? "تصفية البريد الإلكتروني..." : "Filter emails..."}
-        </div>
-        <div className="ml-auto flex h-8 shrink-0 items-center gap-1.5 rounded-lg border bg-background px-2.5 font-medium">
-          {rtl ? "الأعمدة" : "Columns"} <ChevronDown className="size-4" />
-        </div>
-      </div>
-      <div className="overflow-x-auto rounded-md border">
-        <table className="w-full text-start whitespace-nowrap">
-          <thead>
-            <tr className="h-10 border-b">
-              <th className="w-[33px] px-2 pr-0">{checkbox}</th>
-              <th className="w-[119px] px-2 text-start font-medium">{rtl ? "الحالة" : "Status"}</th>
-              <th className="px-2 font-medium">
-                <span className="-mx-2.5 inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium">
-                  {rtl ? "البريد الإلكتروني" : "Email"} <ArrowUpDown className="size-4" />
-                </span>
-              </th>
-              <th className="w-[100px] px-2 text-right font-medium">{rtl ? "المبلغ" : "Amount"}</th>
-              <th className="w-[55px]" />
-            </tr>
-          </thead>
-          <tbody>
-            {payments.slice(0, pageSize).map(([status, arabic, email, amount]) => (
-              <tr key={email} className="h-10 border-b last:border-0 hover:bg-muted/50">
-                <td className="px-2 pr-0">{checkbox}</td>
-                <td className="px-2">{rtl ? arabic : status}</td>
-                <td className="px-2"><bdi>{email}</bdi></td>
-                <td className="px-2 text-right font-medium">{currency.format(amount)}</td>
-                <td className="px-2"><Ellipsis className="size-4" /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 py-4">
-        <span className="grow text-sm text-muted-foreground">{rtl ? "0 من 5 صف(وف) محدد." : "0 of 5 row(s) selected."}</span>
-        <span className="rounded-md border px-2.5 py-1 text-xs font-medium opacity-50">{rtl ? "السابق" : "Previous"}</span>
-        <span className="rounded-md border px-2.5 py-1 text-xs font-medium data-disabled:opacity-50" data-disabled={pageSize >= payments.length || undefined}>
-          {rtl ? "التالي" : "Next"}
-        </span>
-      </div>
-    </div>
-  )
-}
-
 export function DataTablePage() {
   return (
     <DocsPage
@@ -94,7 +33,7 @@ export function DataTablePage() {
       prev={{ title: "Context Menu", to: "/docs/components/context-menu" }}
       next={{ title: "Date Picker", to: "/docs/components/date-picker" }}
     >
-      <Example id="demo" demo="datatable/demo" source={demoSrc} height={420} align="start" scroll preview={<PaymentsPreview />} />
+      <Example id="demo" demo="datatable/demo" source={demoSrc} height={420} align="start" scroll />
 
       <DocHeading id="introduction">Introduction</DocHeading>
       <p>
@@ -230,7 +169,6 @@ ui.Row().Style(s.Width(55), s.Grow(0), s.Padding(8), s.Align(s.Center)).Children
         height={338}
         align="start"
         scroll
-        preview={<PaymentsPreview pageSize={3} />}
       />
       <h3>Keep the table state</h3>
       <p>
@@ -458,7 +396,6 @@ func Pagination() {
         height={420}
         align="start"
         scroll
-        preview={<PaymentsPreview rtl />}
       />
     </DocsPage>
   )

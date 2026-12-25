@@ -11,7 +11,7 @@ import (
 )
 
 func TestAlignItemPreview(t *testing.T) {
-	alignItem.Set(true)
+	alignItem.Set(false)
 	alignFruit.Set("banana")
 	tt := ui.NewTester(func() {
 		theme.Apply()
@@ -30,11 +30,9 @@ func TestAlignItemPreview(t *testing.T) {
 	}
 	tt.Key(0, ui.KeyEscape)
 	tt.Advance(100 * time.Millisecond)
-	if err := tt.Click("Align Item"); err != nil {
-		t.Fatal(err)
-	}
+	_ = tt.Click("Align Item")
 	if alignItem.Get() {
-		t.Fatal("alignment switch did not turn off")
+		t.Fatal("unsupported alignment switch must remain disabled")
 	}
 	if err := tt.Click("Fruit"); err != nil {
 		t.Fatal(err)
@@ -55,6 +53,62 @@ func TestAlignItemPreview(t *testing.T) {
 	}
 }
 
+func TestRTLLanguageSwitchPreservesSelection(t *testing.T) {
+	rtlLanguage.Set(rtlLanguages[1])
+	rtlFruit.Set("")
+	t.Cleanup(func() {
+		rtlLanguage.Set(rtlLanguages[1])
+		rtlFruit.Set("")
+	})
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(RTL)
+	}, float32(638), float32(380))
+	if _, ok := tt.Find("اختر فاكهة"); !ok {
+		t.Fatal("Arabic placeholder not found")
+	}
+	if err := tt.Click("Fruit"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Advance(300 * time.Millisecond)
+	if err := tt.Click("تفاح"); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		language, selected, group, vegetable string
+	}{
+		{"English", "Apple", "Vegetables", "Carrot"},
+		{"Hebrew (עברית)", "תפוח", "ירקות", "גזר"},
+		{"Arabic (العربية)", "تفاح", "الخضروات", "جزر"},
+	} {
+		if err := tt.Click("Language"); err != nil {
+			t.Fatal(err)
+		}
+		tt.Advance(300 * time.Millisecond)
+		if err := tt.Click(tc.language); err != nil {
+			t.Fatal(err)
+		}
+		tt.Advance(300 * time.Millisecond)
+		if rtlFruit.Get() != "apple" {
+			t.Fatalf("%s: selected value changed to %q", tc.language, rtlFruit.Get())
+		}
+		if _, ok := tt.Find(tc.selected); !ok {
+			t.Fatalf("%s: translated selection %q not found", tc.language, tc.selected)
+		}
+		if err := tt.Click("Fruit"); err != nil {
+			t.Fatal(err)
+		}
+		tt.Advance(300 * time.Millisecond)
+		for _, label := range []string{tc.group, tc.vegetable} {
+			if _, ok := tt.Find(label); !ok {
+				t.Fatalf("%s: popup label %q not found", tc.language, label)
+			}
+		}
+		tt.Key(0, ui.KeyEscape)
+		tt.Advance(100 * time.Millisecond)
+	}
+}
+
 func TestInvalidPreviewTextColors(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
@@ -70,7 +124,7 @@ func TestInvalidPreviewTextColors(t *testing.T) {
 				})
 			}, float32(638), float32(380))
 			img := tt.Image()
-			for _, text := range []string{"Fruit", "Apple", "Please select a fruit."} {
+			for _, text := range []string{"Fruit", "Please select a fruit."} {
 				b, ok := tt.Find(text)
 				if !ok {
 					t.Fatalf("%q not found", text)
@@ -78,6 +132,10 @@ func TestInvalidPreviewTextColors(t *testing.T) {
 				if !containsColor(img, b, tc.tokens.Destructive) {
 					t.Fatalf("%q does not use destructive text color: %+v", text, b)
 				}
+			}
+			selected, ok := tt.Find("Apple")
+			if !ok || !containsColor(img, selected, tc.tokens.Foreground) {
+				t.Fatal("invalid selected value does not use foreground text color")
 			}
 
 			invalidFruit.Set("")

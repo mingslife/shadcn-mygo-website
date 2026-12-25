@@ -24,17 +24,17 @@ var (
 
 // Demo is the docs hero: a single thumb at 75.
 func Demo() {
-	components.Slider(demo, 0, 100, components.SliderProps{Step: 1, Title: "Value"}).Style(s.Width(320))
+	components.Slider(demo, 0, 100, components.SliderProps{Step: 1, Title: "Value"}).Style(s.Width(s.Fill), s.MaxWidth(320))
 }
 
 // Range takes two values, the indicator spanning them.
 func Range() {
-	components.SliderMulti(rangeVals, 0, 100, components.SliderProps{Step: 5, Title: "Range"}).Style(s.Width(320))
+	components.SliderMulti(rangeVals, 0, 100, components.SliderProps{Step: 5, Title: "Range"}).Style(s.Width(s.Fill), s.MaxWidth(320))
 }
 
 // Multiple takes several thumbs.
 func Multiple() {
-	components.SliderMulti(multiVals, 0, 100, components.SliderProps{Step: 10, Title: "Stops"}).Style(s.Width(320))
+	components.SliderMulti(multiVals, 0, 100, components.SliderProps{Step: 10, Title: "Stops"}).Style(s.Width(s.Fill), s.MaxWidth(320))
 }
 
 // Vertical stacks two upright sliders, lo at the bottom.
@@ -49,7 +49,7 @@ func Vertical() {
 // temperature range.
 func Controlled() {
 	tk := theme.TokensOf()
-	ui.Column().Style(s.Width(320), s.Gap(12)).Children(func() {
+	ui.Column().Style(s.Width(s.Fill), s.MaxWidth(320), s.Gap(12)).Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Justify(s.SpaceBetween)).Children(func() {
 			ui.Text("Temperature").Style(s.FontSize(14), s.FontWeight(500))
 			ui.Dynamic(func() {
@@ -67,12 +67,12 @@ func Controlled() {
 
 // Disabled fades the slider and stops it responding.
 func Disabled() {
-	components.Slider(disabled, 0, 100, components.SliderProps{Step: 1, Disabled: true, Title: "Value"}).Style(s.Width(320))
+	components.Slider(disabled, 0, 100, components.SliderProps{Step: 1, Disabled: true, Title: "Value"}).Style(s.Width(s.Fill), s.MaxWidth(320))
 }
 
 // RTL mirrors the track: lo at the right, the fill from the right.
 func RTL() {
 	components.DirectionProvider(components.DirectionRightToLeft, func() {
-		components.Slider(rtlVal, 0, 100, components.SliderProps{Step: 1, Title: "Value"}).Style(s.Width(320))
-	})
+		components.Slider(rtlVal, 0, 100, components.SliderProps{Step: 1, Title: "Value"}).Style(s.Width(s.Fill))
+	}).Style(s.Width(s.Fill), s.MaxWidth(320))
 }
