@@ -107,13 +107,13 @@ var (
 func Basic() {
 	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Center)).Children(func() { openButton(basicOpen) })
 	components.CommandDialog(basicOpen, basicState, components.CommandProps{
-		Placeholder: enLabels.placeholder, Width: 448,
+		Placeholder: "Type a command or search...", Width: 448,
 	}, func() {
-		components.CommandEmpty(enLabels.empty)
-		components.CommandGroup(enLabels.suggestions, func() {
-			components.CommandItem(enLabels.calendar, components.CommandItemProps{})
-			components.CommandItem(enLabels.emoji, components.CommandItemProps{})
-			components.CommandItem(enLabels.calculator, components.CommandItemProps{})
+		components.CommandEmpty("No results found.")
+		components.CommandGroup("Suggestions", func() {
+			components.CommandItem("Calendar", components.CommandItemProps{})
+			components.CommandItem("Search Emoji", components.CommandItemProps{})
+			components.CommandItem("Calculator", components.CommandItemProps{})
 		})
 	})
 	watchChosen(basicState, basicOpen)
@@ -128,13 +128,13 @@ var (
 func Shortcuts() {
 	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Center)).Children(func() { openButton(shortcutsOpen) })
 	components.CommandDialog(shortcutsOpen, shortcutsState, components.CommandProps{
-		Placeholder: enLabels.placeholder, Width: 448,
+		Placeholder: "Type a command or search...", Width: 448,
 	}, func() {
-		components.CommandEmpty(enLabels.empty)
-		components.CommandGroup(enLabels.settings, func() {
-			components.CommandItem(enLabels.profile, components.CommandItemProps{Icon: userIcon, Shortcut: "⌘P"})
-			components.CommandItem(enLabels.billing, components.CommandItemProps{Icon: creditCardIco, Shortcut: "⌘B"})
-			components.CommandItem(enLabels.settingsItem, components.CommandItemProps{Icon: settingsIcon, Shortcut: "⌘S"})
+		components.CommandEmpty("No results found.")
+		components.CommandGroup("Settings", func() {
+			components.CommandItem("Profile", components.CommandItemProps{Icon: userIcon, Shortcut: "⌘P"})
+			components.CommandItem("Billing", components.CommandItemProps{Icon: creditCardIco, Shortcut: "⌘B"})
+			components.CommandItem("Settings", components.CommandItemProps{Icon: settingsIcon, Shortcut: "⌘S"})
 		})
 	})
 	watchChosen(shortcutsState, shortcutsOpen)
@@ -176,9 +176,9 @@ var (
 func Scrollable() {
 	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Center)).Children(func() { openButton(scrollOpen) })
 	components.CommandDialog(scrollOpen, scrollState, components.CommandProps{
-		Placeholder: enLabels.placeholder, Width: 448,
+		Placeholder: "Type a command or search...", Width: 448,
 	}, func() {
-		components.CommandEmpty(enLabels.empty)
+		components.CommandEmpty("No results found.")
 		components.CommandGroup("Navigation", func() {
 			components.CommandItem("Home", components.CommandItemProps{Icon: homeIcon, Shortcut: "⌘H"})
 			components.CommandItem("Inbox", components.CommandItemProps{Icon: inboxIcon, Shortcut: "⌘I"})

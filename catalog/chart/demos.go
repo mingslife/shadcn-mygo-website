@@ -32,36 +32,37 @@ func firstSeries() []components.ChartSeries {
 	}
 }
 
-func plot(p components.ChartProps, legend bool) {
+func plot(p components.ChartProps) {
 	p.Tick = shortMonth
 	s := firstSeries()
 	ui.Column().Style(style.Width(560), style.Gap(4)).Children(func() {
 		components.ChartBar(months, s, p)
-		if legend {
-			components.ChartLegend(s)
-		}
 	})
 }
 
 // Example is the bare BarChart: two series, no grid, axis or tooltip yet.
-func Example() { plot(components.ChartProps{}, false) }
+func Example() { plot(components.ChartProps{}) }
 
 // ExampleGrid adds the CartesianGrid.
-func ExampleGrid() { plot(components.ChartProps{Grid: true}, false) }
+func ExampleGrid() { plot(components.ChartProps{Grid: true}) }
 
 // ExampleAxis adds the XAxis.
 func ExampleAxis() {
-	plot(components.ChartProps{Grid: true, Axis: true}, false)
+	plot(components.ChartProps{Grid: true, Axis: true})
 }
 
 // ExampleTooltip adds the ChartTooltip; hover a band to see it.
 func ExampleTooltip() {
-	plot(components.ChartProps{Grid: true, Axis: true, Tooltip: true}, false)
+	plot(components.ChartProps{Grid: true, Axis: true, Tooltip: true})
 }
 
 // ExampleLegend completes the first chart with the ChartLegend.
 func ExampleLegend() {
-	plot(components.ChartProps{Grid: true, Axis: true, Tooltip: true}, true)
+	s := firstSeries()
+	ui.Column().Style(style.Width(560), style.Gap(4)).Children(func() {
+		components.ChartBar(months, s, components.ChartProps{Grid: true, Axis: true, Tooltip: true, Tick: shortMonth})
+		components.ChartLegend(s)
+	})
 }
 
 // BarDemo is the interactive card demo's plot: the theme palette

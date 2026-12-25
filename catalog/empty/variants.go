@@ -48,7 +48,7 @@ func Background() {
 func Avatar() {
 	simple("User Offline", "This user is currently offline. You can leave a message to notify them or try again later.",
 		components.EmptyMediaDefault, func() {
-			components.Avatar(components.AvatarProps{Size: components.AvatarExtraLarge, Image: avatarDemo.TeamPortraits()[0], Fallback: "LR"})
+			components.Avatar(components.AvatarProps{Size: components.AvatarExtraLarge, Image: avatarDemo.ShadcnGrayPortrait(), Fallback: "LR"})
 		}, func() {
 			components.Button("Leave Message", components.ButtonProps{Size: components.ButtonSizeSM})
 		}).Style(s.Width(s.Fill), s.Height(s.Fill))

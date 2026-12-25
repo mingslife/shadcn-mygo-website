@@ -25,10 +25,8 @@ func newPaymentState() *paymentState {
 	}
 }
 
-var (
-	paymentDemo = newPaymentState()
-	paymentRTL  = newPaymentState()
-)
+var paymentDemo = newPaymentState()
+var paymentRTL = newPaymentState()
 
 type paymentCopy struct {
 	payment, secure, name, number, numberHelp, month, year, cvv                                  string
@@ -57,10 +55,8 @@ var hebrew = paymentCopy{
 }
 var rtlLanguage = ui.NewSignal("Arabic (العربية)")
 
-var (
-	months = []string{"01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"}
-	years  = []string{"2024", "2025", "2026", "2027", "2028", "2029"}
-)
+var months = []string{"01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"}
+var years = []string{"2024", "2025", "2026", "2027", "2028", "2029"}
 
 func previewWidth(maxWidth float32) float32 {
 	w := ui.Current().Size().Get().Width
@@ -89,7 +85,7 @@ func selectField(label, placeholder string, value *ui.Signal[string], options []
 	})
 }
 
-func monthField(t paymentCopy, value *ui.Signal[string]) {
+func rtlMonthField(t paymentCopy, value *ui.Signal[string]) {
 	if t != arabic {
 		selectField(t.month, "MM", value, months)
 		return
@@ -106,7 +102,11 @@ func monthField(t paymentCopy, value *ui.Signal[string]) {
 	})
 }
 
-func Demo() { payment(paymentDemo, english) }
+func Demo() {
+	payment(paymentDemo, english, func(t paymentCopy, value *ui.Signal[string]) {
+		selectField(t.month, "MM", value, months)
+	})
+}
 
 func RTL() {
 	ui.Column().Style(s.Width(previewWidth(448)), s.Gap(16)).Children(func() {
@@ -123,13 +123,13 @@ func RTL() {
 				copy = hebrew
 			}
 			components.DirectionProvider(dir, func() {
-				payment(paymentRTL, copy)
+				payment(paymentRTL, copy, rtlMonthField)
 			})
 		})
 	})
 }
 
-func payment(state *paymentState, t paymentCopy) {
+func payment(state *paymentState, t paymentCopy, monthField func(paymentCopy, *ui.Signal[string])) {
 	width := previewWidth(448)
 	ui.Column().Style(s.Width(width), s.Gap(20)).Children(func() {
 		fieldSet(t.payment, t.secure, false, func() {

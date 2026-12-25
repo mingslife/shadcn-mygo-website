@@ -24,10 +24,24 @@ var loginLocales = func() map[string]LoginLocale {
 	return locales
 }()
 
-func Locale(language string) LoginLocale { return loginLocales[language] }
+func Locale(language string) LoginLocale {
+	if language == "ar" {
+		return arabicLogin
+	}
+	return loginLocales[language]
+}
+
+var arabicLogin = LoginLocale{
+	Label: "Arabic (العربية)", Dir: "rtl",
+	Title:       "تسجيل الدخول إلى حسابك",
+	Description: "أدخل بريدك الإلكتروني أدناه لتسجيل الدخول إلى حسابك",
+	SignUp:      "إنشاء حساب", Email: "البريد الإلكتروني", Password: "كلمة المرور",
+	ForgotPassword: "نسيت كلمة المرور؟", Login: "تسجيل الدخول",
+	LoginWithGoogle: "تسجيل الدخول باستخدام Google",
+}
 
 func RTL() {
-	LocalizedLogin(Locale("ar"))
+	LocalizedLogin(arabicLogin)
 }
 
 // rtlEmail and rtlPassword keep the login card state across language switches.

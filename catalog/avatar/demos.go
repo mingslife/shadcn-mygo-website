@@ -67,6 +67,9 @@ var (
 // ShadcnPortrait reuses the embedded portrait in other catalog examples.
 func ShadcnPortrait() ui.ImageSource { return shadcn }
 
+// ShadcnGrayPortrait provides the grayscale portrait used in other examples.
+func ShadcnGrayPortrait() ui.ImageSource { return shadcnGray }
+
 // TeamPortraits provides the three grayscale portraits used in group demos.
 func TeamPortraits() [3]ui.ImageSource {
 	return [3]ui.ImageSource{shadcnGray, maxleiter, evilGray}

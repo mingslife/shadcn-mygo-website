@@ -7,14 +7,20 @@ import (
 )
 
 func StickyFooter() {
-	scrollDialog("Sticky Footer", "This dialog has a sticky footer that stays visible while the content scrolls.", true)
+	scrollDialog("Sticky Footer", "This dialog has a sticky footer that stays visible while the content scrolls.", func(open *ui.Signal[bool]) {
+		components.DialogFooter(func() {
+			components.Button("Close", components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
+				open.Set(false)
+			})
+		})
+	})
 }
 
 func ScrollableContent() {
-	scrollDialog("Scrollable Content", "This is a dialog with scrollable content.", false)
+	scrollDialog("Scrollable Content", "This is a dialog with scrollable content.", nil)
 }
 
-func scrollDialog(title, description string, footer bool) {
+func scrollDialog(title, description string, footer func(*ui.Signal[bool])) {
 	trigger := components.Button(title, components.ButtonProps{Variant: components.ButtonOutline})
 	open := ui.NewSignal(false)
 	trigger.OnClick(func() { open.Set(true) })
@@ -26,12 +32,8 @@ func scrollDialog(title, description string, footer bool) {
 				ui.Text(paragraph).Style(s.FontSize(14), s.LineHeight(1.5), s.NoShrink(true))
 			}
 		})
-		if footer {
-			components.DialogFooter(func() {
-				components.Button("Close", components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
-					open.Set(false)
-				})
-			})
+		if footer != nil {
+			footer(open)
 		}
 	})
 }

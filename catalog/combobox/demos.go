@@ -65,39 +65,38 @@ var timezones = []components.ComboboxGroup{
 	}},
 }
 
-var countries = []struct{ label, continent, code string }{
-	{"Argentina", "South America", "ar"},
-	{"Australia", "Oceania", "au"},
-	{"Brazil", "South America", "br"},
-	{"Canada", "North America", "ca"},
-	{"China", "Asia", "cn"},
-	{"Colombia", "South America", "co"},
-	{"Egypt", "Africa", "eg"},
-	{"France", "Europe", "fr"},
-	{"Germany", "Europe", "de"},
-	{"Italy", "Europe", "it"},
-	{"Japan", "Asia", "jp"},
-	{"Kenya", "Africa", "ke"},
-	{"Mexico", "North America", "mx"},
-	{"New Zealand", "Oceania", "nz"},
-	{"Nigeria", "Africa", "ng"},
-	{"South Africa", "Africa", "za"},
-	{"South Korea", "Asia", "kr"},
-	{"United Kingdom", "Europe", "gb"},
-	{"United States", "North America", "us"},
+var countries = []string{
+	"Argentina", "Australia", "Brazil", "Canada", "China", "Colombia",
+	"Egypt", "France", "Germany", "Italy", "Japan", "Kenya", "Mexico",
+	"New Zealand", "Nigeria", "South Africa", "South Korea", "United Kingdom",
+	"United States",
 }
 
-func countryLabels() []string {
-	out := make([]string, len(countries))
-	for i, c := range countries {
-		out[i] = c.label
-	}
-	return out
+var countryDetails = map[string]struct{ continent, code string }{
+	"Argentina":      {"South America", "ar"},
+	"Australia":      {"Oceania", "au"},
+	"Brazil":         {"South America", "br"},
+	"Canada":         {"North America", "ca"},
+	"China":          {"Asia", "cn"},
+	"Colombia":       {"South America", "co"},
+	"Egypt":          {"Africa", "eg"},
+	"France":         {"Europe", "fr"},
+	"Germany":        {"Europe", "de"},
+	"Italy":          {"Europe", "it"},
+	"Japan":          {"Asia", "jp"},
+	"Kenya":          {"Africa", "ke"},
+	"Mexico":         {"North America", "mx"},
+	"New Zealand":    {"Oceania", "nz"},
+	"Nigeria":        {"Africa", "ng"},
+	"South Africa":   {"Africa", "za"},
+	"South Korea":    {"Asia", "kr"},
+	"United Kingdom": {"Europe", "gb"},
+	"United States":  {"North America", "us"},
 }
 
 // popupOptions leads with the empty choice, as countries[0] in the docs.
 func popupOptions() []string {
-	return append([]string{"Select country"}, countryLabels()...)
+	return append([]string{"Select country"}, countries...)
 }
 
 // top pins the demo near the top so the list opens into view.
@@ -159,15 +158,12 @@ func Custom() {
 	tk := theme.TokensOf()
 	top(func() {
 		components.Combobox(customB.value, customB.open, customB.s, components.ComboboxProps{
-			Options: countryLabels(), Placeholder: "Search countries...", Empty: "No countries found.",
+			Options: countries, Placeholder: "Search countries...", Empty: "No countries found.",
 			Width: 256, Title: "Country",
 			Item: func(label string) {
-				for _, co := range countries {
-					if co.label != label {
-						continue
-					}
+				if co, ok := countryDetails[label]; ok {
 					ui.Column().Style(style.Gap(1)).Children(func() {
-						ui.Text(co.label).Style(style.SingleLine(true), style.FontSize(14), style.FontWeight(500), style.TextColor(tk.Foreground))
+						ui.Text(label).Style(style.SingleLine(true), style.FontSize(14), style.FontWeight(500), style.TextColor(tk.Foreground))
 						ui.Text(co.continent+" ("+co.code+")").Style(style.SingleLine(true), style.FontSize(12), style.TextColor(tk.MutedForeground))
 					})
 				}

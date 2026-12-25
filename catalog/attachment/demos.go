@@ -1,8 +1,6 @@
 package attachment
 
 import (
-	_ "embed"
-
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
@@ -19,70 +17,15 @@ var (
 	table    = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>`))
 )
 
-// The docs' Unsplash thumbnails, embedded so the WASM demo needs no network.
-//
-//go:embed photos/workspace.jpg
-var workspaceJPG []byte
-
-//go:embed photos/desk.jpg
-var deskJPG []byte
-
-//go:embed photos/office.jpg
-var officeJPG []byte
-
 // groupScroll keeps the photo row's scroll place across frames.
 var groupScroll = ui.NewScrollState()
 
-type photo struct {
-	name, meta string
-	url        string
-	img        ui.ImageSource
-}
-
-var photos = []photo{
-	{
-		name: "workspace.png", meta: "PNG · 820 KB",
-		url: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80",
-	},
-	{
-		name: "desk-reference.jpg", meta: "JPG · 1.1 MB",
-		url: "https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80",
-	},
-	{
-		name: "office-reference.jpg", meta: "JPG · 940 KB",
-		url: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80",
-	},
-}
-
-func init() {
-	for i, data := range [][]byte{workspaceJPG, deskJPG, officeJPG} {
-		bmp, err := ui.DecodeBitmap(data)
-		if err != nil {
-			panic(err)
-		}
-		photos[i].img = bmp
-	}
-}
-
-// Photos reuses the embedded Unsplash thumbnails in other catalog examples.
-func Photos() [3]ui.ImageSource {
-	return [3]ui.ImageSource{photos[0].img, photos[1].img, photos[2].img}
-}
-
-func photoCards(withActions bool) {
+func photoCards() {
 	components.AttachmentGroup(groupScroll, func() {
 		for _, p := range photos {
-			props := components.AttachmentProps{
+			components.Attachment(components.AttachmentProps{
 				Title: p.name, Description: p.meta, Image: p.img, Vertical: true,
-			}
-			if withActions {
-				props.Removable = true
-				url := p.url
-				props.OnClick = func() { ui.Current().OpenURL(url) }
-			}
-			// As the docs: the × press is reported but left to the caller,
-			// so the demo keeps every card in place.
-			components.Attachment(props)
+			})
 		}
 	})
 }
@@ -90,7 +33,7 @@ func photoCards(withActions bool) {
 // Demo is the docs hero: the photo row above an uploading and a settled card.
 func Demo() {
 	ui.Column().Style(s.Width(384), s.Gap(12)).Children(func() {
-		photoCards(false)
+		photoCards()
 		components.Attachment(components.AttachmentProps{
 			Title: "sales-dashboard.pdf", Description: "Uploading · 64%",
 			State: components.AttachmentUploading, Removable: true,
@@ -100,10 +43,6 @@ func Demo() {
 			Icon: fileCode, Removable: true,
 		})
 	})
-}
-
-func Image() {
-	ui.Column().Style(s.Width(384)).Children(func() { photoCards(true) })
 }
 
 func States() {
@@ -157,7 +96,7 @@ func GroupDemo() {
 				Title: "briefing-notes.pdf", Description: "PDF · 1.4 MB", Removable: true,
 			})
 			card(components.AttachmentProps{
-				Title: "workspace.png", Description: "PNG · 820 KB", Image: photos[0].img, Removable: true,
+				Title: "workspace.png", Description: "PNG · 820 KB", Image: workspaceImage, Removable: true,
 			})
 			card(components.AttachmentProps{
 				Title: "customers.csv", Description: "CSV · 18 KB", Icon: table, Removable: true,

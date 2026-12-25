@@ -19,22 +19,20 @@ var (
 
 type projectCopy struct{ title, description, create, importProject, learn string }
 
+var projectEnglish = projectCopy{"No Projects Yet", "You haven't created any projects yet. Get started by creating your first project.", "Create Project", "Import Project", "Learn More"}
+
 var projectLocales = []projectCopy{
-	{"No Projects Yet", "You haven't created any projects yet. Get started by creating your first project.", "Create Project", "Import Project", "Learn More"},
+	projectEnglish,
 	{"لا توجد مشاريع بعد", "لم تقم بإنشاء أي مشاريع بعد. ابدأ بإنشاء مشروعك الأول.", "إنشاء مشروع", "استيراد مشروع", "تعرف على المزيد"},
 	{"אין פרויקטים עדיין", "עדיין לא יצרת פרויקטים. התחל על ידי יצירת הפרויקט הראשון שלך.", "צור פרויקט", "ייבא פרויקט", "למד עוד"},
 }
 
 func Demo() {
-	projects(projectLocales[0])
+	projects(projectEnglish, arrowLTR)
 }
 
-func projects(t projectCopy) {
+func projects(t projectCopy, arrow *ui.SVG) {
 	tk := theme.TokensOf()
-	arrow := arrowLTR
-	if components.DirectionRTL() {
-		arrow = arrowRTL
-	}
 	components.EmptyRoot(func() {
 		components.EmptyHeader(func() {
 			components.EmptyMedia(components.EmptyMediaIcon, func() { ui.Icon(folder) })
@@ -67,7 +65,7 @@ func RTL() {
 				components.Select(selected, components.SelectProps{Options: languages, Width: 144, Title: "Language"})
 			})
 		ui.Dynamic(func() {
-			index, dir := 0, components.DirectionLeftToRight
+			index, dir, arrow := 0, components.DirectionLeftToRight, arrowLTR
 			for i, lang := range languages {
 				if lang == selected.Get() {
 					index = i
@@ -75,9 +73,10 @@ func RTL() {
 			}
 			if index != 0 {
 				dir = components.DirectionRightToLeft
+				arrow = arrowRTL
 			}
 			components.DirectionProvider(dir, func() {
-				projects(projectLocales[index])
+				projects(projectLocales[index], arrow)
 			}).Style(s.Width(s.Fill)).Style(s.Grow(1))
 		})
 	})
