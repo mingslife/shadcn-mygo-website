@@ -10,7 +10,9 @@ const pages = [
   "badge", "breadcrumb", "bubble", "button", "button-group", "calendar", "card",
   "carousel", "chart", "checkbox", "code-block", "collapsible", "combobox",
   "command", "context-menu", "data-table", "date-picker", "dialog", "direction",
-  "drawer", "dropdown-menu", "empty", "field", "hover-card", "input", "input-group", "input-otp",
+  "drawer", "dropdown-menu", "empty", "field", "hover-card", "input", "input-group", "input-otp", "item", "kbd", "label",
+  "marker", "menubar", "message", "message-scroller",
+  "navigation-menu", "pagination", "popover", "progress", "questionnaire",
 ]
 
 function literal(node) {
@@ -55,7 +57,7 @@ function scanPage(page, required, program) {
           const id = literal(value)
           if (id !== undefined) add(id)
           else if (
-            ["field", "empty", "dropdown-menu"].includes(page) &&
+            ["field", "empty", "dropdown-menu", "questionnaire"].includes(page) &&
             ts.isTemplateExpression(value) &&
             value.head.text === `${page}/` &&
             value.templateSpans.length === 1 &&
@@ -90,7 +92,7 @@ function scanPage(page, required, program) {
         }
       }
     }
-    if (["field", "dropdown-menu"].includes(page) && ts.isVariableDeclaration(node) && node.name.getText(file) === "examples") {
+    if (["field", "dropdown-menu", "questionnaire"].includes(page) && ts.isVariableDeclaration(node) && node.name.getText(file) === "examples") {
       const array = unwrap(node.initializer)
       if (!array || !ts.isArrayLiteralExpression(array)) throw new Error(`${page}.tsx 的 examples 不是静态数组`)
       for (const item of array.elements) {
@@ -106,7 +108,7 @@ function scanPage(page, required, program) {
     node.forEachChild(visit)
   }
   visit(file)
-  if (["field", "empty", "dropdown-menu"].includes(page)) {
+  if (["field", "empty", "dropdown-menu", "questionnaire"].includes(page)) {
     if (!dynamicDemo || !dynamicIds.length) throw new Error(`${page}.tsx 的动态示例结构已变化`)
     for (const id of dynamicIds) add(`${page}/${id}`)
   }

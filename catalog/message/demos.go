@@ -24,8 +24,15 @@ var (
 
 // stack is the docs' column: max-w-sm with the demos' vertical rhythm.
 func stack(gap float32, content func()) {
+	width := float32(ui.Current().Size().Get().Width) - 40
+	if width < 0 {
+		width = 0
+	}
+	if width > 384 {
+		width = 384
+	}
 	e := chattheme.With(content)
-	e.Style(s.Width(384)).Style(s.Gap(gap)).Style(s.PaddingY(48))
+	e.Style(s.Width(width)).Style(s.Gap(gap)).Style(s.PaddingY(48))
 }
 
 func Demo() {
@@ -50,7 +57,7 @@ func Demo() {
 			})
 		components.Message(components.MessageEnd,
 			func() {
-				components.MessageAvatarWith(components.MessageAvatarProps{Image: chattheme.Portrait("10"), Fallback: "ME"})
+				components.MessageAvatarWith(components.MessageAvatarProps{Image: chattheme.Portrait("10"), Fallback: "ME"}).Style(s.Translate(0, -32))
 			},
 			func() {
 				components.MessageContent(components.MessageEnd, func() {
@@ -89,7 +96,7 @@ func Avatar() {
 			})
 		components.Message(components.MessageEnd,
 			func() {
-				components.MessageAvatarWith(components.MessageAvatarProps{Image: chattheme.Portrait("10"), Fallback: "ME"})
+				components.MessageAvatarWith(components.MessageAvatarProps{Image: chattheme.Portrait("10"), Fallback: "R"})
 			},
 			func() {
 				components.MessageContent(components.MessageEnd, func() {
@@ -174,7 +181,7 @@ func Actions() {
 				components.MessageFooterWith(func() {
 					ui.Text("Failed to send").Style(s.FontSize(12), s.FontWeight(400), s.TextColor(tk.Destructive))
 					components.Button("", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIconXS, Icon: retryIcon, Title: "Retry"}).Style(s.Radius(999))
-				})
+				}).Style(s.Gap(8))
 			})
 		})
 	})

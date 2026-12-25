@@ -1,3 +1,5 @@
+import { useState } from "react"
+import { BookOpenCheck, FileText, GitBranch, LoaderCircle, RotateCcw, Search } from "lucide-react"
 import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
@@ -39,19 +41,18 @@ function Sep({ children }: { children: React.ReactNode }) {
   )
 }
 
-function GitBranch() {
-  return (
-    <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="6" x2="6" y1="3" y2="15" /><circle cx="18" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M18 9a9 9 0 0 1-9 9" />
-    </svg>
-  )
+function Spinner() {
+  return <LoaderCircle aria-hidden className="size-4 shrink-0 animate-spin" />
 }
 
-function Search() {
+function LinkButtonPreview() {
+  const [message, setMessage] = useState("")
   return (
-    <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
-    </svg>
+    <div className="flex w-full max-w-sm flex-col gap-8 py-12 text-sm text-muted-foreground [&_svg]:size-4 [&_svg]:shrink-0">
+      <a href="#links-and-buttons" className="flex items-center gap-2 underline underline-offset-3 hover:text-foreground"><GitBranch aria-hidden />View the pull request</a>
+      <button type="button" className="flex items-center gap-2 text-left hover:text-foreground" onClick={() => setMessage("You clicked the revert button")}><RotateCcw aria-hidden />Revert this change</button>
+      {message && <span role="status">{message}</span>}
+    </div>
   )
 }
 
@@ -71,9 +72,9 @@ export function MarkerPage() {
         height={300}
         scroll
         preview={
-          <div className="flex w-full max-w-sm flex-col gap-8 py-12">
+          <div className="flex w-full max-w-sm flex-col gap-8 py-12 [&_svg]:size-4 [&_svg]:shrink-0">
             <Row><GitBranch />Switched to a new branch</Row>
-            <Row><span className="text-muted-foreground">◌</span>Thinking...</Row>
+            <Row><Spinner /><span className="animate-pulse">Thinking...</span></Row>
             <Sep>Conversation compacted</Sep>
             <Row><Search />Explored 4 files</Row>
           </div>
@@ -171,8 +172,8 @@ export function MarkerPage() {
         scroll
         preview={
           <div className="flex w-full max-w-sm flex-col gap-8 py-12">
-            <Row><span>◌</span>Compacting conversation</Row>
-            <Sep><span className="flex items-center gap-2">◌ Running tests</span></Sep>
+            <Row><Spinner />Compacting conversation</Row>
+            <Sep><span className="flex items-center gap-2"><Spinner />Running tests</span></Sep>
           </div>
         }
       />
@@ -189,8 +190,8 @@ export function MarkerPage() {
         scroll
         preview={
           <div className="flex w-full max-w-sm flex-col gap-8 py-12">
-            <Row>Thinking...</Row>
-            <Sep>Reading 4 files</Sep>
+            <Row><span className="animate-pulse">Thinking...</span></Row>
+            <Sep><span className="animate-pulse">Reading 4 files</span></Sep>
           </div>
         }
       />
@@ -227,10 +228,10 @@ export function MarkerPage() {
         height={280}
         scroll
         preview={
-          <div className="flex w-full max-w-sm flex-col gap-3 py-12">
+          <div className="flex w-full max-w-sm flex-col gap-3 py-12 [&_svg]:size-4 [&_svg]:shrink-0">
             <Row className="border-b border-border pb-2"><GitBranch />Switched to release-candidate</Row>
             <Row className="border-b border-border pb-2"><Search />Reviewed 8 related files</Row>
-            <Row className="border-b border-border pb-2">Opened implementation notes</Row>
+            <Row className="border-b border-border pb-2"><FileText />Opened implementation notes</Row>
           </div>
         }
       />
@@ -247,11 +248,11 @@ export function MarkerPage() {
         height={300}
         scroll
         preview={
-          <div className="flex w-full max-w-sm flex-col gap-12 py-12">
+          <div className="flex w-full max-w-sm flex-col gap-12 py-12 [&_svg]:size-4 [&_svg]:shrink-0">
             <Row><GitBranch />Switched to a new branch</Row>
             <Sep><span className="flex items-center gap-2"><Search />Explored 4 files</span></Sep>
             <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
-              <GitBranch />
+              <BookOpenCheck />
               Syncing completed
             </div>
           </div>
@@ -268,12 +269,7 @@ export function MarkerPage() {
         source={demoSrc}
         height={220}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-8 py-12">
-            <Row className="underline underline-offset-3"><GitBranch />View the pull request</Row>
-            <Row><GitBranch />Revert this change</Row>
-          </div>
-        }
+        preview={<LinkButtonPreview />}
       />
       <CodeBlock
         lang="go"

@@ -2,7 +2,14 @@ import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
+import { BadgeCheck, ChevronRight, ExternalLink, Plus, ShieldAlert } from "lucide-react"
 import demoSrc from "@catalog/item/demos.go?raw"
+import midnight from "@catalog/item/assets/midnight.png"
+import coffee from "@catalog/item/assets/coffee.png"
+import digital from "@catalog/item/assets/digital.png"
+import modelSmall from "@catalog/item/assets/model-small.jpg"
+import modelLarge from "@catalog/item/assets/model-large.jpg"
+import modelMini from "@catalog/item/assets/model-mini.jpg"
 
 const toc: TocItem[] = [
   ["installation", "Installation"],
@@ -24,14 +31,21 @@ const toc: TocItem[] = [
 
 function ItemShell({
   variant = "default",
+  size = "default",
+  href,
+  newTab,
   children,
 }: {
   variant?: "default" | "outline" | "muted"
+  size?: "default" | "sm" | "xs"
+  href?: string
+  newTab?: boolean
   children: React.ReactNode
 }) {
   const cls =
     variant === "outline" ? "border-border" : variant === "muted" ? "border-transparent bg-muted/50" : "border-transparent"
-  return <div className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2.5 text-sm ${cls}`}>{children}</div>
+  const className = `flex w-full items-center rounded-lg border text-sm ${size === "xs" ? "gap-2 px-2.5 py-2" : "gap-2.5 px-3 py-2.5"} ${cls}`
+  return href ? <a href={href} target={newTab ? "_blank" : undefined} rel={newTab ? "noopener noreferrer" : undefined} className={className}>{children}</a> : <div className={className}>{children}</div>
 }
 
 function InboxGlyph() {
@@ -73,9 +87,9 @@ export function ItemPage() {
               <button className="h-7 shrink-0 rounded-lg border border-input px-2.5 text-[0.8rem] font-medium">Action</button>
             </ItemShell>
             <ItemShell variant="outline">
-              <span className="shrink-0">✓</span>
+              <BadgeCheck className="size-5 shrink-0" />
               <span className="grow font-medium">Your profile has been verified.</span>
-              <span className="shrink-0 text-muted-foreground">›</span>
+              <ChevronRight className="size-4 shrink-0" />
             </ItemShell>
           </div>
         }
@@ -140,7 +154,7 @@ export function ItemPage() {
         id="variant-example"
         demo="item/variant"
         source={demoSrc}
-        height={330}
+        height={384}
         scroll
         preview={
           <div className="flex w-full max-w-md flex-col gap-6">
@@ -160,19 +174,19 @@ export function ItemPage() {
         id="size-example"
         demo="item/size"
         source={demoSrc}
-        height={330}
+        height={384}
         scroll
         preview={
           <div className="flex w-full max-w-md flex-col gap-6">
             <ItemShell variant="outline"><InboxGlyph /><Text title="Default Size" desc="The standard size for most use cases." /></ItemShell>
             <ItemShell variant="outline"><InboxGlyph /><Text title="Small Size" desc="A compact size for dense layouts." /></ItemShell>
-            <div className="flex w-full items-center gap-2 rounded-lg border border-border px-2.5 py-2 text-sm">
+            <ItemShell variant="outline" size="xs">
               <InboxGlyph />
               <div className="flex grow flex-col">
                 <span className="font-medium">Extra Small Size</span>
                 <span className="text-xs text-muted-foreground">The most compact size available.</span>
               </div>
-            </div>
+            </ItemShell>
           </div>
         }
       />
@@ -189,7 +203,7 @@ export function ItemPage() {
         preview={
           <div className="w-full max-w-lg">
             <ItemShell variant="outline">
-              <InboxGlyph />
+              <ShieldAlert className="size-4 shrink-0 self-start translate-y-0.5" />
               <Text title="Security Alert" desc="New login detected from unknown device." />
               <button className="h-7 shrink-0 rounded-lg border border-input px-2.5 text-[0.8rem] font-medium">Review</button>
             </ItemShell>
@@ -210,14 +224,14 @@ export function ItemPage() {
         preview={
           <div className="flex w-full max-w-lg flex-col gap-6">
             <ItemShell variant="outline">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium">ER</span>
+              <img src="https://github.com/evilrabbit.png" alt="" className="size-10 shrink-0 self-start translate-y-0.5 rounded-full" />
               <Text title="Evil Rabbit" desc="Last seen 5 months ago" />
-              <button className="flex size-8 shrink-0 items-center justify-center rounded-full border border-input">+</button>
+              <button aria-label="Invite" className="flex size-7 shrink-0 items-center justify-center rounded-full border border-input"><Plus className="size-4" /></button>
             </ItemShell>
             <ItemShell variant="outline">
               <span className="flex -space-x-2 shrink-0">
-                {["CN", "LR", "ER"].map((s) => (
-                  <span key={s} className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-medium ring-2 ring-background">{s}</span>
+                {["shadcn", "maxleiter", "evilrabbit"].map((name, i) => (
+                  <img key={name} src={`https://github.com/${name}.png`} alt={name} className={`size-8 rounded-full grayscale ring-2 ring-background ${i < 2 ? "hidden sm:block" : ""}`} />
                 ))}
               </span>
               <Text title="No Team Members" desc="Invite your team to collaborate on this project." />
@@ -240,12 +254,12 @@ export function ItemPage() {
         preview={
           <div className="flex w-full max-w-md flex-col gap-4">
             {[
-              ["Midnight City Lights", "Electric Nights", "Neon Dreams", "3:45"],
-              ["Coffee Shop Conversations", "Urban Stories", "The Morning Brew", "4:05"],
-              ["Digital Rain", "Binary Beats", "Cyber Symphony", "3:30"],
-            ].map(([title, album, artist, duration]) => (
+              ["Midnight City Lights", "Electric Nights", "Neon Dreams", "3:45", midnight],
+              ["Coffee Shop Conversations", "Urban Stories", "The Morning Brew", "4:05", coffee],
+              ["Digital Rain", "Binary Beats", "Cyber Symphony", "3:30", digital],
+            ].map(([title, album, artist, duration, image]) => (
               <ItemShell key={title} variant="outline">
-                <span className="size-10 shrink-0 rounded-sm bg-muted" />
+                <img src={image} alt={title} className="size-10 shrink-0 self-start translate-y-0.5 rounded-sm object-cover grayscale" />
                 <div className="flex grow flex-col gap-1">
                   <span className="font-medium">
                     {title} - <span className="text-muted-foreground">{album}</span>
@@ -267,17 +281,15 @@ export function ItemPage() {
         id="group-example"
         demo="item/group"
         source={demoSrc}
-        height={330}
+        height={384}
         scroll
         preview={
           <div className="flex w-full max-w-sm flex-col gap-4">
             {["shadcn", "maxleiter", "evilrabbit"].map((name) => (
               <ItemShell key={name} variant="outline">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium">
-                  {name[0].toUpperCase()}
-                </span>
+                <img src={`https://github.com/${name}.png`} alt={name} className="size-8 shrink-0 self-start translate-y-0.5 rounded-full grayscale" />
                 <Text title={name} desc={`${name}@vercel.com`} />
-                <button className="flex size-8 shrink-0 items-center justify-center rounded-full">+</button>
+                <button aria-label={`Add ${name}`} className="flex size-8 shrink-0 items-center justify-center rounded-full"><Plus className="size-4" /></button>
               </ItemShell>
             ))}
           </div>
@@ -292,17 +304,17 @@ export function ItemPage() {
         id="header-example"
         demo="item/header"
         source={demoSrc}
-        height={360}
+        height={384}
         scroll
         preview={
           <div className="grid w-full max-w-xl grid-cols-3 gap-4">
             {[
-              ["v0-1.5-sm", "Everyday tasks and UI generation."],
-              ["v0-1.5-lg", "Advanced thinking or reasoning."],
-              ["v0-2.0-mini", "Open Source model for everyone."],
-            ].map(([name, desc]) => (
+              ["v0-1.5-sm", "Everyday tasks and UI generation.", modelSmall],
+              ["v0-1.5-lg", "Advanced thinking or reasoning.", modelLarge],
+              ["v0-2.0-mini", "Open Source model for everyone.", modelMini],
+            ].map(([name, desc, photo]) => (
               <div key={name} className="flex flex-col gap-2.5 rounded-lg border border-border p-3 text-sm">
-                <div className="aspect-square w-full rounded-sm bg-muted" />
+                <img src={photo} alt={name} className="aspect-square w-full rounded-sm object-cover" />
                 <div className="flex flex-col gap-1">
                   <span className="font-medium">{name}</span>
                   <span className="text-muted-foreground">{desc}</span>
@@ -315,8 +327,9 @@ export function ItemPage() {
 
       <DocHeading id="link">Link</DocHeading>
       <p>
-        Set <code>Href</code> to render the item as a link: a pointer cursor, the muted hover wash and the url opened on
-        click.
+        Set <code>Href</code> to make the item clickable, with a pointer cursor and muted hover state.
+        The host opens the URL. In WASM, MyGo requests a new tab with <code>noopener</code>, but not{" "}
+        <code>noreferrer</code>. Native platforms defer to the system browser and do not guarantee a new tab.
       </p>
       <Example
         id="link-example"
@@ -325,13 +338,13 @@ export function ItemPage() {
         height={240}
         preview={
           <div className="flex w-full max-w-md flex-col gap-4">
-            <ItemShell>
+            <ItemShell href="#">
               <Text title="Visit our documentation" desc="Learn how to get started with our components." />
-              <span className="shrink-0 text-muted-foreground">›</span>
+              <ChevronRight className="size-4 shrink-0" />
             </ItemShell>
-            <ItemShell variant="outline">
-              <Text title="External resource" desc="Opens in a new tab with security attributes." />
-              <span className="shrink-0 text-muted-foreground">↗</span>
+            <ItemShell variant="outline" href="https://ui.shadcn.com" newTab>
+              <Text title="External resource" desc="Opened by the host platform." />
+              <ExternalLink className="size-4 shrink-0" />
             </ItemShell>
           </div>
         }
@@ -339,6 +352,9 @@ export function ItemPage() {
       <CodeBlock
         lang="go"
         code={`components.Item(components.ItemProps{Href: "/dashboard"}, func() {
+    components.ItemMediaWith(components.ItemMediaProps{Variant: components.ItemMediaIcon}, func() {
+        ui.Icon(homeIcon).Style(s.FontSize(16))
+    })
     components.ItemContent(func() {
         components.ItemTitle("Dashboard")
         components.ItemDescription("Overview of your account and activity.")
@@ -375,9 +391,9 @@ export function ItemPage() {
               <button className="h-7 shrink-0 rounded-lg border border-input px-2.5 text-[0.8rem] font-medium">إجراء</button>
             </ItemShell>
             <ItemShell variant="outline">
-              <span className="shrink-0">✓</span>
+              <BadgeCheck className="size-5 shrink-0" />
               <span className="grow font-medium">تم التحقق من ملفك الشخصي.</span>
-              <span className="shrink-0 text-muted-foreground">‹</span>
+              <ChevronRight className="size-4 shrink-0" />
             </ItemShell>
           </div>
         }

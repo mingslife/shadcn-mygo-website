@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
@@ -32,18 +33,73 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function QuestionPreview({ heading, choices }: { heading: string; choices: string[] }) {
+function QuestionPreview({ heading, choices, id }: { heading: string; choices: string[]; id: string }) {
+  const [selected, setSelected] = useState<string[]>([])
+  const [text, setText] = useState("")
+  const [step, setStep] = useState(0)
+  const [error, setError] = useState("")
+  const [message, setMessage] = useState("")
+  const [saved, setSaved] = useState<Record<number, { selected: string[]; text: string }>>({})
+  const multiple = id === "multiple" || (id === "demo" && step === 1)
+  const questions = id === "demo" ? [
+    { heading, choices },
+    { heading: "What should every progress update include?", choices: ["Progress", "Decisions", "Risks", "Next step"] },
+    { heading: "When should work begin?", choices: ["Start now", "Next development cycle", "Add it to the backlog"] },
+  ] : [{ heading, choices }]
+  const question = questions[step]
+  const hasInput = (id === "demo" && step === 0) || id === "freeform"
+  const move = (next: number, skip = false) => {
+    setSaved((current) => ({ ...current, [step]: skip ? { selected: [], text: "" } : { selected, text } }))
+    setStep(next)
+    setSelected(saved[next]?.selected ?? [])
+    setText(saved[next]?.text ?? "")
+    setError("")
+  }
   return (
     <div className="flex w-full max-w-md flex-col gap-4 text-sm">
+      {id !== "demo" && <p className="text-xs text-muted-foreground">Simplified preview; the full example requires the MyGo preview.</p>}
+      {questions.length > 1 && <p className="text-xs text-muted-foreground">Question {step + 1} of {questions.length}</p>}
       <div>
-        <p className="font-medium">{heading}</p>
-        <p className="text-muted-foreground">Choose an answer to continue.</p>
+        <p className="text-base font-medium">{question.heading}</p>
+        <p className="text-muted-foreground">{multiple ? "Select all that apply." : "Choose an answer to continue."}</p>
       </div>
-      <div className="flex flex-col gap-2">
-        {choices.map((choice) => <div key={choice} className="rounded-lg border px-3 py-2">{choice}</div>)}
+      <fieldset className="flex flex-col gap-2" aria-label={question.heading}>
+        {question.choices.map((choice) => (
+          <label key={choice} className="flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5">
+            <input type={multiple ? "checkbox" : "radio"} name={`questionnaire-${id}`} checked={selected.includes(choice)} onChange={() => {
+              setSelected(multiple ? selected.includes(choice) ? selected.filter((item) => item !== choice) : [...selected, choice] : [choice])
+              if (!multiple) setText("")
+              setError("")
+            }} />
+            {choice}
+          </label>
+        ))}
+        {hasInput && <input aria-label={id === "freeform" ? "Another refactoring approach" : "Another agent feature"} placeholder={id === "freeform" ? "Describe another approach…" : "Describe another feature…"} value={text} onChange={(event) => { setText(event.target.value); setSelected([]); setError("") }} className="h-8 rounded-lg border bg-transparent px-2.5" />}
+      </fieldset>
+      {error && <p role="alert" className="text-destructive">{error}</p>}
+      <div className="flex items-center gap-2">
+        {questions.length > 1 && <Button variant="outline" disabled={step === 0} onClick={() => move(step - 1)}>Previous</Button>}
+        <span className="flex-1" />
+        {id === "demo" && step === 1 && <Button variant="outline" onClick={() => move(step + 1, true)}>Skip</Button>}
+        <Button onClick={() => {
+          if (!selected.length && !text.trim() && !(id === "demo" && step === 1)) { setError("Please answer this question."); return }
+          if (step < questions.length - 1) move(step + 1)
+          else setMessage("Saved")
+        }}>{step < questions.length - 1 ? "Next" : id === "demo" ? "Save plan" : "Submit"}</Button>
       </div>
+      {message && <p role="status" className="text-muted-foreground">{message}</p>}
     </div>
   )
+}
+
+function DialogPreview() {
+  const [open, setOpen] = useState(false)
+  return open ? (
+    <div role="dialog" aria-modal="true" aria-label="Clarification" className="w-full max-w-md rounded-lg border bg-background p-6 shadow-lg">
+      <QuestionPreview id="dialog" heading="Which files are in scope?" choices={["Component only", "Complete feature directory", "Any related workspace file"]} />
+      <Button variant="outline" className="mt-4" onClick={() => setOpen(false)}>Cancel</Button>
+    </div>
+  ) : <Button variant="outline" onClick={() => setOpen(true)}>Open clarification</Button>
 }
 
 export function QuestionnairePage() {
@@ -56,7 +112,7 @@ export function QuestionnairePage() {
       next={{ title: "Radio Group", to: "/docs/components/radio-group" }}
     >
       <Example id="demo" demo="questionnaire/demo" source={demoSrc} height={560}
-        preview={<QuestionPreview heading="What should the agent build next?" choices={["Tool call timeline", "Approval checkpoints", "Sub-agent handoffs"]} />} />
+        preview={<QuestionPreview id="demo" heading="What should the agent build next?" choices={["Tool call timeline", "Approval checkpoints", "Sub-agent handoffs"]} />} />
 
       <DocHeading id="installation">Installation</DocHeading>
       <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
@@ -74,9 +130,9 @@ questions := []components.QuestionnaireQuestion{
         "Focused", "Complete flow",
     }},
 }
-if _, submitted := components.Questionnaire(questions, &state); submitted {
+components.Questionnaire(questions, &state, func() {
     // Use state.Answers.
-}`} />
+})`} />
 
       <DocHeading id="composition">Composition</DocHeading>
       <p>The questionnaire renders the current question and actions; the host owns persistence and dismissal.</p>
@@ -95,7 +151,7 @@ if _, submitted := components.Questionnaire(questions, &state); submitted {
           <DocHeading id={id}>{title}</DocHeading>
           <p>{description}</p>
           <Example id={`${id}-example`} demo={`questionnaire/${id}`} source={demoSrc} height={height}
-            preview={id === "dialog" ? <Button variant="outline">Open clarification</Button> : <QuestionPreview heading={heading} choices={choices} />} />
+            preview={id === "dialog" ? <DialogPreview /> : <QuestionPreview id={id} heading={heading} choices={choices} />} />
         </section>
       ))}
 

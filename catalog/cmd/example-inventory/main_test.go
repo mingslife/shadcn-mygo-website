@@ -41,6 +41,18 @@ import (
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/input"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/inputgroup"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/inputotp"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/item"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/kbd"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/label"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/marker"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/menubar"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/message"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/messagescroller"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/navigationmenu"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/pagination"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/popover"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/progress"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/questionnaire"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 )
 

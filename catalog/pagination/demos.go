@@ -4,6 +4,7 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
+	"github.com/mingslife/shadcn-mygo/theme"
 )
 
 // Demo is the docs hero: Previous, 1, 2 (active), 3, an ellipsis and Next.
@@ -51,7 +52,7 @@ var rowsPerPage = ui.NewSignal("25")
 // IconsOnly shows Previous and Next alone, beside a rows-per-page selector,
 // as a data table's footer.
 func IconsOnly() {
-	ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Justify(s.SpaceBetween), s.Gap(16)).Children(func() {
+	ui.Row().Style(s.Align(s.Center), s.Gap(16)).Children(func() {
 		ui.Row().Style(s.Align(s.Center), s.Gap(8)).Children(func() {
 			lbl := components.FieldLabel("Rows per page", false)
 			sel := components.Select(rowsPerPage, components.SelectProps{
@@ -73,30 +74,45 @@ func IconsOnly() {
 	})
 }
 
-// RTL lays the pagination out right to left, with Arabic labels and numerals.
+var rtlLanguage = ui.NewSignal("Arabic (العربية)")
+
+// RTL demonstrates pagination in Arabic, English and Hebrew.
 func RTL() {
-	components.DirectionProvider(components.DirectionRightToLeft, func() {
-		components.PaginationRoot(func() {
-			components.PaginationContent(func() {
-				components.PaginationItem(func() {
-					components.PaginationPrevious("السابق")
-				})
-				components.PaginationItem(func() {
-					components.PaginationLink("١", components.PaginationLinkProps{})
-				})
-				components.PaginationItem(func() {
-					components.PaginationLink("٢", components.PaginationLinkProps{Active: true})
-				})
-				components.PaginationItem(func() {
-					components.PaginationLink("٣", components.PaginationLinkProps{})
-				})
-				components.PaginationItem(func() {
-					components.PaginationEllipsis()
-				})
-				components.PaginationItem(func() {
-					components.PaginationNext("التالي")
-				})
+	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+		ui.Row().Direction(ui.LeftToRight).Style(s.Width(s.Fill), s.Height(64), s.NoShrink(true), s.Padding(0, 16, 0, 16), s.Align(s.Center), s.BorderColor(theme.TokensOf().Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+			components.Select(rtlLanguage, components.SelectProps{
+				Options: []string{"English", "Arabic (العربية)", "Hebrew (עברית)"},
+				Width:   144, Title: "Language",
 			})
+		})
+		ui.Dynamic(func() {
+			language := rtlLanguage.Get()
+			prev, next, numbers := "Previous", "Next", []string{"1", "2", "3"}
+			dir := components.DirectionLeftToRight
+			switch language {
+			case "Arabic (العربية)":
+				prev, next, numbers = "السابق", "التالي", []string{"١", "٢", "٣"}
+				dir = components.DirectionRightToLeft
+			case "Hebrew (עברית)":
+				prev, next = "הקודם", "הבא"
+				dir = components.DirectionRightToLeft
+			}
+			components.DirectionProvider(dir, func() {
+				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+					components.PaginationRoot(func() {
+						components.PaginationContent(func() {
+							components.PaginationItem(func() { components.PaginationPrevious(prev) })
+							for i, number := range numbers {
+								components.PaginationItem(func() {
+									components.PaginationLink(number, components.PaginationLinkProps{Active: i == 1})
+								})
+							}
+							components.PaginationItem(func() { components.PaginationEllipsis() })
+							components.PaginationItem(func() { components.PaginationNext(next) })
+						})
+					})
+				})
+			}).Style(s.Width(s.Fill), s.Grow(1))
 		})
 	})
 }

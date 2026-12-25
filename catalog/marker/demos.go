@@ -20,7 +20,7 @@ var (
 
 // stack is the docs' column: max-w-sm with the demos' vertical rhythm.
 func stack(gap float32, content func()) {
-	ui.Column().Style(s.Width(384), s.Gap(gap), s.Padding(48, 0, 48, 0)).Children(content)
+	ui.Column().Style(s.Width(s.Fill), s.MaxWidth(384), s.Gap(gap), s.Padding(48, 0, 48, 0)).Children(content)
 }
 
 func Demo() {

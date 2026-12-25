@@ -128,6 +128,86 @@ func TestDemoSendShowsScriptedPrompt(t *testing.T) {
 	}
 }
 
+func TestSendButtonRetainsBlueAcrossStates(t *testing.T) {
+	saved := demoChat
+	demoChat = newChat([]scriptMsg{{true, "Question"}, {false, "Answer"}, {true, "Next"}, {false, "Done"}}, 0)
+	defer func() {
+		components.MessageScrollerRelease(demoChat.feed)
+		demoChat = saved
+	}()
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(Demo)
+	}, float32(600), float32(700))
+	assertBlue := func(state string) ui.Rect {
+		t.Helper()
+		send, ok := tt.AccessByRole(ui.RoleButton, "Send")
+		if !ok {
+			t.Fatal("send button not found")
+		}
+		r := send.Bounds
+		img := tt.Image()
+		scale := float32(img.Bounds().Dx()) / 600
+		c := img.RGBAAt(int((r.X+r.W*0.25)*scale), int((r.Y+r.H*0.5)*scale))
+		if int(c.B) < int(c.R)+35 {
+			t.Fatalf("%s send button is not blue: %v", state, c)
+		}
+		return r
+	}
+	r := assertBlue("initial")
+	tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
+	tt.Advance(100 * time.Millisecond)
+	assertBlue("disabled while sending")
+	tt.Advance(time.Second)
+	r = assertBlue("enabled after reply")
+	tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
+	tt.Advance(time.Second)
+	assertBlue("disabled after conversation")
+}
+
+func TestOtherSendButtonsStayBlueAfterClick(t *testing.T) {
+	savedChat, savedProgress := animChat, animProgress
+	animChat = newChat(animScript, 0)
+	animProgress = map[string]*ui.Animated{}
+	defer func() {
+		components.MessageScrollerRelease(animChat.feed)
+		animChat, animProgress = savedChat, savedProgress
+	}()
+	for _, tc := range []struct {
+		name string
+		view func()
+	}{
+		{"anchoring", Anchoring},
+		{"animation", Animation},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tt := ui.NewTester(func() {
+				theme.Apply()
+				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(tc.view)
+			}, float32(600), float32(700))
+			assertBlue := func() ui.Rect {
+				t.Helper()
+				send, ok := tt.AccessByRole(ui.RoleButton, "Send Message")
+				if !ok {
+					t.Fatal("send button not found")
+				}
+				r := send.Bounds
+				img := tt.Image()
+				scale := float32(img.Bounds().Dx()) / 600
+				c := img.RGBAAt(int((r.X+r.W*0.25)*scale), int((r.Y+r.H*0.5)*scale))
+				if int(c.B) < int(c.R)+35 {
+					t.Fatalf("send button is not blue: %v", c)
+				}
+				return r
+			}
+			r := assertBlue()
+			tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
+			tt.Advance(100 * time.Millisecond)
+			assertBlue()
+		})
+	}
+}
+
 func TestDemoStreamsReply(t *testing.T) {
 	saved := demoChat
 	demoChat = newChat([]scriptMsg{{true, "Question"}, {false, "A streamed reply."}}, 0)

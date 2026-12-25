@@ -4,6 +4,7 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
+	"github.com/mingslife/shadcn-mygo/theme"
 )
 
 func svg(d string) *ui.SVG {
@@ -45,6 +46,7 @@ var (
 	tBookmarks = ui.NewSignal(false)
 	tFullURLs  = ui.NewSignal(true)
 	tProfile   = ui.NewSignal("Benoit")
+	tLanguage  = ui.NewSignal("Arabic (العربية)")
 )
 
 // lift holds the bar high in the preview so its panel opens fully below it.
@@ -232,61 +234,76 @@ func Icons() {
 }
 
 func RTL() {
-	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-		components.DirectionProvider(components.DirectionRightToLeft, func() {
-			lift(func() {
-				components.MenubarWidth(288, []components.MenubarMenu{
-					{Title: "ملف", Open: tFile, Content: func() {
-						item("علامة تبويب جديدة", components.MenubarItemProps{Shortcut: "⌘T"}, tFile)
-						item("نافذة جديدة", components.MenubarItemProps{Shortcut: "⌘N"}, tFile)
-						components.MenubarItem("نافذة التصفح المتخفي الجديدة", components.MenubarItemProps{Disabled: true})
-						components.MenubarSeparator()
-						components.MenubarSubMenu("مشاركة", tShare, func() {
-							item("رابط البريد الإلكتروني", components.MenubarItemProps{}, tFile, tShare)
-							item("الرسائل", components.MenubarItemProps{}, tFile, tShare)
-							item("الملاحظات", components.MenubarItemProps{}, tFile, tShare)
-						})
-						components.MenubarSeparator()
-						item("طباعة...", components.MenubarItemProps{Shortcut: "⌘P"}, tFile)
-					}},
-					{Title: "تعديل", Open: tEdit, Content: func() {
-						item("تراجع", components.MenubarItemProps{Shortcut: "⌘Z"}, tEdit)
-						item("إعادة", components.MenubarItemProps{Shortcut: "⇧⌘Z"}, tEdit)
-						components.MenubarSeparator()
-						components.MenubarSubMenu("بحث", tFind, func() {
-							item("البحث على الويب", components.MenubarItemProps{}, tEdit, tFind)
-							components.MenubarSeparator()
-							item("بحث...", components.MenubarItemProps{}, tEdit, tFind)
-							item("البحث التالي", components.MenubarItemProps{}, tEdit, tFind)
-							item("البحث السابق", components.MenubarItemProps{}, tEdit, tFind)
-						})
-						components.MenubarSeparator()
-						item("قص", components.MenubarItemProps{}, tEdit)
-						item("نسخ", components.MenubarItemProps{}, tEdit)
-						item("لصق", components.MenubarItemProps{}, tEdit)
-					}},
-					{Title: "عرض", Open: tView, Width: 200, Content: func() {
-						checkItem("شريط الإشارات المرجعية", tBookmarks)
-						checkItem("عناوين URL الكاملة", tFullURLs)
-						components.MenubarSeparator()
-						item("إعادة تحميل", components.MenubarItemProps{Shortcut: "⌘R", Inset: true}, tView)
-						components.MenubarItem("إعادة تحميل قسري", components.MenubarItemProps{Shortcut: "⇧⌘R", Disabled: true, Inset: true})
-						components.MenubarSeparator()
-						item("تبديل وضع ملء الشاشة", components.MenubarItemProps{Inset: true}, tView)
-						components.MenubarSeparator()
-						item("إخفاء الشريط الجانبي", components.MenubarItemProps{Inset: true}, tView)
-					}},
-					{Title: "الملفات الشخصية", Open: tProfiles, Content: func() {
-						for _, p := range []string{"Andy", "Benoit", "Luis"} {
-							radioItem(p, tProfile, p, tProfiles)
-						}
-						components.MenubarSeparator()
-						item("تعديل...", components.MenubarItemProps{Inset: true}, tProfiles)
-						components.MenubarSeparator()
-						item("إضافة ملف شخصي...", components.MenubarItemProps{Inset: true}, tProfiles)
-					}},
-				})
+	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+		tk := theme.TokensOf()
+		ui.Row().Direction(ui.LeftToRight).Style(s.Width(s.Fill), s.Height(64), s.NoShrink(true), s.Padding(0, 16, 0, 16), s.Align(s.Center), s.BorderColor(tk.Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+			components.Select(tLanguage, components.SelectProps{
+				Options: []string{"English", "Arabic (العربية)", "Hebrew (עברית)"},
+				Width:   144, Title: "Language",
 			})
+		})
+		ui.Dynamic(func() {
+			language := tLanguage.Get()
+			text := rtlTranslations[language]
+			dir := components.DirectionRightToLeft
+			if language == "English" {
+				dir = components.DirectionLeftToRight
+			}
+			components.DirectionProvider(dir, func() {
+				lift(func() {
+					components.MenubarWidth(288, []components.MenubarMenu{
+						{Title: text["file"], Open: tFile, Content: func() {
+							item(text["newTab"], components.MenubarItemProps{Shortcut: "⌘T"}, tFile)
+							item(text["newWindow"], components.MenubarItemProps{Shortcut: "⌘N"}, tFile)
+							components.MenubarItem(text["incognito"], components.MenubarItemProps{Disabled: true})
+							components.MenubarSeparator()
+							components.MenubarSubMenu(text["share"], tShare, func() {
+								item(text["email"], components.MenubarItemProps{}, tFile, tShare)
+								item(text["messages"], components.MenubarItemProps{}, tFile, tShare)
+								item(text["notes"], components.MenubarItemProps{}, tFile, tShare)
+							})
+							components.MenubarSeparator()
+							item(text["print"], components.MenubarItemProps{Shortcut: "⌘P"}, tFile)
+						}},
+						{Title: text["edit"], Open: tEdit, Content: func() {
+							item(text["undo"], components.MenubarItemProps{Shortcut: "⌘Z"}, tEdit)
+							item(text["redo"], components.MenubarItemProps{Shortcut: "⇧⌘Z"}, tEdit)
+							components.MenubarSeparator()
+							components.MenubarSubMenu(text["find"], tFind, func() {
+								item(text["search"], components.MenubarItemProps{}, tEdit, tFind)
+								components.MenubarSeparator()
+								item(text["findItem"], components.MenubarItemProps{}, tEdit, tFind)
+								item(text["next"], components.MenubarItemProps{}, tEdit, tFind)
+								item(text["previous"], components.MenubarItemProps{}, tEdit, tFind)
+							})
+							components.MenubarSeparator()
+							item(text["cut"], components.MenubarItemProps{}, tEdit)
+							item(text["copy"], components.MenubarItemProps{}, tEdit)
+							item(text["paste"], components.MenubarItemProps{}, tEdit)
+						}},
+						{Title: text["view"], Open: tView, Width: 200, Content: func() {
+							checkItem(text["bookmarks"], tBookmarks)
+							checkItem(text["urls"], tFullURLs)
+							components.MenubarSeparator()
+							item(text["reload"], components.MenubarItemProps{Shortcut: "⌘R", Inset: true}, tView)
+							components.MenubarItem(text["force"], components.MenubarItemProps{Shortcut: "⇧⌘R", Disabled: true, Inset: true})
+							components.MenubarSeparator()
+							item(text["fullscreen"], components.MenubarItemProps{Inset: true}, tView)
+							components.MenubarSeparator()
+							item(text["sidebar"], components.MenubarItemProps{Inset: true}, tView)
+						}},
+						{Title: text["profiles"], Open: tProfiles, Content: func() {
+							for _, p := range []string{"Andy", "Benoit", "Luis"} {
+								radioItem(p, tProfile, p, tProfiles)
+							}
+							components.MenubarSeparator()
+							item(text["editProfile"], components.MenubarItemProps{Inset: true}, tProfiles)
+							components.MenubarSeparator()
+							item(text["addProfile"], components.MenubarItemProps{Inset: true}, tProfiles)
+						}},
+					})
+				})
+			}).Style(s.Width(s.Fill), s.Grow(1))
 		})
 	})
 }

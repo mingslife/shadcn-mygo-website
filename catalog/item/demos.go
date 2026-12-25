@@ -3,7 +3,6 @@ package item
 import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	"github.com/mingslife/shadcn-mygo-website/catalog/attachment"
 	"github.com/mingslife/shadcn-mygo-website/catalog/avatar"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -11,6 +10,17 @@ import (
 
 func svg(d string) *ui.SVG {
 	return ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">` + d + `</svg>`))
+}
+
+func previewWidth(max float32) float32 {
+	width := float32(ui.Current().Size().Get().Width) - 40
+	if width < 0 {
+		return 0
+	}
+	if width < max {
+		return width
+	}
+	return max
 }
 
 var (
@@ -38,7 +48,7 @@ var people = []struct {
 // link item.
 func Demo() {
 	tk := theme.TokensOf()
-	ui.Column().Style(s.Width(448), s.Gap(24)).Children(func() {
+	ui.Column().Style(s.Width(previewWidth(448)), s.Gap(24)).Children(func() {
 		components.Item(components.ItemProps{Variant: components.ItemOutline}, func() {
 			components.ItemContent(func() {
 				components.ItemTitle("Basic Item")
@@ -76,7 +86,7 @@ func variantItem(v components.ItemVariant, title, desc string) {
 }
 
 func Variant() {
-	ui.Column().Style(s.Width(448), s.Gap(24)).Children(func() {
+	ui.Column().Style(s.Width(previewWidth(448)), s.Gap(24)).Children(func() {
 		variantItem(components.ItemDefault, "Default Variant", "Transparent background with no border.")
 		variantItem(components.ItemOutline, "Outline Variant", "Outlined style with a visible border.")
 		variantItem(components.ItemMuted, "Muted Variant", "Muted background for secondary content.")
@@ -84,7 +94,7 @@ func Variant() {
 }
 
 func Size() {
-	ui.Column().Style(s.Width(448), s.Gap(24)).Children(func() {
+	ui.Column().Style(s.Width(previewWidth(448)), s.Gap(24)).Children(func() {
 		for _, it := range []struct {
 			size        components.ItemSize
 			title, desc string
@@ -107,7 +117,7 @@ func Size() {
 }
 
 func Icon() {
-	ui.Column().Style(s.Width(512)).Children(func() {
+	ui.Column().Style(s.Width(previewWidth(512))).Children(func() {
 		components.Item(components.ItemProps{Variant: components.ItemOutline}, func() {
 			components.ItemMediaWith(components.ItemMediaProps{Variant: components.ItemMediaIcon}, func() {
 				ui.Icon(shieldAlert).Style(s.FontSize(16), s.TextColor(theme.TokensOf().Foreground))
@@ -125,7 +135,7 @@ func Icon() {
 
 func Avatar() {
 	portraits := avatar.TeamPortraits()
-	ui.Column().Style(s.Width(512), s.Gap(24)).Children(func() {
+	ui.Column().Style(s.Width(previewWidth(512)), s.Gap(24)).Children(func() {
 		components.Item(components.ItemProps{Variant: components.ItemOutline}, func() {
 			components.ItemMedia(func() {
 				components.Avatar(components.AvatarProps{Size: components.AvatarLarge, Image: portraits[2], Fallback: "ER"})
@@ -145,7 +155,10 @@ func Avatar() {
 			components.ItemMedia(func() {
 				components.AvatarGroup(func() {
 					for i, p := range portraits {
-						components.Avatar(components.AvatarProps{Image: p, Fallback: people[i].initials, Ring: true})
+						if i < 2 && ui.Current().Size().Get().Width < 640 {
+							continue
+						}
+						components.Avatar(components.AvatarProps{Image: p, Fallback: []string{"CN", "LR", "ER"}[i], Ring: true})
 					}
 				})
 			})
@@ -162,7 +175,7 @@ func Avatar() {
 
 func Image() {
 	tk := theme.TokensOf()
-	photos := attachment.Photos()
+	photos := musicImages()
 	music := []struct {
 		title, artist, album, duration string
 	}{
@@ -170,7 +183,7 @@ func Image() {
 		{"Coffee Shop Conversations", "The Morning Brew", "Urban Stories", "4:05"},
 		{"Digital Rain", "Cyber Symphony", "Binary Beats", "3:30"},
 	}
-	ui.Column().Style(s.Width(448)).Children(func() {
+	ui.Column().Style(s.Width(previewWidth(448))).Children(func() {
 		components.ItemGroup(components.ItemSizeDefault, func() {
 			for i, song := range music {
 				components.Item(components.ItemProps{Variant: components.ItemOutline, Href: "#"}, func() {
@@ -195,7 +208,7 @@ func Image() {
 
 func Group() {
 	portraits := avatar.TeamPortraits()
-	ui.Column().Style(s.Width(384)).Children(func() {
+	ui.Column().Style(s.Width(previewWidth(384))).Children(func() {
 		components.ItemGroup(components.ItemSizeDefault, func() {
 			for i, person := range people {
 				components.Item(components.ItemProps{Variant: components.ItemOutline}, func() {
@@ -219,15 +232,15 @@ func Group() {
 }
 
 func Header() {
-	photos := attachment.Photos()
+	photos := modelImages()
 	models := []struct{ name, desc string }{
 		{"v0-1.5-sm", "Everyday tasks and UI generation."},
 		{"v0-1.5-lg", "Advanced thinking or reasoning."},
 		{"v0-2.0-mini", "Open Source model for everyone."},
 	}
-	ui.Row().Style(s.Width(576), s.Gap(16)).Children(func() {
+	ui.Row().Style(s.Width(previewWidth(576)), s.Gap(16)).Children(func() {
 		for i, m := range models {
-			ui.Column().Style(s.Grow(1)).Children(func() {
+			ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0)).Children(func() {
 				components.Item(components.ItemProps{Variant: components.ItemOutline, Group: components.ItemColumn}, func() {
 					components.ItemHeader(func() {
 						ui.Box().Style(s.Width(s.Fill), s.AspectRatio(1), s.Radius(4), s.Overflow(s.Clip)).Children(func() {
@@ -246,7 +259,7 @@ func Header() {
 
 func Link() {
 	tk := theme.TokensOf()
-	ui.Column().Style(s.Width(448), s.Gap(16)).Children(func() {
+	ui.Column().Style(s.Width(previewWidth(448)), s.Gap(16)).Children(func() {
 		components.Item(components.ItemProps{Href: "#"}, func() {
 			components.ItemContent(func() {
 				components.ItemTitle("Visit our documentation")
@@ -259,7 +272,7 @@ func Link() {
 		components.Item(components.ItemProps{Variant: components.ItemOutline, Href: "https://ui.shadcn.com"}, func() {
 			components.ItemContent(func() {
 				components.ItemTitle("External resource")
-				components.ItemDescription("Opens in a new tab with security attributes.")
+				components.ItemDescription("Opened by the host platform.")
 			})
 			components.ItemActions(func() {
 				ui.Icon(externalLink).Style(s.FontSize(16), s.TextColor(tk.Foreground))
@@ -304,7 +317,7 @@ func RTL() {
 	tk := theme.TokensOf()
 	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 		components.DirectionProvider(components.DirectionRightToLeft, func() {
-			ui.Column().Style(s.Width(448), s.Gap(24)).Children(func() {
+			ui.Column().Style(s.Width(previewWidth(448)), s.Gap(24)).Children(func() {
 				components.Item(components.ItemProps{Variant: components.ItemOutline}, func() {
 					components.ItemContent(func() {
 						components.ItemTitle("عنصر أساسي")

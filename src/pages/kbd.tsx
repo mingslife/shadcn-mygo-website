@@ -2,6 +2,7 @@ import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
+import { Search } from "lucide-react"
 import demoSrc from "@catalog/kbd/demos.go?raw"
 
 const toc: TocItem[] = [
@@ -119,8 +120,8 @@ components.KbdGroup
         source={demoSrc}
         height={140}
         preview={
-          <button className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-input px-2.5 text-sm font-medium">
-            Accept <Cap>⏎</Cap>
+          <button className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-input px-2.5 pe-2 text-sm font-medium">
+            Accept <span className="translate-x-0.5"><Cap>⏎</Cap></span>
           </button>
         }
       />
@@ -145,7 +146,7 @@ components.KbdGroup
 
       <DocHeading id="input-group">Input Group</DocHeading>
       <p>
-        Use <code>Kbd</code> inside an <code>InputGroup</code> addon to display a keyboard key inside an input group.
+        Use <code>Kbd</code> inside an <code>InputGroupAddon</code> to display a keyboard key inside an input group.
       </p>
       <Example
         id="input-group-example"
@@ -154,7 +155,7 @@ components.KbdGroup
         height={150}
         preview={
           <div className="flex h-8 w-full max-w-xs items-center rounded-lg border border-input text-sm">
-            <span className="ps-2.5 text-muted-foreground">⌕</span>
+            <Search className="ms-2.5 size-4 shrink-0 text-muted-foreground" />
             <input placeholder="Search..." className="min-w-0 grow bg-transparent px-1.5 outline-none placeholder:text-muted-foreground" />
             <span className="flex items-center gap-1 pe-2.5">
               <Cap>⌘</Cap>

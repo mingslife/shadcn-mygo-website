@@ -4,15 +4,6 @@ import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
 import demoSrc from "@catalog/messagescroller/demos.go?raw"
 
-function exampleSource(name: string) {
-  const start = demoSrc.indexOf(`func ${name}(`)
-  if (start < 0) return demoSrc
-  const rest = demoSrc.slice(start + 1)
-  const next = rest.search(/\n(?:func |var |type |\/\/ ----)/)
-  const end = next < 0 ? undefined : start + 1 + next
-  return `// Excerpt from catalog/messagescroller/demos.go; shared helpers are omitted.\n${demoSrc.slice(start, end).trim()}`
-}
-
 const toc: TocItem[] = [
   ["what-makes", "What Makes a Great Streaming Chat Experience"],
   ["message-scroller", "MessageScroller"],
@@ -45,9 +36,8 @@ function Card({ title, desc }: { title: string; desc: string }) {
         <span className="text-base font-medium">{title}</span>
         <span className="text-sm text-muted-foreground">{desc}</span>
       </div>
-      <div className="flex grow flex-col gap-8 p-5 text-sm">
-        <div className="self-end max-w-[80%] rounded-2xl bg-muted px-3 py-2">A user turn.</div>
-        <div className="self-start w-full">The reply streams in below it.</div>
+      <div className="flex grow items-center justify-center p-5 text-center text-sm text-muted-foreground">
+        The interactive preview requires the MyGo WASM build.
       </div>
     </div>
   )
@@ -65,13 +55,11 @@ export function MessageScrollerPage() {
       <Example
         id="demo"
         demo="message-scroller/demo"
-        source={exampleSource("Demo")}
+        source={demoSrc}
         height={680}
         scroll
         preview={<Card title="New Chat" desc="How can I help you today?" />}
       />
-      <p>Each example shows an excerpt; shared helpers are in <code>catalog/messagescroller/demos.go</code>.</p>
-
       <DocHeading id="what-makes">What Makes a Great Streaming Chat Experience</DocHeading>
       <p>
         Building a chat interface used to be simple. You create an inverted list with an input. Type a message, it appends
@@ -120,6 +108,7 @@ export function MessageScrollerPage() {
 
       <DocHeading id="usage">Usage</DocHeading>
       <CodeBlock lang="go" code={`import (
+    s "github.com/egoist/mygo/style"
     "github.com/egoist/mygo/ui"
     "github.com/mingslife/shadcn-mygo/components"
 )`} />
@@ -180,7 +169,7 @@ components.MessageScrollerWith(feed, components.MessageScrollerProps{
       <Example
         id="anchoring-example"
         demo="message-scroller/anchoring"
-        source={exampleSource("Anchoring")}
+        source={demoSrc}
         height={680}
         scroll
         preview={<Card title="Anchoring Turns" desc="Choose which role settles near the top edge." />}
@@ -194,7 +183,7 @@ components.MessageScrollerWith(feed, components.MessageScrollerProps{
       <Example
         id="group-chat-example"
         demo="message-scroller/group-chat"
-        source={exampleSource("GroupChat")}
+        source={demoSrc}
         height={680}
         scroll
         preview={<Card title="Group Chat" desc="A group chat with several participants and an assistant." />}
@@ -209,7 +198,7 @@ components.MessageScrollerWith(feed, components.MessageScrollerProps{
       <Example
         id="previous-context-example"
         demo="message-scroller/previous-context"
-        source={exampleSource("PreviousContext")}
+        source={demoSrc}
         height={680}
         scroll
         preview={<Card title="Keeping Context Visible" desc="New turns keep part of the previous reply in view." />}
@@ -224,7 +213,7 @@ components.MessageScrollerWith(feed, components.MessageScrollerProps{
       <Example
         id="streaming-example"
         demo="message-scroller/streaming"
-        source={exampleSource("Streaming")}
+        source={demoSrc}
         height={680}
         scroll
         preview={<Card title="Streaming Messages" desc="Auto-scroll follows the live edge of the conversation." />}
@@ -240,7 +229,7 @@ components.MessageScrollerWith(feed, components.MessageScrollerProps{
       <Example
         id="opening-position-example"
         demo="message-scroller/opening-position"
-        source={exampleSource("OpeningPosition")}
+        source={demoSrc}
         height={680}
         scroll
         preview={<Card title="Opening Position" desc="Choose where a saved transcript opens." />}
@@ -261,7 +250,7 @@ components.MessageScrollerWith(feed, components.MessageScrollerProps{
       <Example
         id="load-history-example"
         demo="message-scroller/load-history"
-        source={exampleSource("LoadHistory")}
+        source={demoSrc}
         height={680}
         scroll
         preview={<Card title="Load History" desc="Prepended messages keep your place." />}
@@ -275,7 +264,7 @@ components.MessageScrollerWith(feed, components.MessageScrollerProps{
       <Example
         id="animation-example"
         demo="message-scroller/animation"
-        source={exampleSource("Animation")}
+        source={demoSrc}
         height={680}
         scroll
         preview={<Card title="Animation" desc="Choose how user messages are animated." />}
@@ -285,7 +274,8 @@ components.MessageScrollerWith(feed, components.MessageScrollerProps{
       <p>
         Search results, permalinks, and toolbar buttons drive the transcript through the scroll state:{" "}
         <code>MessageScrollerToMessage</code>, <code>MessageScrollerToEnd</code>, <code>MessageScrollerToStart</code>.
-        <code>MessageScrollerToMessage</code> returns false if the feed or target has not been measured.
+        <code>MessageScrollerToMessage</code> returns false if the feed or target is not registered. A true result
+        queues the jump; it does not guarantee that the target has been measured or is already visible.
       </p>
       <CodeBlock
         lang="go"
@@ -296,7 +286,7 @@ components.MessageScrollerToStart(feed)`}
       <Example
         id="commands-example"
         demo="message-scroller/commands"
-        source={exampleSource("Commands")}
+        source={demoSrc}
         height={680}
         scroll
         preview={<Card title="Commands" desc="Drive the transcript from outside." />}
@@ -310,7 +300,7 @@ components.MessageScrollerToStart(feed)`}
       <Example
         id="visibility-example"
         demo="message-scroller/visibility"
-        source={exampleSource("Visibility")}
+        source={demoSrc}
         height={680}
         scroll
         preview={<Card title="Transcript Outline" desc="Track the current anchored turn." />}
@@ -324,7 +314,7 @@ components.MessageScrollerToStart(feed)`}
       <Example
         id="scrollable-example"
         demo="message-scroller/scrollable"
-        source={exampleSource("Scrollable")}
+        source={demoSrc}
         height={680}
         scroll
         preview={<Card title="Scroll Status" desc="Where the reader can go scroll to." />}
@@ -369,7 +359,7 @@ components.MessageScrollerToStart(feed)`}
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>MessageScroller / MessageScrollerWith</h3>
       <p>
-        <code>MessageScroller(s *ui.ScrollState, count int, content func()) ui.Element</code> is{" "}
+        <code>MessageScroller(s *ui.ScrollState, count *ui.Signal[int], content func()) ui.Element</code> is{" "}
         <code>MessageScrollerWith</code> with follow-output and prepend preservation on.
       </p>
       <p>
@@ -378,7 +368,7 @@ components.MessageScrollerToStart(feed)`}
       </p>
       <ApiTable
         rows={[
-          ["Count", "int", "0"],
+          ["Count", "*ui.Signal[int]", "nil"],
           ["Default", "MessageScrollerPosition", "MessageScrollerEnd"],
           ["Peek", "float32", "64 when ≤ 0"],
           ["AutoScroll", "bool", "false"],
@@ -420,7 +410,7 @@ components.MessageScrollerToStart(feed)`}
           </tr></thead>
           <tbody className="text-xs">
             {[
-              ["MessageScrollerToMessage(s, id)", "bool", "Jump to a measured row"],
+              ["MessageScrollerToMessage(s, id)", "bool", "Queue a jump to a registered row"],
               ["MessageScrollerToEnd(s)", "—", "Scroll to the end"],
               ["MessageScrollerToStart(s)", "—", "Scroll to the start"],
               ["MessageScrollerRelease(s)", "—", "Discard cached measurements"],

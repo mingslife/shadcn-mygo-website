@@ -45,16 +45,12 @@ func Group() {
 }
 
 func Button() {
-	tk := theme.TokensOf()
-	// An outline button with a key cap at its end, as <Button>Accept <Kbd>⏎</Kbd>.
-	btn := ui.Row().Style(
-		s.Height(32), s.Align(s.Center), s.Justify(s.Center), s.Gap(6), s.Padding(0, 10, 0, 10),
-		s.Radius(tk.Radius-2), s.BorderWidth(1), s.BorderColor(tk.Border), s.Cursor(s.CursorPointer), s.NoShrink(true),
-		s.Hover(s.Background(theme.Over(tk.Background, tk.Muted.Alpha(0.5)))),
-	).Focusable()
+	btn := ui.ButtonBase().Label("Accept")
+	components.StyleButton(btn, "", components.ButtonProps{Variant: components.ButtonOutline}).
+		Style(s.PaddingEnd(8))
 	btn.Children(func() {
-		ui.Text("Accept").Style(s.FontSize(14), s.FontWeight(500), s.TextColor(tk.Foreground))
-		components.Kbd("⏎")
+		ui.Text("Accept").Style(s.SingleLine(true))
+		components.Kbd("⏎").Style(s.Translate(2, 0))
 	})
 }
 

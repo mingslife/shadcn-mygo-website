@@ -222,6 +222,14 @@ func emptyState(title, desc string) {
 	}).Style(style.Height(style.Fill), style.Padding(48))
 }
 
+// Dynamic chat rows rebuild after With's initial scope has ended. Reapply the
+// chat theme when building the send button so every state retains its color.
+func sendButton(size components.ButtonSize, title string, disabled bool, onSend func()) {
+	chattheme.With(func() {
+		components.Button("", components.ButtonProps{Size: size, Icon: arrowUp, Title: title, Disabled: disabled}).Style(style.Radius(999)).OnClick(onSend)
+	})
+}
+
 // composer is the read-only prompt preview + send row, as the docs' InputGroup
 // footer: a preview of the next scripted message and a block-end addon.
 func composer(next string, busy, canSend bool, onSend func(), extra func()) {
@@ -252,7 +260,7 @@ func composer(next string, busy, canSend bool, onSend func(), extra func()) {
 				extra()
 			}
 			ui.Row().Style(style.Grow(1), style.Justify(style.End)).Children(func() {
-				components.Button("", components.ButtonProps{Size: components.ButtonSizeIconSM, Icon: arrowUp, Title: "Send", Disabled: !canSend || busy}).Style(style.Radius(999)).OnClick(onSend)
+				sendButton(components.ButtonSizeIconSM, "Send", !canSend || busy, onSend)
 			})
 		})
 	})
@@ -399,11 +407,11 @@ func (st *chatState) tick() {
 
 var scrollScript = []scriptMsg{
 	{true, "I'm building a chat for our app and the scroll behavior is driving me nuts. Every time the AI streams a reply, the whole thread jumps around."},
-	{false, "That's the classic streaming scroll problem. Wrap your message list in `MessageScroller` and turn on `autoScroll` — the viewport pins to the bottom as tokens arrive, so users always see the latest text land in place.\n\nThe important part: it only auto-scrolls while the reader is already at the bottom. The moment they scroll up to read something earlier, auto-scroll backs off and their position is preserved. You get smooth streaming without fighting the user's intent."},
+	{false, "That's the classic streaming scroll problem. Wrap your message list in `MessageScrollerWith` and set `AutoScroll` — the viewport follows tokens while the reader is at the live edge.\n\nThe important part: when the reader scrolls up to read something earlier, auto-scroll backs off and their position is preserved."},
 	{true, "Okay, but when someone sends a new message the view still feels jarring — like the whole conversation reloads from the top."},
-	{false, "MessageScrollerItem fixes that with turn anchoring. Set `scrollAnchor` on the turn that should settle near the top instead of blindly snapping to the document bottom.\n\nIt also leaves a small peek of the previous exchange visible above the anchor, so context isn't lost. The reply starts in view without that disorienting jump you get from a plain overflow container."},
+	{false, "MessageScrollerItem fixes that with turn anchoring. Set its anchor argument to true for the turn that should settle near the top instead of blindly snapping to the document bottom.\n\nIt also leaves a small peek of the previous exchange visible above the anchor, so context isn't lost. The reply starts in view without that disorienting jump you get from a plain overflow container."},
 	{true, "And if they've scrolled up to re-read an older answer? I don't want to yank them back down."},
-	{false, "You won't. Auto-scroll only runs when the viewport is already pinned to the bottom, so scrolling up is a deliberate opt-out — their place in the thread stays put even as new tokens keep arriving below.\n\nWhen there is content they haven't seen yet, `MessageScrollerButton` appears at the bottom of the viewport. One tap jumps them back to the newest message and re-engages auto-scroll. Same pattern as Slack or iMessage: quiet when you're caught up, helpful when you're not."},
+	{false, "You won't. Auto-scroll only runs when the viewport is already pinned to the bottom, so scrolling up is a deliberate opt-out — their place in the thread stays put even as new tokens keep arriving below.\n\nWhen there is content below, the built-in jump-to-end button appears. One tap returns to the newest message and re-engages auto-scroll when enabled."},
 	{true, "Last one — does this work with assistive tech?"},
 	{false, "The MyGo jump-to-end control has an accessible label. Platform accessibility support depends on the MyGo runtime and host.\n\nThe web component also provides a labelled scroll region and live-region announcements; those browser-specific semantics should not be assumed for this native preview."},
 }
@@ -551,7 +559,7 @@ func Anchoring() {
 								})
 							})
 							ui.Row().Style(style.Grow(1), style.Justify(style.End)).Children(func() {
-								components.Button("", components.ButtonProps{Size: components.ButtonSizeIcon, Icon: arrowUp, Title: "Send Message", Disabled: anchorIdx >= len(anchorScript)}).Style(style.Radius(999)).OnClick(func() {
+								sendButton(components.ButtonSizeIcon, "Send Message", anchorIdx >= len(anchorScript), func() {
 									m := anchorScript[anchorIdx]
 									anchorIdx++
 									anchorSeq++
@@ -651,7 +659,7 @@ func GroupChat() {
 						})
 					})
 				}, true)
-			caption("When a user joins, a marker is created. scrollAnchor on the marker marks it as the next turn")
+			caption("When a user joins, a marker is created and marked as the next turn.")
 		})
 	})
 }
@@ -700,7 +708,7 @@ func PreviousContext() {
 						})
 					})
 				}, false)
-			caption("Adjust the slider and send. Observe the previous message peak")
+			caption("Adjust the slider and send. Observe the previous message peek.")
 		})
 	})
 }
@@ -729,7 +737,7 @@ func Streaming() {
 						composer(streamChat.nextText(), streamChat.busy(), streamChat.canSend(), func() { streamChat.send(ui.Current().Now()) }, nil)
 					})
 				}, false)
-			caption("Streaming is simulated. `autoScroll` is enabled.")
+			caption("Streaming is simulated. AutoScroll is enabled.")
 		})
 	})
 }
@@ -793,7 +801,7 @@ func OpeningPosition() {
 						positionTabs(openPos)
 					})
 				}, true)
-			caption("Toggle the defaultScrollPosition to see where the transcript starts when you open the thread")
+			caption("Choose an opening position to see where the transcript starts.")
 		})
 	})
 }
@@ -903,7 +911,7 @@ var animScript = []scriptMsg{
 	{true, "What makes the animation feel more like iMessage?"},
 	{false, "Use a quick spring from the trailing edge: a little scale, a small upward move, and no layout animation.\n\nThe bubble feels tactile, but the measured row stays predictable, so anchoring and auto-scroll do not have to fight a changing layout."},
 	{true, "Can I switch between presets while testing the same thread?"},
-	{false, "Yes. Keep the conversation in place while you change the preset, then send the next message to compare the new entrance against the same context.\n\nThat makes it easier to judge the difference between a subtle fade, a snappy pop, and a more dramatic 3D tilt without rebuilding the scenario each time."},
+	{false, "Yes. Keep the conversation in place while you change the preset, then send the next message to compare the new entrance against the same context.\n\nThat makes it easier to compare a subtle fade, a snappy pop, and a slide without rebuilding the scenario each time."},
 }
 
 var (
@@ -1009,7 +1017,7 @@ func Animation() {
 						_ = animChat.rev.Get()
 						animationSelect(animChat.preset)
 						ui.Row().Style(style.Grow(1), style.Justify(style.End)).Children(func() {
-							components.Button("", components.ButtonProps{Size: components.ButtonSizeIcon, Icon: arrowUp, Title: "Send Message", Disabled: !animChat.canSend()}).Style(style.Radius(999)).OnClick(func() {
+							sendButton(components.ButtonSizeIcon, "Send Message", !animChat.canSend(), func() {
 								animChat.send(ui.Current().Now())
 							})
 						})

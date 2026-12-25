@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
@@ -28,11 +29,34 @@ function Bar({ titles }: { titles: string[] }) {
   )
 }
 
+function RTLPreview() {
+  const [language, setLanguage] = useState<"en" | "ar" | "he">("ar")
+  const titles = {
+    en: ["File", "Edit", "View", "Profiles"],
+    ar: ["ملف", "تعديل", "عرض", "الملفات الشخصية"],
+    he: ["קובץ", "ערוך", "תצוגה", "פרופילים"],
+  }[language]
+  return (
+    <div className="absolute inset-5 flex flex-col">
+      <div className="flex h-16 shrink-0 items-center border-b px-4">
+        <select aria-label="Language" value={language} onChange={(event) => setLanguage(event.target.value as "en" | "ar" | "he")} className="h-8 w-36 rounded-lg border bg-background px-2 text-sm">
+          <option value="en">English</option>
+          <option value="ar">Arabic (العربية)</option>
+          <option value="he">Hebrew (עברית)</option>
+        </select>
+      </div>
+      <div className="flex flex-1 items-center justify-center pb-[240px]" dir={language === "en" ? "ltr" : "rtl"}>
+        <Bar titles={titles} />
+      </div>
+    </div>
+  )
+}
+
 export function MenubarPage() {
   return (
     <DocsPage
       title="Menubar"
-      description="A persistent menu bar with a set of menus, one open at a time."
+      description="A visually persistent menu common in desktop applications that provides quick access to a consistent set of commands."
       toc={toc}
       prev={{ title: "Marker", to: "/docs/components/marker" }}
       next={{ title: "Message", to: "/docs/components/message" }}
@@ -50,22 +74,34 @@ export function MenubarPage() {
       <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
 
       <DocHeading id="usage">Usage</DocHeading>
-      <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
+      <CodeBlock lang="go" code={`import (
+    "github.com/egoist/mygo/ui"
+    "github.com/mingslife/shadcn-mygo/components"
+)`} />
       <CodeBlock
         lang="go"
-        code={`file, edit := ui.NewSignal(false), ui.NewSignal(false)
-components.Menubar([]components.MenubarMenu{
-    {Title: "File", Open: file, Content: func() {
-        components.MenubarItem("New Tab", components.MenubarItemProps{Shortcut: "⌘T"})
-        components.MenubarItem("New Window", components.MenubarItemProps{Shortcut: "⌘N"})
-        components.MenubarSeparator()
-        components.MenubarItem("Share", components.MenubarItemProps{})
-        components.MenubarItem("Print", components.MenubarItemProps{Shortcut: "⌘P"})
-    }},
-    {Title: "Edit", Open: edit, Content: func() {
-        components.MenubarItem("Undo", components.MenubarItemProps{Shortcut: "⌘Z"})
-    }},
-})`}
+        code={`// Keep signals outside the render function so menu state persists.
+var file, edit = ui.NewSignal(false), ui.NewSignal(false)
+
+func ExampleMenubar() {
+    components.Menubar([]components.MenubarMenu{
+        {Title: "File", Open: file, Content: func() {
+            components.MenubarItem("New Tab", components.MenubarItemProps{Shortcut: "⌘T"}).
+                OnClick(func() { file.Set(false) })
+            components.MenubarItem("New Window", components.MenubarItemProps{Shortcut: "⌘N"}).
+                OnClick(func() { file.Set(false) })
+            components.MenubarSeparator()
+            components.MenubarItem("Share", components.MenubarItemProps{}).
+                OnClick(func() { file.Set(false) })
+            components.MenubarItem("Print", components.MenubarItemProps{Shortcut: "⌘P"}).
+                OnClick(func() { file.Set(false) })
+        }},
+        {Title: "Edit", Open: edit, Content: func() {
+            components.MenubarItem("Undo", components.MenubarItemProps{Shortcut: "⌘Z"}).
+                OnClick(func() { edit.Set(false) })
+        }},
+    })
+}`}
       />
 
       <DocHeading id="composition">Composition</DocHeading>
@@ -154,11 +190,7 @@ components.Menubar([]components.MenubarMenu{
         source={demoSrc}
         height={420}
         scroll
-        preview={
-          <div dir="rtl">
-            <Bar titles={["ملف", "تعديل", "عرض", "الملفات الشخصية"]} />
-          </div>
-        }
+        preview={<RTLPreview />}
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
