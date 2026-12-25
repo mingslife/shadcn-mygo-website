@@ -76,6 +76,16 @@ function send(runner: Runner, slot: Slot) {
   runner.shownScroll = slot.scroll
 }
 
+// The home showcase is a visual wall rather than an interactive demo, and its
+// canvas sets touch-action: none, which would keep a swipe that starts on it
+// from scrolling the page. On touch devices let touches pass through the frame
+// to the page; other examples keep their pointer events.
+const coarsePointer = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(pointer: coarse)") : null
+
+function passesThrough(slot: Slot): boolean {
+  return slot.demo === "home/showcase" && !!coarsePointer?.matches
+}
+
 function sync(runner: Runner) {
   const frame = runner.frame
   if (!frame) return
@@ -93,7 +103,7 @@ function sync(runner: Runner) {
   send(runner, slot)
   const ready = runner.built === slot.demo
   frame.style.opacity = ready ? "1" : "0"
-  frame.style.pointerEvents = ready ? "auto" : "none"
+  frame.style.pointerEvents = ready && !passesThrough(slot) ? "auto" : "none"
   frame.tabIndex = ready ? 0 : -1
 }
 
@@ -258,8 +268,13 @@ export function PreviewLayer() {
       if (slot) observer.observe(slot.el)
     }
     window.addEventListener("resize", schedulePlacement)
+    const onCoarseChange = () => {
+      for (const runner of runners) sync(runner)
+    }
+    coarsePointer?.addEventListener("change", onCoarseChange)
     return () => {
       window.removeEventListener("resize", schedulePlacement)
+      coarsePointer?.removeEventListener("change", onCoarseChange)
       observer?.disconnect()
       observer = null
       layer = null
