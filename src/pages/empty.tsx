@@ -107,7 +107,7 @@ func NoData(icon *ui.SVG) {
       <DocHeading id="avatar-group">Avatar Group</DocHeading>
       <p>Use <code>EmptyMedia</code> to display an avatar group in the empty state.</p>
       <EmptyExample name="avatar-group">
-        <EmptyPreview className="absolute inset-0" media={<div className="flex -space-x-2">{[shadcn, maxleiter, evilrabbit].map(src => <Portrait key={src} src={src} />)}</div>} title="No Team Members" description="Invite your team to collaborate on this project.">
+        <EmptyPreview className="absolute inset-0" media={<div className="flex -space-x-2">{[shadcn, maxleiter, evilrabbit].map(src => <Portrait key={src} src={src} ring />)}</div>} title="No Team Members" description="Invite your team to collaborate on this project.">
           <Button size="sm"><Plus />Invite Members</Button>
         </EmptyPreview>
       </EmptyExample>
@@ -116,7 +116,7 @@ func NoData(icon *ui.SVG) {
       <p>You can add an <code>InputGroup</code> to <code>EmptyContent</code>.</p>
       <EmptyExample name="input-group">
         <EmptyPreview className="absolute inset-0" title="404 - Not Found" description="The page you're looking for doesn't exist. Try searching for what you need below.">
-          <div className="flex h-8 w-full max-w-72 items-center gap-2 rounded-lg border px-2.5 text-muted-foreground">
+          <div className="flex h-8 w-full items-center gap-2 rounded-lg border px-2.5 text-muted-foreground sm:w-3/4">
             <Search className="size-4 shrink-0" />
             <input aria-label="Search pages" className="min-w-0 flex-1 text-foreground outline-none" placeholder="Try searching for pages..." />
             <kbd className="rounded-sm bg-muted px-1">/</kbd>
@@ -130,7 +130,7 @@ func NoData(icon *ui.SVG) {
       <Example id="example-rtl" demo="empty/rtl" source={demoSrc} height={440} preview={<RTLPreview />} />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
-      <p>Each function accepts a MyGo context <code>c</code> and returns a <code>ui.Element</code> for further styling. Arguments shown below must be supplied.</p>
+      <p>Each function returns a <code>ui.Element</code> for further styling. Arguments shown below must be supplied.</p>
       {api.map(([label, signature, description, rows]) => (
         <section key={label}>
           <h3 id={`api-${label.toLowerCase()}`} className="scroll-m-24">{label}</h3>
@@ -158,21 +158,22 @@ function MediaIcon({ children }: { children: ReactNode }) {
   return <div className="grid size-8 place-items-center rounded-lg bg-muted [&_svg]:size-4">{children}</div>
 }
 
-function Portrait({ src }: { src: string }) {
-  return <img src={src} alt="" className="size-12 rounded-full object-cover ring-2 ring-background grayscale" />
+function Portrait({ src, ring = false }: { src: string; ring?: boolean }) {
+  return <img src={src} alt="" className={`size-12 rounded-full object-cover grayscale ${ring ? "ring-2 ring-background" : ""}`} />
 }
 
-function EmptyPreview({ title, description, media, children, className }: {
-  title: string; description: ReactNode; media?: ReactNode; children: ReactNode; className?: string
+function EmptyPreview({ title, description, media, children, footer, className }: {
+  title: string; description: ReactNode; media?: ReactNode; children: ReactNode; footer?: ReactNode; className?: string
 }) {
   return (
     <div className={`flex flex-col items-center justify-center gap-4 p-6 text-center text-sm ${className ?? ""}`}>
       <div className="flex w-full max-w-sm flex-col items-center gap-2">
-        {media && <div className="mb-1">{media}</div>}
-        <p className="font-medium">{title}</p>
+        {media && <div className="mb-2">{media}</div>}
+        <p className="font-medium tracking-tight">{title}</p>
         <p className="leading-relaxed text-muted-foreground">{description}</p>
       </div>
-      <div className="flex w-full max-w-sm flex-col items-center gap-2">{children}</div>
+      <div className="flex w-full max-w-sm flex-col items-center gap-2.5">{children}</div>
+      {footer}
     </div>
   )
 }
@@ -188,12 +189,12 @@ function ProjectPreview({ language }: { language: keyof typeof projects }) {
   const Arrow = language === "en" ? ArrowUpRight : ArrowUpLeft
   return (
     <div className="flex flex-1 items-center justify-center self-stretch" dir={language === "en" ? "ltr" : "rtl"} lang={language}>
-      <EmptyPreview className="w-full" media={<MediaIcon><FolderCode /></MediaIcon>} title={title} description={description}>
+      <EmptyPreview className="w-full" media={<MediaIcon><FolderCode /></MediaIcon>} title={title} description={description}
+        footer={<Button size="sm" variant="link" className="text-muted-foreground">{learn}<Arrow /></Button>}>
         <div className="flex flex-wrap justify-center gap-2">
           <Button>{create}</Button>
           <Button variant="outline">{importProject}</Button>
         </div>
-        <Button size="sm" variant="link" className="mt-2 text-muted-foreground">{learn}<Arrow /></Button>
       </EmptyPreview>
     </div>
   )

@@ -65,6 +65,21 @@ func TestSearchInput(t *testing.T) {
 	}
 }
 
+func TestSearchInputResponsiveWidth(t *testing.T) {
+	var widths []float32
+	for _, viewport := range []int{320, 400, 638} {
+		tt := tester(t, "input-group", viewport, 384)
+		field, ok := tt.AccessByRole(ui.RoleTextField, "")
+		if !ok {
+			t.Fatalf("search input missing at width %d", viewport)
+		}
+		widths = append(widths, field.Bounds.W)
+	}
+	if widths[1] <= widths[0] || widths[2] >= widths[1] {
+		t.Fatalf("expected full width on small previews and 3/4 width on large previews, got %v", widths)
+	}
+}
+
 func TestRTLLanguageSwitch(t *testing.T) {
 	for _, width := range []int{638, 320} {
 		t.Run(fmt.Sprint(width), func(t *testing.T) {

@@ -32,8 +32,8 @@ func TestExamplesFit(t *testing.T) {
 		height int
 		text   []string
 	}{
-		{"demo", 850, []string{"Payment Method", "Name on Card *", "Card Number *", "Billing Address", "Comments", "Submit"}},
-		{"rtl", 900, []string{"طريقة الدفع", "الاسم على البطاقة *", "رقم البطاقة *", "عنوان الفوترة", "تعليقات", "إرسال"}},
+		{"demo", 850, []string{"Payment Method", "Name on Card", "Card Number", "Billing Address", "Comments", "Submit"}},
+		{"rtl", 900, []string{"طريقة الدفع", "الاسم على البطاقة", "رقم البطاقة", "عنوان الفوترة", "تعليقات", "إرسال"}},
 		{"invalid", 300, []string{"Username *", "This username is already taken."}},
 		{"input", 340, []string{"Username", "Password"}},
 		{"textarea", 300, []string{"Feedback", "Share your thoughts about our service."}},
@@ -103,6 +103,49 @@ func TestSetHeadingAndDescriptionSpacing(t *testing.T) {
 				t.Fatalf("heading-description gap = %v, want %v", gap, want)
 			}
 		})
+	}
+}
+
+func TestResponsiveLayout(t *testing.T) {
+	for _, width := range []int{320, 638} {
+		t.Run(fmt.Sprint(width), func(t *testing.T) {
+			tt := tester(t, "responsive", width, 500)
+			input, inputOK := tt.AccessByRole(ui.RoleTextField, "Name")
+			description, descriptionOK := tt.Find("Provide your full name for identification")
+			submit, submitOK := tt.Find("Submit")
+			cancel, cancelOK := tt.Find("Cancel")
+			if !inputOK || !descriptionOK || !submitOK || !cancelOK {
+				t.Fatal("responsive field content missing")
+			}
+			if !slices.Contains(input.DescribedBy, "Provide your full name for identification") {
+				t.Fatal("responsive input is missing its description")
+			}
+			if width == 320 && (input.Bounds.Y < description.Y+description.H || cancel.Y <= submit.Y) {
+				t.Fatalf("narrow layout should stack the field and buttons")
+			}
+			if width == 638 && (input.Bounds.X <= description.X || cancel.X <= submit.X) {
+				t.Fatalf("wide layout should place the field and buttons in rows")
+			}
+		})
+	}
+}
+
+func TestPasswordDescriptionPrecedesInput(t *testing.T) {
+	tt := tester(t, "input", 638, 340)
+	description, ok := tt.Find("Must be at least 8 characters long.")
+	input, inputOK := tt.AccessByRole(ui.RoleTextField, "Password")
+	if !ok || !inputOK || description.Y+description.H > input.Bounds.Y {
+		t.Fatalf("password description should precede input: %+v %+v", description, input.Bounds)
+	}
+	if !slices.Contains(input.DescribedBy, "Must be at least 8 characters long.") {
+		t.Fatal("password input is missing its description")
+	}
+}
+
+func TestTasksDescriptionLink(t *testing.T) {
+	tt := tester(t, "group", 638, 384)
+	if _, ok := tt.AccessByRole(ui.RoleLink, "Manage tasks"); !ok {
+		t.Fatal("tasks description is missing its link")
 	}
 }
 
@@ -271,7 +314,7 @@ func TestInteractions(t *testing.T) {
 		if paymentDemo.result.Get() != english.required {
 			t.Fatal("required fields not validated")
 		}
-		click(t, tt, "Name on Card *")
+		click(t, tt, "Name on Card")
 		tt.Type("Alice")
 		tt.Advance(100 * time.Millisecond)
 		if paymentDemo.name.Get() != "Alice" {
@@ -287,6 +330,15 @@ func TestInteractions(t *testing.T) {
 func TestRTLOrder(t *testing.T) {
 	rtlLanguage.Set("Arabic (العربية)")
 	tt := tester(t, "rtl", 638, 880)
+	click(t, tt, "MM")
+	if _, ok := tt.Find("٠١"); !ok {
+		t.Fatal("Arabic month options are not localized")
+	}
+	click(t, tt, "٠١")
+	if paymentRTL.month.Get() != "01" {
+		t.Fatalf("month value = %q, want 01", paymentRTL.month.Get())
+	}
+	paymentRTL.month.Set("")
 	submit, ok1 := tt.Find("إرسال")
 	cancel, ok2 := tt.Find("إلغاء")
 	if !ok1 || !ok2 || submit.X <= cancel.X {

@@ -24,10 +24,14 @@ var (
 )
 
 func Input() {
-	ui.Column().Style(s.Width(previewWidth(320)), s.Gap(16)).Children(func() {
+	ui.Column().Style(s.Width(previewWidth(320)), s.Gap(20)).Children(func() {
 		textField("Username", "Choose a unique username for your account.", "Max Leiter", username, false)
-		components.Field(components.FieldProps{Label: "Password", Description: "Must be at least 8 characters long."}, func() ui.Element {
-			return components.Input(password, components.InputProps{Placeholder: "••••••••", Password: true})
+		components.FieldRoot(components.FieldVertical, func() {
+			label := components.FieldLabel("Password", false)
+			description := components.FieldDescription("Must be at least 8 characters long.", false).Style(s.MarginTop(-4))
+			input := components.Input(password, components.InputProps{Placeholder: "••••••••", Password: true}).Style(s.Width(s.Fill))
+			components.LabelFor(label, input)
+			input.DescribedBy(description)
 		})
 	})
 }
@@ -192,9 +196,22 @@ func Group() {
 			components.CheckboxWith(responses, components.CheckboxLabelProps{Label: "Push notifications", Normal: true}, components.CheckboxProps{Title: "Push notifications", Disabled: true})
 		})
 		components.Separator(components.SeparatorHorizontal)
-		fieldSet("Tasks", "Get notified when tasks you've created have updates. Manage tasks", true, func() {
-			components.CheckboxWith(pushTasks, components.CheckboxLabelProps{Label: "Push notifications", Normal: true}, components.CheckboxProps{Title: "Push task notifications"})
-			components.CheckboxWith(emailTasks, components.CheckboxLabelProps{Label: "Email notifications", Normal: true}, components.CheckboxProps{Title: "Email task notifications"})
+		tasks := ui.Column().Style(s.Width(s.Fill), s.Gap(16)).Role(ui.RoleGroup).Label("Tasks")
+		tasks.Children(func() {
+			ui.Column().Style(s.Gap(6), s.Width(s.Fill)).Children(func() {
+				components.FieldTitle("Tasks").Style(s.FixedLineHeight(20))
+				description := ui.RichText(func() {
+					ui.Text("Get notified when tasks you've created have updates. ")
+					ui.ButtonBase().Role(ui.RoleLink).Style(s.Cursor(s.CursorPointer)).OnClick(func() {}).Children(func() {
+						ui.Text("Manage tasks").Style(s.FontSize(14), s.TextColor(theme.TokensOf().MutedForeground), s.Underline(true), s.UnderlineOffset(4))
+					})
+				}).Style(s.FontSize(14), s.LineHeight(1.5), s.TextColor(theme.TokensOf().MutedForeground))
+				tasks.DescribedBy(description)
+			})
+			ui.Column().Style(s.Width(s.Fill), s.Gap(12)).Children(func() {
+				components.CheckboxWith(pushTasks, components.CheckboxLabelProps{Label: "Push notifications", Normal: true}, components.CheckboxProps{Title: "Push task notifications"})
+				components.CheckboxWith(emailTasks, components.CheckboxLabelProps{Label: "Email notifications", Normal: true}, components.CheckboxProps{Title: "Email task notifications"})
+			})
 		})
 	})
 }
@@ -202,32 +219,46 @@ func Group() {
 func Responsive() {
 	width := previewWidth(512)
 	fieldSet("Profile", "Fill in your profile information.", false, func() {
-		if width < 400 {
-			textField("Name", "Provide your full name for identification", "Evil Rabbit", profileName, true)
-		} else {
-			ui.Row().Style(s.Gap(16), s.Width(s.Fill), s.Align(s.Center)).Children(func() {
-				var label ui.Element
-				ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(4)).Children(func() {
-					label = components.Label("Name", components.LabelProps{})
-					helper("Provide your full name for identification")
-				})
-				input := components.Input(profileName, components.InputProps{Placeholder: "Evil Rabbit"}).Style(s.Grow(1)).Style(s.Basis(0)).Style(s.MinWidth(0))
-				components.LabelFor(label, input)
+		orientation := components.FieldResponsive(width, 448)
+		components.FieldRoot(orientation, func() {
+			var label, description ui.Element
+			components.FieldContent(func() {
+				label = components.FieldLabel("Name", false)
+				description = components.FieldDescription("Provide your full name for identification", false)
 			})
-		}
-		ui.Row().Style(s.Gap(8), s.Wrap(true)).Children(func() {
-			components.Button("Submit", components.ButtonProps{}).OnClick(func() {
+			input := components.Input(profileName, components.InputProps{Placeholder: "Evil Rabbit"}).Style(s.MinWidth(0))
+			if width < 448 {
+				input.Style(s.Width(s.Fill))
+			} else {
+				input.Style(s.Width(200))
+			}
+			components.LabelFor(label, input)
+			input.DescribedBy(description)
+		})
+		buttons := func() {
+			submit := components.Button("Submit", components.ButtonProps{}).OnClick(func() {
 				if profileName.Peek() == "" {
 					profileResult.Set("Please enter your name.")
 				} else {
 					profileResult.Set("Profile submitted.")
 				}
 			})
-			components.Button("Cancel", components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
+			cancel := components.Button("Cancel", components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
 				profileName.Set("")
 				profileResult.Set("")
 			})
-		})
+			if width < 448 {
+				submit.Style(s.Width(s.Fill))
+				cancel.Style(s.Width(s.Fill))
+			}
+		}
+		if width < 448 {
+			ui.Column().Style(s.Gap(8), s.Width(s.Fill)).Children(func() {
+				buttons()
+			})
+		} else {
+			ui.Row().Style(s.Gap(8), s.Wrap(true)).Children(buttons)
+		}
 		ui.Dynamic(func() {
 			if msg := profileResult.Get(); msg != "" {
 				helper(msg)

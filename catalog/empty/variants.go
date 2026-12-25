@@ -74,11 +74,15 @@ func InputGroup() {
 	page := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill))
 	query := ui.NewSignal("")
 	width := ui.Current().Size().Get().Width
+	inputWidth := min(384, max(1, width-48))
+	if width >= 480 {
+		inputWidth *= .75
+	}
 	page.Children(func() {
 		simple("404 - Not Found", "The page you're looking for doesn't exist. Try searching for what you need below.",
 			components.EmptyMediaDefault, nil, func() {
 				components.InputGroup(query, components.InputGroupProps{
-					Width: min(288, max(1, width-48)), Placeholder: "Try searching for pages...",
+					Width: inputWidth, Placeholder: "Try searching for pages...",
 					Start: func() { components.InputGroupIcon(search) },
 					End:   func() { components.Kbd("/") },
 				})

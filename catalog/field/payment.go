@@ -89,6 +89,23 @@ func selectField(label, placeholder string, value *ui.Signal[string], options []
 	})
 }
 
+func monthField(t paymentCopy, value *ui.Signal[string]) {
+	if t != arabic {
+		selectField(t.month, "MM", value, months)
+		return
+	}
+	labels := []string{"٠١", "٠٢", "٠٣", "٠٤", "٠٥", "٠٦", "٠٧", "٠٨", "٠٩", "١٠", "١١", "١٢"}
+	items := make([]components.SelectItem, len(months))
+	for i, month := range months {
+		items[i] = components.SelectItem{Value: month, Label: labels[i]}
+	}
+	components.Field(components.FieldProps{Label: t.month}, func() ui.Element {
+		return components.Select(value, components.SelectProps{
+			Groups: []components.SelectGroup{{Items: items}}, Placeholder: "MM", Title: t.month,
+		}).Style(s.Width(s.Fill), s.MinWidth(0))
+	})
+}
+
 func Demo() { payment(paymentDemo, english) }
 
 func RTL() {
@@ -116,20 +133,20 @@ func payment(state *paymentState, t paymentCopy) {
 	width := previewWidth(448)
 	ui.Column().Style(s.Width(width), s.Gap(20)).Children(func() {
 		fieldSet(t.payment, t.secure, false, func() {
-			textField(t.name, "", "Evil Rabbit", state.name, true)
-			textField(t.number, t.numberHelp, "1234 5678 9012 3456", state.number, true)
+			textField(t.name, "", "Evil Rabbit", state.name, false)
+			textField(t.number, t.numberHelp, "1234 5678 9012 3456", state.number, false)
 			if width < 300 {
 				ui.Column().Style(s.Gap(12), s.Width(s.Fill)).Children(func() {
-					selectField(t.month, "MM", state.month, months)
+					monthField(t, state.month)
 					selectField(t.year, "YYYY", state.year, years)
-					textField(t.cvv, "", "123", state.cvv, true)
+					textField(t.cvv, "", "123", state.cvv, false)
 				})
 			} else {
-				ui.Row().Style(s.Gap(12), s.Width(s.Fill)).Children(func() {
+				ui.Row().Style(s.Gap(16), s.Width(s.Fill)).Children(func() {
 					for _, build := range []func(){
-						func() { selectField(t.month, "MM", state.month, months) },
+						func() { monthField(t, state.month) },
 						func() { selectField(t.year, "YYYY", state.year, years) },
-						func() { textField(t.cvv, "", "123", state.cvv, true) },
+						func() { textField(t.cvv, "", "123", state.cvv, false) },
 					} {
 						ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0)).Children(build)
 					}
@@ -138,7 +155,7 @@ func payment(state *paymentState, t paymentCopy) {
 		})
 		components.Separator(components.SeparatorHorizontal)
 		fieldSet(t.billing, t.billingHelp, false, func() {
-			components.CheckboxWithLabel(state.sameAddress, t.same, components.CheckboxProps{Title: t.same})
+			components.CheckboxWith(state.sameAddress, components.CheckboxLabelProps{Label: t.same, Normal: true}, components.CheckboxProps{Title: t.same})
 		})
 		components.Field(components.FieldProps{Label: t.comments}, func() ui.Element {
 			return components.Textarea(state.comments, components.TextareaProps{Placeholder: t.commentsPlaceholder})
