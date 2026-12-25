@@ -4,13 +4,6 @@ import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
 import demoSrc from "@catalog/input/demos.go?raw"
 
-// Show the relevant example instead of repeating the entire catalog file.
-function exampleSource(name: string) {
-  const start = demoSrc.indexOf(`func ${name}(`)
-  const end = demoSrc.indexOf("\nfunc ", start + 1)
-  return start < 0 ? demoSrc : `// Excerpt from catalog/input/demos.go\n${demoSrc.slice(start, end < 0 ? undefined : end).trim()}`
-}
-
 const toc: TocItem[] = [
   ["installation", "Installation"],
   ["usage", "Usage"],
@@ -31,45 +24,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-const inputCls =
-  "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground"
-
-function FieldPreview({
-  label,
-  placeholder,
-  description,
-  type = "text",
-  disabled = false,
-  invalid = false,
-  required = false,
-}: {
-  label: string
-  placeholder: string
-  description?: string
-  type?: string
-  disabled?: boolean
-  invalid?: boolean
-  required?: boolean
-}) {
-  return (
-    <div className={`flex w-full max-w-xs flex-col gap-1.5 ${disabled ? "opacity-60" : ""}`}>
-      <span className="text-sm font-medium">
-        {label}
-        {required && <span className="text-destructive"> *</span>}
-      </span>
-      <input
-        type={type}
-        placeholder={placeholder}
-        disabled={disabled}
-        className={`${inputCls} ${invalid ? "border-destructive ring-[3px] ring-destructive/20" : ""}`}
-      />
-      {description && (
-        <span className={`text-[13px] ${invalid ? "text-destructive" : "text-muted-foreground"}`}>{description}</span>
-      )}
-    </div>
-  )
-}
-
 export function InputPage() {
   return (
     <DocsPage
@@ -82,36 +36,30 @@ export function InputPage() {
       <Example
         id="demo"
         demo="input/demo"
-        source={exampleSource("Demo")}
+        source={demoSrc}
         height={200}
-        preview={
-          <FieldPreview
-            label="API Key"
-            type="password"
-            placeholder="sk-..."
-            description="Your API key is encrypted and stored securely."
-          />
-        }
       />
 
       <DocHeading id="installation">Installation</DocHeading>
       <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
 
       <DocHeading id="usage">Usage</DocHeading>
-      <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components/input"`} />
+      <CodeBlock lang="go" code={`import (
+    "github.com/egoist/mygo/ui"
+    "github.com/mingslife/shadcn-mygo/components/input"
+)`} />
       <CodeBlock
         lang="go"
-        code={`var value string
-input.Input(c, &value, input.Props{})`}
+        code={`value := ui.NewSignal("")
+input.Input(value, input.Props{})`}
       />
 
       <DocHeading id="basic">Basic</DocHeading>
       <Example
         id="basic-example"
         demo="input/basic"
-        source={exampleSource("Basic")}
+        source={demoSrc}
         height={140}
-        preview={<input placeholder="Enter text" className={`${inputCls} max-w-xs`} />}
       />
 
       <DocHeading id="field">Field</DocHeading>
@@ -122,15 +70,8 @@ input.Input(c, &value, input.Props{})`}
       <Example
         id="field-example"
         demo="input/field"
-        source={exampleSource("Field")}
+        source={demoSrc}
         height={200}
-        preview={
-          <FieldPreview
-            label="Username"
-            placeholder="Enter your username"
-            description="Choose a unique username for your account."
-          />
-        }
       />
 
       <DocHeading id="field-group">Field Group</DocHeading>
@@ -140,18 +81,8 @@ input.Input(c, &value, input.Props{})`}
       <Example
         id="fieldgroup-example"
         demo="input/fieldgroup"
-        source={exampleSource("FieldGroup")}
+        source={demoSrc}
         height={320}
-        preview={
-          <div className="flex w-full max-w-xs flex-col gap-4">
-            <FieldPreview label="Name" placeholder="Jordan Lee" />
-            <FieldPreview label="Email" type="email" placeholder="name@example.com" description="We'll send updates to this address." />
-            <div className="flex gap-2">
-              <button className="h-8 rounded-lg border border-input px-3 text-sm font-medium">Reset</button>
-              <button className="h-8 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">Submit</button>
-            </div>
-          </div>
-        }
       />
 
       <DocHeading id="disabled">Disabled</DocHeading>
@@ -161,49 +92,33 @@ input.Input(c, &value, input.Props{})`}
       <Example
         id="disabled-example"
         demo="input/disabled"
-        source={exampleSource("Disabled")}
+        source={demoSrc}
         height={200}
-        preview={
-          <FieldPreview label="Email" type="email" placeholder="Email" description="This field is currently disabled." disabled />
-        }
       />
 
       <DocHeading id="invalid">Invalid</DocHeading>
       <p>
-        Set <code>Invalid</code> to mark the input as invalid; <code>Error</code> on the <code>Field</code> replaces the
-        description with the destructive-colored message.
+        Set <code>Invalid</code> to mark the input as invalid. Use a destructive-colored label and a description
+        to match the invalid field example.
       </p>
       <Example
         id="invalid-example"
         demo="input/invalid"
-        source={exampleSource("Invalid")}
+        source={demoSrc}
         height={200}
-        preview={
-          <FieldPreview label="Invalid Input" placeholder="Error" description="This field contains validation errors." invalid />
-        }
       />
 
       <DocHeading id="file">File</DocHeading>
       <p>
-        Set <code>File</code> to draw a file chooser. Handle <code>Clicked()</code> on the returned element
-        and update the value after selection; native apps can use <code>mygo.Dialog.Open</code>.
+        Set <code>File</code> to draw a file chooser. Attach <code>OnClick</code> to the returned element
+        and update the signal after selection; native apps can use <code>mygo.Dialog.Open</code>.
         The web preview does not open a file dialog.
       </p>
       <Example
         id="file-example"
         demo="input/file"
-        source={exampleSource("File")}
+        source={demoSrc}
         height={200}
-        preview={
-          <div className="flex w-full max-w-xs flex-col gap-1.5">
-            <span className="text-sm font-medium">Picture</span>
-            <div className="flex h-8 items-center gap-2 rounded-lg border border-input py-0.5 pe-2.5 ps-1 text-[13px]">
-              <span className="flex h-6 items-center rounded-md border border-input bg-muted/50 px-2">Choose File</span>
-              <span className="text-muted-foreground">No file chosen</span>
-            </div>
-            <span className="text-[13px] text-muted-foreground">Select a picture to upload.</span>
-          </div>
-        }
       />
 
       <DocHeading id="inline">Inline</DocHeading>
@@ -214,14 +129,8 @@ input.Input(c, &value, input.Props{})`}
       <Example
         id="inline-example"
         demo="input/inline"
-        source={exampleSource("Inline")}
+        source={demoSrc}
         height={140}
-        preview={
-          <div className="flex w-full max-w-xs gap-2">
-            <input type="search" placeholder="Search..." className={inputCls} />
-            <button className="h-8 shrink-0 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">Search</button>
-          </div>
-        }
       />
 
       <DocHeading id="grid">Grid</DocHeading>
@@ -229,14 +138,8 @@ input.Input(c, &value, input.Props{})`}
       <Example
         id="grid-example"
         demo="input/grid"
-        source={exampleSource("Grid")}
+        source={demoSrc}
         height={180}
-        preview={
-          <div className="grid w-full max-w-sm grid-cols-2 gap-4">
-            <FieldPreview label="First Name" placeholder="Jordan" />
-            <FieldPreview label="Last Name" placeholder="Lee" />
-          </div>
-        }
       />
 
       <DocHeading id="required">Required</DocHeading>
@@ -247,11 +150,8 @@ input.Input(c, &value, input.Props{})`}
       <Example
         id="required-example"
         demo="input/required"
-        source={exampleSource("Required")}
+        source={demoSrc}
         height={200}
-        preview={
-          <FieldPreview label="Required Field" placeholder="This field is required" description="This field must be filled out." required />
-        }
       />
 
       <DocHeading id="badge">Badge</DocHeading>
@@ -261,17 +161,8 @@ input.Input(c, &value, input.Props{})`}
       <Example
         id="badge-example"
         demo="input/badge"
-        source={exampleSource("Badge")}
+        source={demoSrc}
         height={170}
-        preview={
-          <div className="flex w-full max-w-xs flex-col gap-1.5">
-            <span className="flex items-center text-sm font-medium">
-              Webhook URL
-              <span className="ms-auto rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">Beta</span>
-            </span>
-            <input type="url" placeholder="https://api.example.com/webhook" className={inputCls} />
-          </div>
-        }
       />
 
       <DocHeading id="input-group">Input Group</DocHeading>
@@ -282,18 +173,8 @@ input.Input(c, &value, input.Props{})`}
       <Example
         id="input-group-example"
         demo="input/input-group"
-        source={exampleSource("InputGroupDemo")}
+        source={demoSrc}
         height={180}
-        preview={
-          <div className="flex w-full max-w-xs flex-col gap-1.5">
-            <span className="text-sm font-medium">Website URL</span>
-            <div className="flex h-8 items-center rounded-lg border border-input text-sm">
-              <span className="ps-2.5 text-muted-foreground">https://</span>
-              <input placeholder="example.com" className="min-w-0 grow bg-transparent px-1.5 outline-none placeholder:text-muted-foreground" />
-              <span className="pe-2.5 text-muted-foreground">ⓘ</span>
-            </div>
-          </div>
-        }
       />
 
       <DocHeading id="button-group">Button Group</DocHeading>
@@ -304,17 +185,8 @@ input.Input(c, &value, input.Props{})`}
       <Example
         id="button-group-example"
         demo="input/button-group"
-        source={exampleSource("ButtonGroup")}
+        source={demoSrc}
         height={180}
-        preview={
-          <div className="flex w-full max-w-xs flex-col gap-1.5">
-            <span className="text-sm font-medium">Search</span>
-            <div className="flex">
-              <input placeholder="Type to search..." className="h-8 grow rounded-s-lg border border-input px-2.5 text-sm outline-none placeholder:text-muted-foreground" />
-              <button className="h-8 rounded-e-lg border border-s-0 border-input px-3 text-sm font-medium">Search</button>
-            </div>
-          </div>
-        }
       />
 
       <DocHeading id="form">Form</DocHeading>
@@ -322,29 +194,9 @@ input.Input(c, &value, input.Props{})`}
       <Example
         id="form-example"
         demo="input/form"
-        source={exampleSource("Form")}
+        source={demoSrc}
         height={560}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-4">
-            <FieldPreview label="Name" placeholder="Evil Rabbit" required />
-            <FieldPreview label="Email" type="email" placeholder="john@example.com" description="We'll never share your email with anyone." />
-            <div className="grid grid-cols-2 gap-4">
-              <FieldPreview label="Phone" type="tel" placeholder="+1 (555) 123-4567" />
-              <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium">Country</span>
-                <div className="flex h-8 items-center justify-between rounded-lg border border-input px-2.5 text-sm">
-                  United States <span className="text-muted-foreground">▾</span>
-                </div>
-              </div>
-            </div>
-            <FieldPreview label="Address" placeholder="123 Main St" />
-            <div className="flex gap-2">
-              <button className="h-8 rounded-lg border border-input px-3 text-sm font-medium">Cancel</button>
-              <button className="h-8 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">Submit</button>
-            </div>
-          </div>
-        }
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -355,25 +207,20 @@ input.Input(c, &value, input.Props{})`}
       <Example
         id="rtl-example"
         demo="input/rtl"
-        source={exampleSource("RTL")}
+        source={demoSrc}
         height={260}
-        preview={
-          <div dir="rtl" className="w-full max-w-xs">
-            <FieldPreview label="مفتاح API" type="password" placeholder="sk-..." description="مفتاح API الخاص بك مشفر ومخزن بأمان." />
-          </div>
-        }
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Input</h3>
       <p>
-        <code>input.Input(c, value, p) ui.Element</code> edits the caller-owned string. Use the returned element
+        <code>input.Input(value, p) ui.Element</code> edits the caller-owned string. Use the returned element
         to inspect focus, changes, or file-button clicks. <code>Invalid</code> exposes invalid state as well as styling;
         input types such as email, URL, and search are plain text and require application validation.
       </p>
       <ApiTable
         rows={[
-          ["value", "*string", "—"],
+          ["value", "*ui.Signal[string]", "—"],
           ["Placeholder", "string", `""`],
           ["Disabled", "bool", "false"],
           ["Invalid", "bool", "false"],

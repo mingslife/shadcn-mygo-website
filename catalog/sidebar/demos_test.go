@@ -11,16 +11,15 @@ import (
 
 func preview(t *testing.T) *ui.Tester {
 	t.Helper()
-	collapsed, playground, models, docs, settings = false, true, false, false, false
-	page, team, teamOpen, userOpen, projectOpen = "", 0, false, false, [3]bool{}
+	resetDemo()
 	view, ok := registry.Get("sidebar/demo")
 	if !ok {
 		t.Fatal("sidebar/demo is not registered")
 	}
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		view(c)
-	}, 700, 600)
+	return ui.NewTester(func() {
+		theme.Apply()
+		view()
+	}, float32(800), float32(600))
 }
 
 func click(t *testing.T, tt *ui.Tester, text string) {
@@ -39,23 +38,23 @@ func TestDemoNavigationAndFold(t *testing.T) {
 		}
 	}
 	click(t, tt, "Playground")
-	if playground || tt.HasText("History") {
+	if playground.Get() || tt.HasText("History") {
 		t.Fatal("Playground did not close")
 	}
 	click(t, tt, "Models")
-	if !models || !tt.HasText("Genesis") {
+	if !models.Get() || !tt.HasText("Genesis") {
 		t.Fatal("Models did not open")
 	}
 	click(t, tt, "Genesis")
-	if page != "Genesis" {
-		t.Fatalf("page = %q", page)
+	if page.Get() != "Genesis" {
+		t.Fatalf("page.Get() = %q", page.Get())
 	}
 	click(t, tt, "Toggle sidebar")
-	if !collapsed || tt.HasText("Projects") {
+	if !collapsed.Get() || tt.HasText("Projects") {
 		t.Fatal("sidebar did not collapse to icons")
 	}
 	click(t, tt, "Toggle sidebar")
-	if collapsed || !tt.HasText("Projects") {
+	if collapsed.Get() || !tt.HasText("Projects") {
 		t.Fatal("sidebar did not expand")
 	}
 }
@@ -64,18 +63,23 @@ func TestDemoMenus(t *testing.T) {
 	tt := preview(t)
 	click(t, tt, "Acme Inc")
 	if !tt.HasText("Acme Corp.") {
-		t.Fatalf("team menu not open: %q", tt.Texts())
+		t.Fatalf("team.Get() menu not open: %q", tt.Texts())
+	}
+	trigger, _ := tt.AccessByRole(ui.RoleButton, "Switch team")
+	menu, ok := tt.AccessByRole(ui.RoleMenu, "")
+	if !ok || menu.Bounds.X < trigger.Bounds.X+trigger.Bounds.W {
+		t.Fatalf("desktop team menu should open to the right: trigger=%+v menu=%+v", trigger.Bounds, menu.Bounds)
 	}
 	click(t, tt, "Acme Corp.")
-	if team != 1 || teamOpen || !tt.HasText("Startup") {
-		t.Fatal("team selection failed")
+	if team.Get() != 1 || teamOpen.Get() || !tt.HasText("Startup") {
+		t.Fatal("team.Get() selection failed")
 	}
 	click(t, tt, "shadcn")
 	if !tt.HasText("Notifications") {
 		t.Fatalf("account menu not open: %q", tt.Texts())
 	}
 	click(t, tt, "Notifications")
-	if page != "Notifications" || userOpen {
+	if page.Get() != "Notifications" || userOpen.Get() {
 		t.Fatal("account menu selection failed")
 	}
 	action, ok := tt.AccessByRole(ui.RoleButton, "More Design Engineering")
@@ -83,13 +87,50 @@ func TestDemoMenus(t *testing.T) {
 		t.Fatal("project action is missing")
 	}
 	b := action.Bounds
-	tt.ClickAt(b.X+b.W/2, b.Y+b.H/2)
+	tt.ClickAt(ui.Point{X: b.X + b.W/2, Y: b.Y + b.H/2})
 	tt.Advance(200 * time.Millisecond)
 	if !tt.HasText("View Project") {
 		t.Fatalf("project menu not open: %q", tt.Texts())
 	}
 	click(t, tt, "Share Project")
-	if page != "Design Engineering" || projectOpen[0] {
+	if page.Get() != "Design Engineering" || projectOpen[0].Get() {
 		t.Fatal("project menu selection failed")
+	}
+}
+
+func TestProjectActionAppearsOnHover(t *testing.T) {
+	tt := preview(t)
+	action, ok := tt.AccessByRole(ui.RoleButton, "More Design Engineering")
+	if !ok {
+		t.Fatal("missing project action")
+	}
+	before := tt.Image()
+	b := action.Bounds
+	pixels := make([][4]uint32, 0)
+	for y := int(b.Y); y < int(b.Y+b.H); y++ {
+		for x := int(b.X); x < int(b.X+b.W); x++ {
+			r, g, bl, a := before.At(x, y).RGBA()
+			pixels = append(pixels, [4]uint32{r, g, bl, a})
+		}
+	}
+	row, ok := tt.Find("Design Engineering")
+	if !ok {
+		t.Fatal("missing project row")
+	}
+	tt.MoveTo(ui.Point{X: row.X + row.W/2, Y: row.Y + row.H/2})
+	tt.Frame()
+	after := tt.Image()
+	i, changed := 0, false
+	for y := int(b.Y); y < int(b.Y+b.H); y++ {
+		for x := int(b.X); x < int(b.X+b.W); x++ {
+			r, g, bl, a := after.At(x, y).RGBA()
+			if pixels[i] != [4]uint32{r, g, bl, a} {
+				changed = true
+			}
+			i++
+		}
+	}
+	if !changed {
+		t.Fatal("project action did not appear when its row was hovered")
 	}
 }

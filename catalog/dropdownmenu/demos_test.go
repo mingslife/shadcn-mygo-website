@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -15,14 +16,14 @@ func preview(t *testing.T, name string, width, height int) *ui.Tester {
 	if !ok {
 		t.Fatalf("unregistered example %q", name)
 	}
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		layout := ui.Column(c).Fill()
+	return ui.NewTester(func() {
+		theme.Apply()
+		layout := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill))
 		if name != "rtl" {
-			layout.Center().Padding(20)
+			layout.Style(s.Align(s.Center), s.Justify(s.Center)).Style(s.Padding(20))
 		}
-		layout.Children(func() { view(c) })
-	}, width, height)
+		layout.Children(func() { view() })
+	}, float32(width), float32(height))
 }
 
 func click(t *testing.T, tt *ui.Tester, text string) {
@@ -45,7 +46,7 @@ func find(t *testing.T, tt *ui.Tester, text string) ui.Rect {
 func hover(t *testing.T, tt *ui.Tester, text string) {
 	t.Helper()
 	b := find(t, tt, text)
-	tt.Move(b.X+b.W/2, b.Y+b.H/2)
+	tt.MoveTo(ui.Point{X: b.X + b.W/2, Y: b.Y + b.H/2})
 	tt.Advance(150 * time.Millisecond)
 }
 
@@ -69,11 +70,13 @@ func TestExamples(t *testing.T) {
 			height := 288
 			switch tc.name {
 			case "demo":
-				height = 480
+				height = 420
 			case "submenu", "shortcuts":
 				height = 340
-			case "complex", "rtl":
-				height = 620
+			case "complex":
+				height = 500
+			case "rtl":
+				height = 580
 			}
 			tt := preview(t, tc.name, 638, height)
 			if tc.name == "avatar" {
@@ -82,7 +85,7 @@ func TestExamples(t *testing.T) {
 					t.Fatal("missing accessible avatar trigger")
 				}
 				p := b.Bounds
-				tt.ClickAt(p.X+p.W/2, p.Y+p.H/2)
+				tt.ClickAt(ui.Point{X: p.X + p.W/2, Y: p.Y + p.H/2})
 				tt.Advance(150 * time.Millisecond)
 				if menu, ok := tt.AccessByRole(ui.RoleMenu, ""); !ok || menu.Bounds.X+menu.Bounds.W > p.X+p.W+1 {
 					t.Fatalf("avatar menu isn't end-aligned: %v, trigger %v", menu.Bounds, p)
@@ -91,11 +94,11 @@ func TestExamples(t *testing.T) {
 				click(t, tt, tc.trigger)
 			}
 			first := find(t, tt, tc.first)
-			if b, ok := tt.Find(tc.last); !ok || b.H == 0 {
+			if b, ok := tt.Find(tc.last); !ok || b.H == 0 || b.Y+b.H > float32(height) {
 				if tc.name == "shortcuts" {
 					t.Fatal("the last shortcut should be visible without scrolling")
 				}
-				tt.Wheel(first.X+first.W/2, first.Y+first.H/2, 0, 600)
+				tt.Scroll(ui.Point{X: first.X + first.W/2, Y: first.Y + first.H/2}, 0, 600)
 				tt.Advance(500 * time.Millisecond)
 			}
 			last := find(t, tt, tc.last)
@@ -109,7 +112,7 @@ func TestExamples(t *testing.T) {
 func TestChoiceState(t *testing.T) {
 	tt := preview(t, "checkboxes", 638, 288)
 	click(t, tt, "Open")
-	check := func(role ui.Role, name string, checked, disabled bool) {
+	check := func(role ui.AccessRole, name string, checked, disabled bool) {
 		t.Helper()
 		e, ok := tt.AccessByRole(role, name)
 		if !ok || e.Checked != checked || e.Disabled != disabled {
@@ -141,7 +144,7 @@ func TestNestedSubmenus(t *testing.T) {
 		{"rtl", "افتح القائمة", "دعوة المستخدمين", "المزيد", "خطاف ويب"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			tt := preview(t, test.name, 638, 620)
+			tt := preview(t, test.name, 638, 580)
 			click(t, tt, test.trigger)
 			hover(t, tt, test.parent)
 			hover(t, tt, test.child)
@@ -157,9 +160,11 @@ func TestNestedSubmenus(t *testing.T) {
 }
 
 func TestRTL(t *testing.T) {
-	tt := preview(t, "rtl", 638, 620)
+	tt := preview(t, "rtl", 638, 580)
 	click(t, tt, "افتح القائمة")
-	if find(t, tt, "T+⌘").X >= find(t, tt, "فريق جديد").X {
+	// The docs keep the shortcut text as written (⌘+T); RTL lays it out on the
+	// leading (left) side of the row.
+	if find(t, tt, "⌘+T").X >= find(t, tt, "فريق جديد").X {
 		t.Fatal("RTL shortcut is not on the leading visual side")
 	}
 	account := find(t, tt, "الحساب")
@@ -167,7 +172,7 @@ func TestRTL(t *testing.T) {
 	if find(t, tt, "الملف الشخصي").X >= account.X {
 		t.Fatal("RTL submenu did not open to the left")
 	}
-	tt.ClickAt(630, 610)
+	tt.ClickAt(ui.Point{X: 630, Y: 570})
 	tt.Advance(150 * time.Millisecond)
 	click(t, tt, languageChoices[1])
 	click(t, tt, languageChoices[2])

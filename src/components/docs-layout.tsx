@@ -4,7 +4,7 @@ import { SiteSidebar } from "@/components/site-sidebar"
 
 export function DocsLayout() {
   return (
-    <div data-slot="layout" className="relative z-10 flex min-h-svh flex-col bg-background">
+    <div data-slot="layout" className="relative flex min-h-svh flex-col bg-background">
       <SiteHeader />
       <main className="flex min-h-0 flex-1 flex-col">
         <div className="container-wrapper flex flex-1 flex-col px-2">

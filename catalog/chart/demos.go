@@ -3,6 +3,7 @@ package chart
 import (
 	"strconv"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -26,41 +27,42 @@ func shortMonth(s string) string {
 // firstSeries is the docs' chart config: desktop #2563eb, mobile #60a5fa.
 func firstSeries() []components.ChartSeries {
 	return []components.ChartSeries{
-		{Label: "Desktop", Color: ui.Hex("#2563eb"), Values: desktop},
-		{Label: "Mobile", Color: ui.Hex("#60a5fa"), Values: mobile},
+		{Label: "Desktop", Color: style.Hex("#2563eb"), Values: desktop},
+		{Label: "Mobile", Color: style.Hex("#60a5fa"), Values: mobile},
 	}
 }
 
-func plot(c *ui.Context, p components.ChartProps, legend bool) {
+func plot(p components.ChartProps) {
 	p.Tick = shortMonth
 	s := firstSeries()
-	ui.Column(c).Width(560).Gap(4).Children(func() {
-		components.ChartBar(c, months, s, p)
-		if legend {
-			components.ChartLegend(c, s)
-		}
+	ui.Column().Style(style.Width(560), style.Gap(4)).Children(func() {
+		components.ChartBar(months, s, p)
 	})
 }
 
 // Example is the bare BarChart: two series, no grid, axis or tooltip yet.
-func Example(c *ui.Context) { plot(c, components.ChartProps{}, false) }
+func Example() { plot(components.ChartProps{}) }
 
 // ExampleGrid adds the CartesianGrid.
-func ExampleGrid(c *ui.Context) { plot(c, components.ChartProps{Grid: true}, false) }
+func ExampleGrid() { plot(components.ChartProps{Grid: true}) }
 
 // ExampleAxis adds the XAxis.
-func ExampleAxis(c *ui.Context) {
-	plot(c, components.ChartProps{Grid: true, Axis: true}, false)
+func ExampleAxis() {
+	plot(components.ChartProps{Grid: true, Axis: true})
 }
 
 // ExampleTooltip adds the ChartTooltip; hover a band to see it.
-func ExampleTooltip(c *ui.Context) {
-	plot(c, components.ChartProps{Grid: true, Axis: true, Tooltip: true}, false)
+func ExampleTooltip() {
+	plot(components.ChartProps{Grid: true, Axis: true, Tooltip: true})
 }
 
 // ExampleLegend completes the first chart with the ChartLegend.
-func ExampleLegend(c *ui.Context) {
-	plot(c, components.ChartProps{Grid: true, Axis: true, Tooltip: true}, true)
+func ExampleLegend() {
+	s := firstSeries()
+	ui.Column().Style(style.Width(560), style.Gap(4)).Children(func() {
+		components.ChartBar(months, s, components.ChartProps{Grid: true, Axis: true, Tooltip: true, Tick: shortMonth})
+		components.ChartLegend(s)
+	})
 }
 
 // BarDemo is the interactive card demo's plot: the theme palette
@@ -87,7 +89,7 @@ var (
 	mobile30  = []float64{150, 180, 120, 260, 290, 340, 180, 320, 110, 190, 350, 210, 380, 220, 170, 190, 360, 410, 180, 150, 200, 170, 230, 290, 250, 130, 420, 180, 240, 380}
 )
 
-var activeChart = 0 // 0 desktop, 1 mobile
+var activeChart = ui.NewSignal(0) // 0 desktop, 1 mobile
 
 func sum(vs []float64) int {
 	t := 0
@@ -110,8 +112,8 @@ func comma(n int) string {
 	return out
 }
 
-func BarDemo(c *ui.Context) {
-	tk := theme.TokensOf(c)
+func BarDemo() {
+	tk := theme.TokensOf()
 	// The docs' hero carries theme-blue: chart-2 blue-500 for Desktop,
 	// chart-1 blue-300 for Mobile, the same in light and dark.
 	blue500 := theme.OKLCH(0.623, 0.214, 259.815)
@@ -120,67 +122,63 @@ func BarDemo(c *ui.Context) {
 		{Label: "Desktop", Color: blue500, Values: desktop30},
 		{Label: "Mobile", Color: blue300, Values: mobile30},
 	}
-	shown := []components.ChartSeries{series[activeChart]}
 	totals := []int{sum(desktop30), sum(mobile30)}
 
 	// Full-bleed: no card, the header and plot fill the canvas.
-	ui.Column(c).Fill().Background(tk.Background).Children(func() {
-		// The header: title block on the left, the two totals as tabs.
-		head := ui.Row(c).FillWidth().Shrink(0).BorderWidth(0, 0, 1, 0).BorderColor(tk.Border)
-		head.Children(func() {
-			ui.Column(c).Grow(1).Justify(ui.Center).Gap(4).Padding(16, 24).Children(func() {
-				ui.Text(c, "Bar Chart - Interactive").FontSize(16).FontWeight(500).TextColor(tk.Foreground)
-				ui.Text(c, "Showing total visitors for the last 3 months").FontSize(14).
-					TextColor(tk.MutedForeground)
-			})
-			for i, s := range series {
-				i, s := i, s
-				tab := ui.Column(c).Gap(4).Justify(ui.Center).Padding(16, 32).
-					Cursor(ui.CursorPointer).FocusRing(false).Label(s.Label)
-				if i > 0 {
-					tab.BorderWidth(0, 0, 0, 1).BorderColor(tk.Border)
-				}
-				if activeChart == i {
-					tab.Background(theme.Over(tk.Background, tk.Muted.Alpha(0.5)))
-				}
-				tab.Children(func() {
-					ui.Text(c, s.Label).FontSize(12).TextColor(tk.MutedForeground)
-					ui.Text(c, comma(totals[i])).FontSize(24).FontWeight(700).
-						TextColor(tk.Foreground)
+	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(tk.Background)).Children(func() {
+		ui.Dynamic(func() {
+			active := activeChart.Get()
+			// The header: title block on the left, the two totals as tabs.
+			head := ui.Row().Style(style.Width(style.Fill), style.NoShrink(true), style.BorderColor(tk.Border), style.BorderWidth(0, 0, 1, 0))
+			head.Children(func() {
+				ui.Column().Style(style.Grow(1), style.Justify(style.Center), style.Gap(4), style.Padding(0, 24)).Children(func() {
+					ui.Text("Bar Chart - Interactive").Style(style.FontSize(16), style.FontWeight(500), style.TextColor(tk.Foreground))
+					ui.Text("Showing total visitors for the last 3 months").Style(style.FontSize(14), style.TextColor(tk.MutedForeground))
 				})
-				if tab.Clicked() || tab.Shortcut(0, ui.KeyEnter) {
-					activeChart = i
-					c.Invalidate()
+				for i, s := range series {
+					i, s := i, s
+					tab := ui.Column().Style(style.Gap(4), style.Justify(style.Center), style.Padding(24, 32), style.Cursor(style.CursorPointer)).FocusRing(false).Label(s.Label)
+					if i > 0 {
+						tab.Style(style.BorderWidth(0, 0, 0, 1)).Style(style.BorderColor(tk.Border))
+					}
+					if active == i {
+						tab.Style(style.Background(theme.Over(tk.Background, tk.Muted.Alpha(0.5))))
+					}
+					tab.Children(func() {
+						ui.Text(s.Label).Style(style.FontSize(12), style.FixedLineHeight(16), style.TextColor(tk.MutedForeground))
+						ui.Text(comma(totals[i])).Style(style.FontSize(30), style.FixedLineHeight(30), style.FontWeight(700), style.TextColor(tk.Foreground))
+					})
+					tab.OnClick(func() { activeChart.Set(i) })
 				}
-			}
-		})
-		// Side room as the BarChart's margin{left:12,right:12}: the end
-		// ticks overflow their bands.
-		ui.Column(c).Grow(1).MinHeight(0).Padding(24, 36).FillWidth().Children(func() {
-			components.ChartBar(c, days, shown, components.ChartProps{
-				Height: 250, Grid: true, Axis: true, Tooltip: true,
-				Square: true, Tick: heroTick,
+			})
+			// Side room as the BarChart's margin{left:12,right:12}: the end
+			// ticks overflow their bands.
+			ui.Column().Style(style.Grow(1), style.MinHeight(0), style.Padding(24, 36), style.Width(style.Fill)).Children(func() {
+				components.ChartBar(days, []components.ChartSeries{series[active]}, components.ChartProps{
+					Height: 250, Grid: true, Axis: true, Tooltip: true,
+					Square: true, Tick: heroTick,
+				})
 			})
 		})
 	})
 }
 
 // AreaDemo draws the theme-palette data as gradient areas.
-func AreaDemo(c *ui.Context) {
-	tk := theme.TokensOf(c)
+func AreaDemo() {
+	tk := theme.TokensOf()
 	s := []components.ChartSeries{
 		{Label: "Desktop", Color: tk.Chart[1], Values: desktop},
 		{Label: "Mobile", Color: tk.Chart[0], Values: mobile},
 	}
-	ui.Column(c).Width(560).Gap(4).Children(func() {
-		components.ChartArea(c, months, s, components.ChartProps{Grid: true, Axis: true, Tick: shortMonth})
-		components.ChartLegend(c, s)
+	ui.Column().Style(style.Width(560), style.Gap(4)).Children(func() {
+		components.ChartArea(months, s, components.ChartProps{Grid: true, Axis: true, Tick: shortMonth})
+		components.ChartLegend(s)
 	})
 }
 
 // PieDemo is the docs' donut with the visitors total in its hole.
-func PieDemo(c *ui.Context) {
-	tk := theme.TokensOf(c)
+func PieDemo() {
+	tk := theme.TokensOf()
 	slices := []components.ChartSlice{
 		{Label: "Chrome", Value: 275, Color: tk.Chart[0]},
 		{Label: "Safari", Value: 200, Color: tk.Chart[1]},
@@ -188,16 +186,15 @@ func PieDemo(c *ui.Context) {
 		{Label: "Edge", Value: 173, Color: tk.Chart[3]},
 		{Label: "Other", Value: 90, Color: tk.Chart[4]},
 	}
-	ui.Column(c).Center().Gap(8).Children(func() {
-		components.ChartDonut(c, slices, "925", "Total visitors")
-		row := ui.Row(c).Center().Gap(12)
+	ui.Column().Style(style.Align(style.Center), style.Justify(style.Center), style.Gap(8)).Children(func() {
+		components.ChartDonut(slices, "925", "Total visitors")
+		row := ui.Row().Style(style.Align(style.Center), style.Justify(style.Center), style.Gap(12))
 		row.Children(func() {
 			for _, s := range slices {
 				s := s
-				ui.Row(c).AlignItems(ui.Center).Gap(4).Children(func() {
-					ui.Box(c).Size(8, 8).Radius(2).Background(s.Color)
-					ui.Text(c, s.Label).SingleLine().FontSize(12).
-						TextColor(tk.Foreground)
+				ui.Row().Style(style.Align(style.Center), style.Gap(4)).Children(func() {
+					ui.Box().Style(style.Width(8), style.Height(8), style.Radius(2), style.Background(s.Color))
+					ui.Text(s.Label).Style(style.SingleLine(true), style.FontSize(12), style.TextColor(tk.Foreground))
 				})
 			}
 		})
@@ -205,17 +202,17 @@ func PieDemo(c *ui.Context) {
 }
 
 // RTL lays the chart out right to left with Arabic labels.
-func RTL(c *ui.Context) {
-	tk := theme.TokensOf(c)
+func RTL() {
+	tk := theme.TokensOf()
 	arMonths := []string{"يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو"}
 	s := []components.ChartSeries{
 		{Label: "سطح المكتب", Color: tk.Chart[1], Values: desktop},
 		{Label: "الجوال", Color: tk.Chart[0], Values: mobile},
 	}
-	components.DirectionProvider(c, components.DirectionRightToLeft, func() {
-		ui.Column(c).Width(560).Gap(4).Children(func() {
-			components.ChartBar(c, arMonths, s, components.ChartProps{Grid: true, Axis: true, Tooltip: true})
-			components.ChartLegend(c, s)
+	components.DirectionProvider(components.DirectionRightToLeft, func() {
+		ui.Column().Style(style.Width(560), style.Gap(4)).Children(func() {
+			components.ChartBar(arMonths, s, components.ChartProps{Grid: true, Axis: true, Tooltip: true})
+			components.ChartLegend(s)
 		})
 	})
 }

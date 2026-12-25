@@ -7,6 +7,12 @@ import { cn } from "@/lib/utils"
 export type DocLink = { title: string; to: string }
 export type TocItem = [string, string]
 
+const DocsTitleContext = React.createContext("")
+
+export function useDocsTitle() {
+  return React.useContext(DocsTitleContext)
+}
+
 // The docs page skeleton as on ui.shadcn.com: a 640px prose column with the
 // title row (Copy Page, prev/next buttons), a sticky right-hand table of
 // contents, and the bottom pager.
@@ -78,7 +84,7 @@ export function DocsPage({
             </p>
           </div>
           <div data-docs-content className="typeset w-full flex-1 pb-16 sm:pb-0">
-            {children}
+            <DocsTitleContext.Provider value={title}>{children}</DocsTitleContext.Provider>
           </div>
           <div className="hidden h-16 w-full items-center gap-2 px-4 sm:flex sm:px-0">
             {prev && (

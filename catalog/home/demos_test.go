@@ -14,10 +14,10 @@ import (
 func frame(t *testing.T, width, height int) (*ui.Tester, float32) {
 	t.Helper()
 	showcaseWidth, showcaseHeight = 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		Showcase(c)
-	}, width, height)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		Showcase()
+	}, float32(width), float32(height))
 	tt.Frame()
 	return tt, showcaseHeight
 }

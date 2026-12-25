@@ -1,8 +1,7 @@
 package attachment
 
 import (
-	_ "embed"
-
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 )
@@ -18,159 +17,118 @@ var (
 	table    = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>`))
 )
 
-// The docs' Unsplash thumbnails, embedded so the WASM demo needs no network.
-//
-//go:embed photos/workspace.jpg
-var workspaceJPG []byte
-
-//go:embed photos/desk.jpg
-var deskJPG []byte
-
-//go:embed photos/office.jpg
-var officeJPG []byte
-
 // groupScroll keeps the photo row's scroll place across frames.
-var groupScroll ui.ScrollState
+var groupScroll = ui.NewScrollState()
 
-type photo struct {
-	name, meta string
-	img        ui.ImageSource
-}
-
-var photos = []photo{
-	{name: "workspace.png", meta: "PNG · 820 KB"},
-	{name: "desk-reference.jpg", meta: "JPG · 1.1 MB"},
-	{name: "office-reference.jpg", meta: "JPG · 940 KB"},
-}
-
-func init() {
-	for i, data := range [][]byte{workspaceJPG, deskJPG, officeJPG} {
-		bmp, err := ui.DecodeBitmap(data)
-		if err != nil {
-			panic(err)
-		}
-		photos[i].img = bmp
-	}
-}
-
-// Photos reuses the embedded Unsplash thumbnails in other catalog examples.
-func Photos() [3]ui.ImageSource {
-	return [3]ui.ImageSource{photos[0].img, photos[1].img, photos[2].img}
-}
-
-var imageGlyph = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>`))
-
-func photoCards(c *ui.Context, withActions bool) {
-	components.AttachmentGroup(c, &groupScroll, func() {
+func photoCards() {
+	components.AttachmentGroup(groupScroll, func() {
 		for _, p := range photos {
-			props := components.AttachmentProps{
+			components.Attachment(components.AttachmentProps{
 				Title: p.name, Description: p.meta, Image: p.img, Vertical: true,
-			}
-			if withActions {
-				props.Removable = true
-			}
-			// As the docs: the × press is reported but left to the caller,
-			// so the demo keeps every card in place.
-			components.Attachment(c, props)
+			})
 		}
 	})
 }
 
 // Demo is the docs hero: the photo row above an uploading and a settled card.
-func Demo(c *ui.Context) {
-	ui.Column(c).Width(384).Gap(12).Children(func() {
-		photoCards(c, false)
-		components.Attachment(c, components.AttachmentProps{
+func Demo() {
+	ui.Column().Style(s.Width(384), s.Gap(12)).Children(func() {
+		photoCards()
+		components.Attachment(components.AttachmentProps{
 			Title: "sales-dashboard.pdf", Description: "Uploading · 64%",
 			State: components.AttachmentUploading, Removable: true,
 		})
-		components.Attachment(c, components.AttachmentProps{
+		components.Attachment(components.AttachmentProps{
 			Title: "message-renderer.tsx", Description: "TypeScript · 12 KB",
 			Icon: fileCode, Removable: true,
 		})
 	})
 }
 
-func Image(c *ui.Context) {
-	ui.Column(c).Width(384).Children(func() { photoCards(c, true) })
-}
-
-func States(c *ui.Context) {
-	ui.Column(c).Width(384).Gap(8).Children(func() {
-		components.Attachment(c, components.AttachmentProps{
+func States() {
+	ui.Column().Style(s.Width(384), s.Gap(8)).Children(func() {
+		components.Attachment(components.AttachmentProps{
 			Title: "selected-file.pdf", Description: "Ready to upload",
 			Icon: clock, State: components.AttachmentIdle, Removable: true,
 		})
-		components.Attachment(c, components.AttachmentProps{
+		components.Attachment(components.AttachmentProps{
 			Title: "design-system.zip", Description: "Uploading · 64%",
 			State: components.AttachmentUploading, Removable: true,
 		})
-		components.Attachment(c, components.AttachmentProps{
+		components.Attachment(components.AttachmentProps{
 			Title: "market-research.pdf", Description: "Processing document",
 			State: components.AttachmentProcessing, Removable: true,
 		})
-		components.Attachment(c, components.AttachmentProps{
+		components.Attachment(components.AttachmentProps{
 			Title: "financial-model.xlsx", Description: "Upload failed. Try again.",
 			Icon: fileWarn, State: components.AttachmentError, Removable: true,
-			Actions: func() { components.AttachmentAction(c, retry, "Retry upload") },
+			Actions: func() { components.AttachmentAction(retry, "Retry upload") },
 		})
-		components.Attachment(c, components.AttachmentProps{
+		components.Attachment(components.AttachmentProps{
 			Title: "uploaded-report.pdf", Description: "Uploaded · 1.8 MB",
 			Icon: check, Removable: true,
 		})
 	})
 }
 
-func Sizes(c *ui.Context) {
-	ui.Column(c).Width(384).Gap(12).Children(func() {
-		components.Attachment(c, components.AttachmentProps{
+func Sizes() {
+	ui.Column().Style(s.Width(384), s.Gap(12)).Children(func() {
+		components.Attachment(components.AttachmentProps{
 			Title: "Default attachment", Description: "PDF · 2.4 MB",
 		})
-		components.Attachment(c, components.AttachmentProps{
+		components.Attachment(components.AttachmentProps{
 			Title: "Small attachment", Description: "PDF · 2.4 MB", Size: components.AttachmentSizeSM,
 		})
-		components.Attachment(c, components.AttachmentProps{
+		components.Attachment(components.AttachmentProps{
 			Title: "Extra small attachment", Size: components.AttachmentSizeXS,
 		})
 	})
 }
 
-func GroupDemo(c *ui.Context) {
-	ui.Column(c).Width(384).Children(func() {
-		components.AttachmentGroup(c, &groupScroll, func() {
-			components.Attachment(c, components.AttachmentProps{
+func GroupDemo() {
+	ui.Column().Style(s.Width(384)).Children(func() {
+		components.AttachmentGroup(groupScroll, func() {
+			// The docs give each card w-64 (256).
+			card := func(p components.AttachmentProps) {
+				components.Attachment(p).Style(s.Width(256))
+			}
+			card(components.AttachmentProps{
 				Title: "briefing-notes.pdf", Description: "PDF · 1.4 MB", Removable: true,
 			})
-			components.Attachment(c, components.AttachmentProps{
-				Title: "workspace.png", Description: "PNG · 820 KB", Icon: imageGlyph, Removable: true,
+			card(components.AttachmentProps{
+				Title: "workspace.png", Description: "PNG · 820 KB", Image: workspaceImage, Removable: true,
 			})
-			components.Attachment(c, components.AttachmentProps{
+			card(components.AttachmentProps{
 				Title: "customers.csv", Description: "CSV · 18 KB", Icon: table, Removable: true,
 			})
-			components.Attachment(c, components.AttachmentProps{
+			card(components.AttachmentProps{
 				Title: "renderer.tsx", Description: "TSX · 12 KB", Icon: fileCode, Removable: true,
 			})
 		})
 	})
 }
 
-var previewOpen bool
+var previewOpen = ui.NewSignal(false)
 
 // Trigger makes the whole card open the preview dialog; the actions stay
 // clickable above it.
-func Trigger(c *ui.Context) {
-	ui.Column(c).Width(384).Children(func() {
-		e, _ := components.Attachment(c, components.AttachmentProps{
+func Trigger() {
+	ui.Column().Style(s.Width(384)).Children(func() {
+		e := components.Attachment(components.AttachmentProps{
 			Title: "research-summary.pdf", Description: "Open preview dialog",
 			Icon: search, Removable: true,
-			Actions: func() { components.AttachmentAction(c, copyIcon, "Copy link") },
+			Actions: func() { components.AttachmentAction(copyIcon, "Copy link") },
 		})
-		if e.Clicked() || e.Shortcut(0, ui.KeyEnter) {
-			previewOpen = true
-			c.Invalidate()
-		}
-		components.Dialog(c, &previewOpen, components.DialogProps{Title: "research-summary.pdf"}, func() {
-			components.DialogHeader(c, "research-summary.pdf",
+		e.OnClick(func() { previewOpen.Set(true) })
+		e.OnKey(func(k ui.KeyEvent) bool {
+			if k.Key == ui.KeyEnter && k.Mods == 0 {
+				previewOpen.Set(true)
+				return true
+			}
+			return false
+		})
+		components.Dialog(previewOpen, components.DialogProps{Title: "research-summary.pdf", Width: 448}, func() {
+			components.DialogHeader("research-summary.pdf",
 				"The attachment trigger fills the card and opens the dialog, while the actions stay independently clickable above it.")
 		})
 	})

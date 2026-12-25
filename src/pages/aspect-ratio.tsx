@@ -11,11 +11,10 @@ export function AspectRatioPage() {
         demo: "aspect-ratio/demo",
         source: demoSrc,
         height: 300,
-        preview: <div className="aspect-video w-96 rounded-lg bg-[#d3d3d3] dark:bg-[#565656]" />,
       }}
       usage={`import "github.com/mingslife/shadcn-mygo/components"
 
-components.AspectRatio(c, 16.0/9.0, func() {
+components.AspectRatio(16.0/9.0, func() {
     // media: the height follows the width
 })`}
       sections={[
@@ -31,7 +30,6 @@ components.AspectRatio(c, 16.0/9.0, func() {
           demo: "aspect-ratio/square",
           source: demoSrc,
           height: 280,
-          preview: <div className="size-48 rounded-lg bg-[#d3d3d3] dark:bg-[#565656]" />,
         },
         {
           id: "portrait",
@@ -45,7 +43,6 @@ components.AspectRatio(c, 16.0/9.0, func() {
           demo: "aspect-ratio/portrait",
           source: demoSrc,
           height: 384,
-          preview: <div className="h-[284px] w-40 rounded-lg bg-[#d3d3d3] dark:bg-[#565656]" />,
         },
         {
           id: "rtl",
@@ -59,14 +56,6 @@ components.AspectRatio(c, 16.0/9.0, func() {
           demo: "aspect-ratio/rtl",
           source: demoSrc,
           height: 320,
-          preview: (
-            <figure dir="rtl" className="w-96">
-              <div className="aspect-video rounded-lg bg-[#d3d3d3] dark:bg-[#565656]" />
-              <figcaption className="mt-2 text-center text-sm text-muted-foreground">
-                منظر طبيعي جميل
-              </figcaption>
-            </figure>
-          ),
         },
       ]}
       api={[

@@ -16,23 +16,11 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function Bar({ titles }: { titles: string[] }) {
-  return (
-    <div className="flex h-8 w-72 items-center gap-0.5 rounded-lg border p-[3px] text-sm">
-      {titles.map((m) => (
-        <span key={m} className="rounded-sm px-1.5 py-0.5 font-medium">
-          {m}
-        </span>
-      ))}
-    </div>
-  )
-}
-
 export function MenubarPage() {
   return (
     <DocsPage
       title="Menubar"
-      description="A persistent menu bar with a set of menus, one open at a time."
+      description="A visually persistent menu common in desktop applications that provides quick access to a consistent set of commands."
       toc={toc}
       prev={{ title: "Marker", to: "/docs/components/marker" }}
       next={{ title: "Message", to: "/docs/components/message" }}
@@ -43,29 +31,40 @@ export function MenubarPage() {
         source={demoSrc}
         height={420}
         scroll
-        preview={<Bar titles={["File", "Edit", "View", "Profiles"]} />}
       />
 
       <DocHeading id="installation">Installation</DocHeading>
       <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
 
       <DocHeading id="usage">Usage</DocHeading>
-      <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
+      <CodeBlock lang="go" code={`import (
+    "github.com/egoist/mygo/ui"
+    "github.com/mingslife/shadcn-mygo/components"
+)`} />
       <CodeBlock
         lang="go"
-        code={`var file, edit bool
-components.Menubar(c, []components.MenubarMenu{
-    {Title: "File", Open: &file, Content: func() {
-        components.MenubarItem(c, "New Tab", components.MenubarItemProps{Shortcut: "⌘T"})
-        components.MenubarItem(c, "New Window", components.MenubarItemProps{Shortcut: "⌘N"})
-        components.MenubarSeparator(c)
-        components.MenubarItem(c, "Share", components.MenubarItemProps{})
-        components.MenubarItem(c, "Print", components.MenubarItemProps{Shortcut: "⌘P"})
-    }},
-    {Title: "Edit", Open: &edit, Content: func() {
-        components.MenubarItem(c, "Undo", components.MenubarItemProps{Shortcut: "⌘Z"})
-    }},
-})`}
+        code={`// Keep signals outside the render function so menu state persists.
+var file, edit = ui.NewSignal(false), ui.NewSignal(false)
+
+func ExampleMenubar() {
+    components.Menubar([]components.MenubarMenu{
+        {Title: "File", Open: file, Content: func() {
+            components.MenubarItem("New Tab", components.MenubarItemProps{Shortcut: "⌘T"}).
+                OnClick(func() { file.Set(false) })
+            components.MenubarItem("New Window", components.MenubarItemProps{Shortcut: "⌘N"}).
+                OnClick(func() { file.Set(false) })
+            components.MenubarSeparator()
+            components.MenubarItem("Share", components.MenubarItemProps{}).
+                OnClick(func() { file.Set(false) })
+            components.MenubarItem("Print", components.MenubarItemProps{Shortcut: "⌘P"}).
+                OnClick(func() { file.Set(false) })
+        }},
+        {Title: "Edit", Open: edit, Content: func() {
+            components.MenubarItem("Undo", components.MenubarItemProps{Shortcut: "⌘Z"}).
+                OnClick(func() { edit.Set(false) })
+        }},
+    })
+}`}
       />
 
       <DocHeading id="composition">Composition</DocHeading>
@@ -101,7 +100,6 @@ components.Menubar(c, []components.MenubarMenu{
         source={demoSrc}
         height={340}
         scroll
-        preview={<Bar titles={["View", "Format"]} />}
       />
 
       <DocHeading id="radio">Radio</DocHeading>
@@ -114,7 +112,6 @@ components.Menubar(c, []components.MenubarMenu{
         source={demoSrc}
         height={340}
         scroll
-        preview={<Bar titles={["Profiles", "Theme"]} />}
       />
 
       <DocHeading id="submenu">Submenu</DocHeading>
@@ -127,7 +124,6 @@ components.Menubar(c, []components.MenubarMenu{
         source={demoSrc}
         height={380}
         scroll
-        preview={<Bar titles={["File", "Edit"]} />}
       />
 
       <DocHeading id="with-icons">With Icons</DocHeading>
@@ -140,7 +136,6 @@ components.Menubar(c, []components.MenubarMenu{
         source={demoSrc}
         height={320}
         scroll
-        preview={<Bar titles={["File", "More"]} />}
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -154,31 +149,26 @@ components.Menubar(c, []components.MenubarMenu{
         source={demoSrc}
         height={420}
         scroll
-        preview={
-          <div dir="rtl">
-            <Bar titles={["ملف", "تعديل", "عرض", "الملفات الشخصية"]} />
-          </div>
-        }
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Menubar</h3>
       <p>
-        <code>Menubar(c, menus []MenubarMenu) ui.Element</code> draws the bar; opening one menu closes the others, and
+        <code>Menubar(menus []MenubarMenu) ui.Element</code> draws the bar; opening one menu closes the others, and
         while one is open the pointer switches menus as it crosses the titles.
       </p>
       <ApiTable
         rows={[
           ["Menu.Title", "string", "—"],
-          ["Menu.Open", "*bool", "—"],
+          ["Menu.Open", "*ui.Signal[bool]", "—"],
           ["Menu.Content", "func()", "—"],
           ["Menu.Width", "float32", "0 (fits, min 144)"],
         ]}
       />
       <h3>MenubarItem</h3>
       <p>
-        <code>MenubarItem(c, label, MenubarItemProps) (ui.Element, bool)</code> draws an action row; the bool reports the
-        click.
+        <code>MenubarItem(label, MenubarItemProps) ui.Element</code> draws an action row; attach{" "}
+        <code>OnClick</code> to the returned element to handle the click.
       </p>
       <ApiTable
         rows={[
@@ -191,13 +181,13 @@ components.Menubar(c, []components.MenubarMenu{
       />
       <h3>MenubarCheckItem / MenubarRadioItem</h3>
       <p>
-        <code>MenubarCheckItem(c, label, checked)</code> toggles; <code>MenubarRadioItem(c, label, selected, props)</code>{" "}
+        <code>MenubarCheckItem(label, checked)</code> toggles; <code>MenubarRadioItem(label, selected, props)</code>{" "}
         picks exclusively. Their indicator sits before the label.
       </p>
       <h3>MenubarSubMenu / MenubarLabel / MenubarSeparator</h3>
       <p>
-        <code>MenubarSubMenu(c, label, open *bool, content)</code> opens a nested panel; <code>MenubarLabel(c, text)</code>{" "}
-        heads a group; <code>MenubarSeparator(c)</code> rules between groups.
+        <code>MenubarSubMenu(label, open *ui.Signal[bool], content)</code> opens a nested panel; <code>MenubarLabel(text)</code>{" "}
+        heads a group; <code>MenubarSeparator()</code> rules between groups.
       </p>
     </DocsPage>
   )

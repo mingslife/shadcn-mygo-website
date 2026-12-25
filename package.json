@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "build:examples": "cd catalog && go run ./cmd/example-inventory -generate -out example-sources.json",
     "build:wasm": "node scripts/build-wasm.mjs",
-    "build": "pnpm build:wasm && tsc -b && vite build",
+    "build": "pnpm build:examples && pnpm build:wasm && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"
   },

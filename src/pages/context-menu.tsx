@@ -20,17 +20,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function Trigger({ label = "Right click here", rtl = false }: { label?: string; rtl?: boolean }) {
-  return (
-    <div
-      dir={rtl ? "rtl" : undefined}
-      className="flex aspect-video w-full max-w-xs items-center justify-center rounded-xl border border-dashed text-sm"
-    >
-      {label}
-    </div>
-  )
-}
-
 export function ContextMenuPage() {
   return (
     <DocsPage
@@ -44,9 +33,8 @@ export function ContextMenuPage() {
         id="demo"
         demo="context-menu/demo"
         source={demoSrc}
-        height={420}
+        height={580}
         scroll
-        preview={<Trigger />}
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -56,12 +44,12 @@ export function ContextMenuPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`var open bool
-components.ContextMenu(c, target, &open, components.ContextMenuProps{}, func() {
-    components.ContextMenuItem(c, "Profile", components.ContextMenuItemProps{})
-    components.ContextMenuItem(c, "Billing", components.ContextMenuItemProps{})
-    components.ContextMenuItem(c, "Team", components.ContextMenuItemProps{})
-    components.ContextMenuItem(c, "Subscription", components.ContextMenuItemProps{})
+        code={`open := ui.NewSignal(false)
+components.ContextMenu(target, open, components.ContextMenuProps{}, func() {
+    components.ContextMenuItem("Profile", components.ContextMenuItemProps{}).OnClick(func() { open.Set(false) })
+    components.ContextMenuItem("Billing", components.ContextMenuItemProps{}).OnClick(func() { open.Set(false) })
+    components.ContextMenuItem("Team", components.ContextMenuItemProps{}).OnClick(func() { open.Set(false) })
+    components.ContextMenuItem("Subscription", components.ContextMenuItemProps{}).OnClick(func() { open.Set(false) })
 })`}
       />
 
@@ -85,45 +73,45 @@ components.ContextMenu(c, target, &open, components.ContextMenuProps{}, func() {
 
       <DocHeading id="basic">Basic</DocHeading>
       <p>A simple context menu with a few actions.</p>
-      <Example id="basic-example" demo="context-menu/basic" source={demoSrc} height={300} scroll preview={<Trigger />} />
+      <Example id="basic-example" demo="context-menu/basic" source={demoSrc} height={300} scroll />
 
       <DocHeading id="submenu">Submenu</DocHeading>
       <p>
         Use <code>ContextMenuSubMenu</code> to nest secondary actions.
       </p>
-      <Example id="submenu-example" demo="context-menu/submenu" source={demoSrc} height={360} scroll preview={<Trigger />} />
+      <Example id="submenu-example" demo="context-menu/submenu" source={demoSrc} height={360} scroll />
 
       <DocHeading id="shortcuts">Shortcuts</DocHeading>
       <p>
         Add a <code>Shortcut</code> to show keyboard hints.
       </p>
-      <Example id="shortcuts-example" demo="context-menu/shortcuts" source={demoSrc} height={320} scroll preview={<Trigger />} />
+      <Example id="shortcuts-example" demo="context-menu/shortcuts" source={demoSrc} height={360} scroll />
 
       <DocHeading id="groups">Groups</DocHeading>
       <p>Group related actions and separate them with dividers.</p>
-      <Example id="groups-example" demo="context-menu/groups" source={demoSrc} height={420} scroll preview={<Trigger />} />
+      <Example id="groups-example" demo="context-menu/groups" source={demoSrc} height={700} scroll />
 
       <DocHeading id="icons">Icons</DocHeading>
       <p>Combine icons with labels for quick scanning.</p>
-      <Example id="icons-example" demo="context-menu/icons" source={demoSrc} height={320} scroll preview={<Trigger />} />
+      <Example id="icons-example" demo="context-menu/icons" source={demoSrc} height={320} scroll />
 
       <DocHeading id="checkboxes">Checkboxes</DocHeading>
       <p>
         Use <code>ContextMenuCheckItem</code> for toggles.
       </p>
-      <Example id="checkboxes-example" demo="context-menu/checkboxes" source={demoSrc} height={300} scroll preview={<Trigger />} />
+      <Example id="checkboxes-example" demo="context-menu/checkboxes" source={demoSrc} height={300} scroll />
 
       <DocHeading id="radio">Radio</DocHeading>
       <p>
         Use <code>ContextMenuRadioItem</code> for exclusive choices.
       </p>
-      <Example id="radio-example" demo="context-menu/radio" source={demoSrc} height={360} scroll preview={<Trigger />} />
+      <Example id="radio-example" demo="context-menu/radio" source={demoSrc} height={430} scroll />
 
       <DocHeading id="destructive">Destructive</DocHeading>
       <p>
         Set <code>Destructive</code> to style the menu item as destructive.
       </p>
-      <Example id="destructive-example" demo="context-menu/destructive" source={demoSrc} height={320} scroll preview={<Trigger />} />
+      <Example id="destructive-example" demo="context-menu/destructive" source={demoSrc} height={320} scroll />
 
       <DocHeading id="sides">Sides</DocHeading>
       <p>
@@ -136,14 +124,6 @@ components.ContextMenu(c, target, &open, components.ContextMenuProps{}, func() {
         source={demoSrc}
         height={340}
         scroll
-        preview={
-          <div className="grid w-full max-w-sm grid-cols-2 gap-4">
-            <Trigger label="Right click (top)" />
-            <Trigger label="Right click (right)" />
-            <Trigger label="Right click (bottom)" />
-            <Trigger label="Right click (left)" />
-          </div>
-        }
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -155,9 +135,8 @@ components.ContextMenu(c, target, &open, components.ContextMenuProps{}, func() {
         id="rtl-example"
         demo="context-menu/rtl"
         source={demoSrc}
-        height={420}
+        height={460}
         scroll
-        preview={<Trigger label="انقر بزر الماوس الأيمن هنا" rtl />}
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>

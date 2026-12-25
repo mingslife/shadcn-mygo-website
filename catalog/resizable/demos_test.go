@@ -3,23 +3,24 @@ package resizable
 import (
 	"testing"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
 )
 
-func tester(view func(*ui.Context), w, h int) *ui.Tester {
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { view(c) })
-	}, w, h)
+func tester(view func(), w, h int) *ui.Tester {
+	return ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Center), style.Padding(20)).Children(func() { view() })
+	}, float32(w), float32(h))
 }
 
 func rtlTester(w, h int) *ui.Tester {
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Children(func() { RTL(c) })
-	}, w, h)
+	return ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() { RTL() })
+	}, float32(w), float32(h))
 }
 
 func splitters(tt *ui.Tester) []ui.AccessInfo {
@@ -81,9 +82,9 @@ func TestHandleResizeAndSmallWindow(t *testing.T) {
 	tt := tester(Handle, 638, 320)
 	s := splitters(tt)[0].Bounds
 	x, y := s.X+s.W/2, s.Y+s.H/2
-	tt.Press(x, y)
-	tt.Move(x+40, y)
-	tt.Release(x+40, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
+	tt.MoveTo(ui.Point{X: x + 40, Y: y})
+	tt.Release(ui.Point{X: x + 40, Y: y})
 	after := splitters(tt)[0].Bounds
 	if after.X <= s.X+20 {
 		t.Fatalf("drag did not move divider: %v -> %v", s, after)
@@ -93,12 +94,32 @@ func TestHandleResizeAndSmallWindow(t *testing.T) {
 		t.Fatal("arrow key did not move the divider")
 	}
 	for _, width := range []int{240, 160, 720} {
-		tt.SetSize(width, 320)
+		tt.Resize(float32(width), 320)
 		one, ok1 := tt.Find("Sidebar")
 		two, ok2 := tt.Find("Content")
 		if !ok1 || !ok2 || one.X < 0 || two.X+two.W > float32(width) {
 			t.Fatalf("window width %d content outside viewport: %v %v", width, one, two)
 		}
+	}
+}
+
+func TestNestedDividerResize(t *testing.T) {
+	tt := tester(Demo, 638, 320)
+	before := splitters(tt)
+	if len(before) != 2 {
+		t.Fatalf("got %d splitters, want 2", len(before))
+	}
+	s := before[1].Bounds
+	x, y := s.X+s.W/2, s.Y+s.H/2
+	tt.Press(ui.Point{X: x, Y: y}, 0)
+	tt.MoveTo(ui.Point{X: x, Y: y + 30})
+	tt.Release(ui.Point{X: x, Y: y + 30})
+	after := splitters(tt)
+	if after[1].Bounds.Y <= s.Y+15 {
+		t.Fatalf("nested divider did not move: %v -> %v", s, after[1].Bounds)
+	}
+	if after[0].Bounds.X != before[0].Bounds.X {
+		t.Fatalf("nested drag moved outer divider: %v -> %v", before[0].Bounds, after[0].Bounds)
 	}
 }
 
@@ -111,9 +132,9 @@ func TestRTLLanguageAndDrag(t *testing.T) {
 	}
 	s := splitters(tt)[0].Bounds
 	x, y := s.X+s.W/2, s.Y+s.H/2
-	tt.Press(x, y)
-	tt.Move(x-30, y)
-	tt.Release(x-30, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
+	tt.MoveTo(ui.Point{X: x - 30, Y: y})
+	tt.Release(ui.Point{X: x - 30, Y: y})
 	if next := splitters(tt)[0].Bounds; next.X >= s.X-15 {
 		t.Fatalf("RTL drag did not move left: %v -> %v", s, next)
 	}

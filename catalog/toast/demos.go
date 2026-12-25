@@ -3,12 +3,14 @@ package toast
 import (
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 )
 
-func Demo(c *ui.Context) {
-	if components.Button(c, "Show Toast", components.ButtonProps{Variant: components.ButtonOutline}).Clicked() {
+func Demo() {
+	components.Button("Show Toast", components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
+		c := ui.Current()
 		var id string
 		id = c.AddToast(ui.Toast{
 			Title:       "Event created",
@@ -16,12 +18,12 @@ func Demo(c *ui.Context) {
 			Action:      "Undo",
 			OnAction:    func() { c.CloseToast(id) },
 		})
-	}
-	components.ToastHost(c)
+	})
+	components.ToastHost()
 }
 
-func Types(c *ui.Context) {
-	ui.Row(c).Wrap().Gap(8).Children(func() {
+func Types() {
+	ui.Row().Style(s.Wrap(true), s.Gap(8)).Children(func() {
 		for _, example := range []struct {
 			label, kind, description string
 		}{
@@ -31,58 +33,48 @@ func Types(c *ui.Context) {
 			{"Warning", "warning", "The event cannot start before 8:00 AM."},
 			{"Error", "error", "The event could not be created."},
 		} {
-			if components.Button(c, example.label, components.ButtonProps{Variant: components.ButtonOutline}).Clicked() {
-				c.AddToast(ui.Toast{Type: example.kind, Description: example.description})
-			}
-		}
-	})
-	components.ToastHost(c)
-}
-
-type pendingPromise struct {
-	id       string
-	deadline time.Time
-}
-
-type promiseState struct {
-	pending []pendingPromise
-}
-
-// Promise simulates the official two-second promise without making a request.
-func Promise(c *ui.Context) {
-	box := ui.Column(c)
-	state := ui.Local(box, "toast-promise", func() promiseState { return promiseState{} })
-	box.Children(func() {
-		now := c.Now()
-		kept := state.pending[:0]
-		for _, pending := range state.pending {
-			if remaining := pending.deadline.Sub(now); remaining > 0 {
-				kept = append(kept, pending)
-				c.After(remaining)
-			} else {
-				c.AddToast(ui.Toast{ID: pending.id, Type: "success", Title: "Event created."})
-			}
-		}
-		state.pending = kept
-
-		if components.Button(c, "Create Event", components.ButtonProps{Variant: components.ButtonOutline}).Clicked() {
-			var id string
-			id = c.AddToast(ui.Toast{
-				Title:   "Creating event…",
-				Type:    "loading",
-				Timeout: -1,
-				OnClose: func() {
-					for i, pending := range state.pending {
-						if pending.id == id {
-							state.pending = append(state.pending[:i], state.pending[i+1:]...)
-							break
-						}
-					}
-				},
+			example := example
+			components.Button(example.label, components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
+				ui.Current().AddToast(ui.Toast{Type: example.kind, Description: example.description})
 			})
-			state.pending = append(state.pending, pendingPromise{id: id, deadline: now.Add(2 * time.Second)})
-			c.After(2 * time.Second)
 		}
 	})
-	components.ToastHost(c)
+	components.ToastHost()
+}
+
+// eventPromiseToast updates one toast when the asynchronous operation completes.
+// The completion callback must run on the UI thread.
+func eventPromiseToast(c *ui.Context, start func(func(error))) {
+	dismissed, completed := false, false
+	id := c.AddToast(ui.Toast{
+		Title:   "Creating event…",
+		Type:    "loading",
+		Timeout: -1,
+		OnClose: func() { dismissed = true },
+	})
+	start(func(err error) {
+		if dismissed || completed {
+			return
+		}
+		completed = true
+		result := ui.Toast{ID: id, Type: "success", Title: "Event created."}
+		if err != nil {
+			result.Type = "error"
+			result.Title = "Could not create event."
+		}
+		c.AddToast(result)
+	})
+}
+
+// Promise simulates the official two-second, always-successful operation.
+func Promise() {
+	ui.Column().Children(func() {
+		components.Button("Create Event", components.ButtonProps{Variant: components.ButtonOutline}).OnClick(func() {
+			c := ui.Current()
+			eventPromiseToast(c, func(done func(error)) {
+				c.After(2*time.Second, func() { done(nil) })
+			})
+		})
+	})
+	components.ToastHost()
 }

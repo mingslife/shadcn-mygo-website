@@ -2,7 +2,6 @@ import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
-import { Button } from "@/components/ui/button"
 import demoSrc from "@catalog/hovercard/demos.go?raw"
 
 const toc: TocItem[] = [
@@ -16,12 +15,6 @@ const toc: TocItem[] = [
   ["rtl", "RTL"],
   ["api-reference", "API Reference"],
 ]
-
-function BasicPreview() {
-  return (
-    <Button variant="link">Hover Here</Button>
-  )
-}
 
 export function HoverCardPage() {
   return (
@@ -37,7 +30,6 @@ export function HoverCardPage() {
         demo="hover-card/demo"
         source={demoSrc}
         height={320}
-        preview={<BasicPreview />}
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -54,12 +46,12 @@ export function HoverCardPage() {
       <CodeBlock
         lang="go"
         code={`// Keep open across frames.
-var open bool
+open := ui.NewSignal(false)
 
 // In the view:
-anchor := components.Button(c, "Hover Here", components.ButtonProps{Variant: components.ButtonLink})
-components.HoverCard(c, anchor, &open, components.HoverCardProps{}, func() {
-    ui.Text(c, "The React Framework – created and maintained by @vercel.")
+anchor := components.Button("Hover Here", components.ButtonProps{Variant: components.ButtonLink})
+components.HoverCard(anchor, open, components.HoverCardProps{}, func() {
+    ui.Text("The React Framework – created and maintained by @vercel.")
 })`}
       />
 
@@ -81,11 +73,11 @@ components.HoverCard(c, anchor, &open, components.HoverCardProps{}, func() {
         lang="go"
         code={`import "time"
 
-components.HoverCard(c, anchor, &open, components.HoverCardProps{
+components.HoverCard(anchor, open, components.HoverCardProps{
     Delay: 100 * time.Millisecond,
     CloseDelay: 200 * time.Millisecond,
 }, func() {
-    ui.Text(c, "Content")
+    ui.Text("Content")
 })`}
       />
 
@@ -94,11 +86,11 @@ components.HoverCard(c, anchor, &open, components.HoverCardProps{
         Set <code>Side</code> and <code>Align</code> to control placement. The card flips
         when there is not enough room.
       </p>
-      <CodeBlock lang="go" code={`components.HoverCard(c, anchor, &open, components.HoverCardProps{
+      <CodeBlock lang="go" code={`components.HoverCard(anchor, open, components.HoverCardProps{
     Side: components.HoverCardSideTop,
     Align: components.HoverCardAlignStart,
 }, func() {
-    ui.Text(c, "Content")
+    ui.Text("Content")
 })`} />
 
       <DocHeading id="basic">Basic</DocHeading>
@@ -107,7 +99,6 @@ components.HoverCard(c, anchor, &open, components.HoverCardProps{
         demo="hover-card/demo"
         source={demoSrc}
         height={320}
-        preview={<BasicPreview />}
       />
 
       <DocHeading id="sides">Sides</DocHeading>
@@ -116,7 +107,6 @@ components.HoverCard(c, anchor, &open, components.HoverCardProps{
         demo="hover-card/sides"
         source={demoSrc}
         height={352}
-        preview={<div className="flex flex-wrap justify-center gap-2">{["Left", "Top", "Bottom", "Right"].map((side) => <Button key={side} variant="outline">{side}</Button>)}</div>}
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -129,7 +119,6 @@ components.HoverCard(c, anchor, &open, components.HoverCardProps{
         demo="hover-card/rtl"
         source={demoSrc}
         height={320}
-        preview={<div dir="rtl" className="flex flex-wrap justify-center gap-2">{["يسار", "أعلى", "أسفل", "يمين"].map((side) => <Button key={side} variant="outline">{side}</Button>)}</div>}
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>

@@ -4,15 +4,6 @@ import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
 import demoSrc from "@catalog/messagescroller/demos.go?raw"
 
-function exampleSource(name: string) {
-  const start = demoSrc.indexOf(`func ${name}(`)
-  if (start < 0) return demoSrc
-  const rest = demoSrc.slice(start + 1)
-  const next = rest.search(/\n(?:func |var |type |\/\/ ----)/)
-  const end = next < 0 ? undefined : start + 1 + next
-  return `// Excerpt from catalog/messagescroller/demos.go; shared helpers are omitted.\n${demoSrc.slice(start, end).trim()}`
-}
-
 const toc: TocItem[] = [
   ["what-makes", "What Makes a Great Streaming Chat Experience"],
   ["message-scroller", "MessageScroller"],
@@ -38,21 +29,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function Card({ title, desc }: { title: string; desc: string }) {
-  return (
-    <div className="flex h-140 w-full max-w-sm flex-col overflow-hidden rounded-3xl border bg-card py-5">
-      <div className="flex flex-col gap-1 border-b px-5 pb-5">
-        <span className="text-base font-medium">{title}</span>
-        <span className="text-sm text-muted-foreground">{desc}</span>
-      </div>
-      <div className="flex grow flex-col gap-8 p-5 text-sm">
-        <div className="self-end max-w-[80%] rounded-2xl bg-muted px-3 py-2">A user turn.</div>
-        <div className="self-start w-full">The reply streams in below it.</div>
-      </div>
-    </div>
-  )
-}
-
 export function MessageScrollerPage() {
   return (
     <DocsPage
@@ -65,13 +41,10 @@ export function MessageScrollerPage() {
       <Example
         id="demo"
         demo="message-scroller/demo"
-        source={exampleSource("Demo")}
+        source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="New Chat" desc="How can I help you today?" />}
       />
-      <p>Each example shows an excerpt; shared helpers are in <code>catalog/messagescroller/demos.go</code>.</p>
-
       <DocHeading id="what-makes">What Makes a Great Streaming Chat Experience</DocHeading>
       <p>
         Building a chat interface used to be simple. You create an inverted list with an input. Type a message, it appends
@@ -120,19 +93,21 @@ export function MessageScrollerPage() {
 
       <DocHeading id="usage">Usage</DocHeading>
       <CodeBlock lang="go" code={`import (
+    s "github.com/egoist/mygo/style"
     "github.com/egoist/mygo/ui"
     "github.com/mingslife/shadcn-mygo/components"
 )`} />
       <CodeBlock
         lang="go"
-        code={`var feed ui.ScrollState
-components.MessageScrollerWith(c, &feed, components.MessageScrollerProps{
-    Count:      len(messages),
+        code={`feed := ui.NewScrollState()
+count := ui.NewSignal(len(messages))
+components.MessageScrollerWith(feed, components.MessageScrollerProps{
+    Count:      count,
     AutoScroll: true,
 }, func() {
-    ui.Column(c).Gap(32).FillWidth().Padding(20).Children(func() {
+    ui.Column().Style(s.Gap(32), s.Width(s.Fill), s.Padding(20)).Children(func() {
         for _, m := range messages {
-            components.MessageScrollerItem(c, m.ID, m.Own, func() {
+            components.MessageScrollerItem(m.ID, m.Own, func() {
                 // a Message, Marker, or any row
             })
         }
@@ -143,7 +118,7 @@ components.MessageScrollerWith(c, &feed, components.MessageScrollerProps{
         <code>MessageScroller</code> fills its parent, so place it inside a height-constrained container.
         Keep <code>feed</code> across builds and update <code>Count</code> when rows are added or removed.
         Enable <code>PreserveOnPrepend</code> if older rows will be inserted.
-        Call <code>MessageScrollerRelease(&amp;feed)</code> on the UI thread when the transcript is permanently
+        Call <code>MessageScrollerRelease(feed)</code> on the UI thread when the transcript is permanently
         removed or reset to discard its cached measurements.
       </p>
 
@@ -171,18 +146,17 @@ components.MessageScrollerWith(c, &feed, components.MessageScrollerProps{
       <h3 id="anchoring-turns">Anchoring Turns</h3>
       <p>
         A turn is the part of the conversation that starts a new exchange. Mark the row that starts it with the item's
-        anchor flag. When a new anchor is appended, the viewport moves it near the top and keeps a peek of the previous
+        anchor argument. When a new anchor is appended, the viewport moves it near the top and keeps a peek of the previous
         row above it.
       </p>
-      <CodeBlock lang="go" code={`components.MessageScrollerItem(c, m.ID, m.Own, func() { /* ... */ })`} />
+      <CodeBlock lang="go" code={`components.MessageScrollerItem(m.ID, m.Own, func() { /* ... */ })`} />
       <p>Anchors are not tied to role: any row can start a meaningful turn.</p>
       <Example
         id="anchoring-example"
         demo="message-scroller/anchoring"
-        source={exampleSource("Anchoring")}
+        source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Anchoring Turns" desc="Choose which role settles near the top edge." />}
       />
 
       <h3 id="group-chat">Group Chat</h3>
@@ -193,10 +167,9 @@ components.MessageScrollerWith(c, &feed, components.MessageScrollerProps{
       <Example
         id="group-chat-example"
         demo="message-scroller/group-chat"
-        source={exampleSource("GroupChat")}
+        source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Group Chat" desc="A group chat with several participants and an assistant." />}
       />
 
       <h3 id="keeping-context-visible">Keeping Context Visible</h3>
@@ -208,10 +181,9 @@ components.MessageScrollerWith(c, &feed, components.MessageScrollerProps{
       <Example
         id="previous-context-example"
         demo="message-scroller/previous-context"
-        source={exampleSource("PreviousContext")}
+        source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Keeping Context Visible" desc="New turns keep part of the previous reply in view." />}
       />
 
       <h3 id="following-the-live-edge">Following the Live Edge</h3>
@@ -223,10 +195,9 @@ components.MessageScrollerWith(c, &feed, components.MessageScrollerProps{
       <Example
         id="streaming-example"
         demo="message-scroller/streaming"
-        source={exampleSource("Streaming")}
+        source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Streaming Messages" desc="Auto-scroll follows the live edge of the conversation." />}
       />
 
       <h3 id="opening-saved-threads">Opening Saved Threads</h3>
@@ -239,10 +210,9 @@ components.MessageScrollerWith(c, &feed, components.MessageScrollerProps{
       <Example
         id="opening-position-example"
         demo="message-scroller/opening-position"
-        source={exampleSource("OpeningPosition")}
+        source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Opening Position" desc="Choose where a saved transcript opens." />}
       />
 
       <h3 id="avoiding-a-flash-on-reload">Avoiding a Flash on Reload</h3>
@@ -260,10 +230,9 @@ components.MessageScrollerWith(c, &feed, components.MessageScrollerProps{
       <Example
         id="load-history-example"
         demo="message-scroller/load-history"
-        source={exampleSource("LoadHistory")}
+        source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Load History" desc="Prepended messages keep your place." />}
       />
 
       <h3 id="animating-new-messages">Animating New Messages</h3>
@@ -274,31 +243,30 @@ components.MessageScrollerWith(c, &feed, components.MessageScrollerProps{
       <Example
         id="animation-example"
         demo="message-scroller/animation"
-        source={exampleSource("Animation")}
+        source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Animation" desc="Choose how user messages are animated." />}
       />
 
       <h3 id="jumping-to-messages">Jumping to Messages</h3>
       <p>
         Search results, permalinks, and toolbar buttons drive the transcript through the scroll state:{" "}
         <code>MessageScrollerToMessage</code>, <code>MessageScrollerToEnd</code>, <code>MessageScrollerToStart</code>.
-        <code>MessageScrollerToMessage</code> returns false if the feed or target has not been measured.
+        <code>MessageScrollerToMessage</code> returns false if the feed or target is not registered. A true result
+        queues the jump; it does not guarantee that the target has been measured or is already visible.
       </p>
       <CodeBlock
         lang="go"
-        code={`components.MessageScrollerToMessage(&feed, "command-activation")
-components.MessageScrollerToEnd(&feed)
-components.MessageScrollerToStart(&feed)`}
+        code={`components.MessageScrollerToMessage(feed, "command-activation")
+components.MessageScrollerToEnd(feed)
+components.MessageScrollerToStart(feed)`}
       />
       <Example
         id="commands-example"
         demo="message-scroller/commands"
-        source={exampleSource("Commands")}
+        source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Commands" desc="Drive the transcript from outside." />}
       />
 
       <h3 id="tracking-the-readers-position">Tracking the Reader's Position</h3>
@@ -309,10 +277,9 @@ components.MessageScrollerToStart(&feed)`}
       <Example
         id="visibility-example"
         demo="message-scroller/visibility"
-        source={exampleSource("Visibility")}
+        source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Transcript Outline" desc="Track the current anchored turn." />}
       />
 
       <h3 id="reading-scroll-state">Reading Scroll State</h3>
@@ -323,10 +290,9 @@ components.MessageScrollerToStart(&feed)`}
       <Example
         id="scrollable-example"
         demo="message-scroller/scrollable"
-        source={exampleSource("Scrollable")}
+        source={demoSrc}
         height={680}
         scroll
-        preview={<Card title="Scroll Status" desc="Where the reader can go scroll to." />}
       />
 
       <DocHeading id="performance">Performance</DocHeading>
@@ -337,8 +303,8 @@ components.MessageScrollerToStart(&feed)`}
 
       <DocHeading id="virtualization">Virtualization</DocHeading>
       <p>
-        Virtualization is left to the application. The usage example builds every message in the content closure, so
-        immediate-mode rendering alone is not a guarantee that only visible rows are built.
+        Virtualization is left to the application. The usage example builds every
+        message in the content closure, so rendering every row is not a guarantee that only visible rows are built.
       </p>
       <p>
         When a transcript is large enough to need it, keep <code>MessageScrollerWith</code> as the scroll frame and let
@@ -368,22 +334,22 @@ components.MessageScrollerToStart(&feed)`}
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>MessageScroller / MessageScrollerWith</h3>
       <p>
-        <code>MessageScroller(c *ui.Context, s *ui.ScrollState, count int, content func()) ui.Element</code> is{" "}
+        <code>MessageScroller(s *ui.ScrollState, count *ui.Signal[int], content func()) ui.Element</code> is{" "}
         <code>MessageScrollerWith</code> with follow-output and prepend preservation on.
       </p>
       <p>
-        <code>MessageScrollerWith(c *ui.Context, s *ui.ScrollState, p MessageScrollerProps, content func()) ui.Element</code>{" "}
+        <code>MessageScrollerWith(s *ui.ScrollState, p MessageScrollerProps, content func()) ui.Element</code>{" "}
         accepts these options:
       </p>
       <ApiTable
         rows={[
-          ["Count", "int", "0"],
+          ["Count", "*ui.Signal[int]", "nil"],
           ["Default", "MessageScrollerPosition", "MessageScrollerEnd"],
           ["Peek", "float32", "64 when ≤ 0"],
           ["AutoScroll", "bool", "false"],
           ["PreserveOnPrepend", "bool", "false"],
           ["NoButton", "bool", "false"],
-          ["FadeSurface", "*ui.Color", "theme background"],
+          ["FadeSurface", "*s.Color", "theme background"],
           ["FadeMask", "bool", "false"],
         ]}
       />
@@ -399,8 +365,8 @@ components.MessageScrollerToStart(&feed)`}
       </p>
       <h3>MessageScrollerItem</h3>
       <p>
-        <code>MessageScrollerItem(c *ui.Context, id string, anchor bool, content func()) ui.Element</code> registers one row: the id
-        makes it addressable, the anchor flag marks a turn start.
+        <code>MessageScrollerItem(id string, anchor bool, content func()) ui.Element</code> registers one row: the id
+        makes it addressable, the anchor argument marks a turn start.
       </p>
       <ApiTable
         rows={[
@@ -419,7 +385,7 @@ components.MessageScrollerToStart(&feed)`}
           </tr></thead>
           <tbody className="text-xs">
             {[
-              ["MessageScrollerToMessage(s, id)", "bool", "Jump to a measured row"],
+              ["MessageScrollerToMessage(s, id)", "bool", "Queue a jump to a registered row"],
               ["MessageScrollerToEnd(s)", "—", "Scroll to the end"],
               ["MessageScrollerToStart(s)", "—", "Scroll to the start"],
               ["MessageScrollerRelease(s)", "—", "Discard cached measurements"],

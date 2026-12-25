@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -16,14 +17,14 @@ func preview(t *testing.T, name string, width int) *ui.Tester {
 	if !ok {
 		t.Fatalf("tabs/%s not registered", name)
 	}
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
+	return ui.NewTester(func() {
+		theme.Apply()
 		if name == "rtl" {
-			view(c)
+			view()
 		} else {
-			ui.Column(c).Fill().Center().Padding(20).Children(func() { view(c) })
+			ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { view() })
 		}
-	}, width, 384)
+	}, float32(width), float32(384))
 }
 
 func click(t *testing.T, tt *ui.Tester, name string) {
@@ -73,8 +74,8 @@ func TestDisabledAndVertical(t *testing.T) {
 	if !ok || !disabled.Disabled {
 		t.Fatalf("disabled tab unavailable: %+v", disabled)
 	}
-	tt.Press(disabled.Bounds.X+disabled.Bounds.W/2, disabled.Bounds.Y+disabled.Bounds.H/2)
-	tt.Release(disabled.Bounds.X+disabled.Bounds.W/2, disabled.Bounds.Y+disabled.Bounds.H/2)
+	tt.Press(ui.Point{X: disabled.Bounds.X + disabled.Bounds.W/2, Y: disabled.Bounds.Y + disabled.Bounds.H/2}, 0)
+	tt.Release(ui.Point{X: disabled.Bounds.X + disabled.Bounds.W/2, Y: disabled.Bounds.Y + disabled.Bounds.H/2})
 	home, _ := tt.AccessByRole(ui.RoleTab, "Home")
 	if !home.Selected {
 		t.Fatal("disabled tab was selected")

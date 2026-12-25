@@ -27,33 +27,11 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-const groupCls = "flex h-8 w-full items-center rounded-lg border border-input text-sm"
-const fieldCls = "min-w-0 grow bg-transparent px-2.5 outline-none placeholder:text-muted-foreground"
-
-function SearchGlyph() {
-  return (
-    <svg className="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="11" cy="11" r="8" />
-      <path d="m21 21-4.3-4.3" />
-    </svg>
-  )
-}
-
-function FieldShell({ label, description, children }: { label: string; description: string; children: React.ReactNode }) {
-  return (
-    <div className="flex w-full max-w-sm flex-col gap-1.5">
-      <span className="text-sm font-medium">{label}</span>
-      {children}
-      <span className="text-[13px] text-muted-foreground">{description}</span>
-    </div>
-  )
-}
-
 export function InputGroupPage() {
   return (
     <DocsPage
       title="Input Group"
-      description="An input with icons, text, buttons, and other content alongside it."
+      description="Add addons, buttons, and helper content to inputs."
       toc={toc}
       prev={{ title: "Input", to: "/docs/components/input" }}
       next={{ title: "Input OTP", to: "/docs/components/input-otp" }}
@@ -62,14 +40,7 @@ export function InputGroupPage() {
         id="demo"
         demo="input-group/demo"
         source={exampleSource("Demo")}
-        height={150}
-        preview={
-          <div className={`${groupCls} max-w-xs`}>
-            <span className="ps-2.5"><SearchGlyph /></span>
-            <input placeholder="Search..." className={`${fieldCls} px-1.5`} />
-            <span className="pe-2.5 text-muted-foreground">12 results</span>
-          </div>
-        }
+        height={416}
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -79,16 +50,16 @@ export function InputGroupPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`var query string
-components.InputGroup(c, &query, components.InputGroupProps{
+        code={`query := ui.NewSignal("")
+components.InputGroup(query, components.InputGroupProps{
     Placeholder: "Search...",
-    Start:       func() { components.InputGroupIcon(c, searchIcon) },
+    Start:       func() { components.InputGroupIcon(searchIcon) },
 })`}
       />
       <p>To bind a <code>Field</code> label and description, return the actual control, not the group shell:</p>
-      <CodeBlock lang="go" code={`components.Field(c, components.FieldProps{Label: "Search"}, func() ui.Element {
+      <CodeBlock lang="go" code={`components.Field(components.FieldProps{Label: "Search"}, func() ui.Element {
     var control ui.Element
-    components.InputGroup(c, &query, components.InputGroupProps{
+    components.InputGroup(query, components.InputGroupProps{
         Control: &control, Placeholder: "Search...",
     })
     return control
@@ -124,15 +95,7 @@ components.InputGroup(c, &query, components.InputGroupProps{
         id="inline-start-example"
         demo="input-group/inline-start"
         source={exampleSource("InlineStart")}
-        height={200}
-        preview={
-          <FieldShell label="Input" description="Icon positioned at the start.">
-            <div className={groupCls}>
-              <span className="ps-2.5"><SearchGlyph /></span>
-              <input placeholder="Search..." className={`${fieldCls} px-1.5`} />
-            </div>
-          </FieldShell>
-        }
+        height={192}
       />
 
       <h3>inline-end</h3>
@@ -143,15 +106,7 @@ components.InputGroup(c, &query, components.InputGroupProps{
         id="inline-end-example"
         demo="input-group/inline-end"
         source={exampleSource("InlineEnd")}
-        height={200}
-        preview={
-          <FieldShell label="Input" description="Icon positioned at the end.">
-            <div className={groupCls}>
-              <input type="password" placeholder="Enter password" className={fieldCls} />
-              <span className="pe-2.5 text-muted-foreground">◌</span>
-            </div>
-          </FieldShell>
-        }
+        height={192}
       />
 
       <h3>block-start</h3>
@@ -162,24 +117,8 @@ components.InputGroup(c, &query, components.InputGroupProps{
         id="block-start-example"
         demo="input-group/block-start"
         source={exampleSource("BlockStart")}
-        height={420}
+        height={384}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-4">
-            <FieldShell label="Input" description="Header positioned above the input.">
-              <div className="w-full rounded-lg border border-input text-sm">
-                <div className="px-3 py-2 text-muted-foreground">Full Name</div>
-                <input placeholder="Enter your name" className="h-8 w-full bg-transparent px-2.5 outline-none placeholder:text-muted-foreground" />
-              </div>
-            </FieldShell>
-            <FieldShell label="Textarea" description="Header positioned above the textarea.">
-              <div className="w-full rounded-lg border border-input text-sm">
-                <div className="flex items-center gap-2 px-3 py-2 font-mono text-muted-foreground">script.js</div>
-                <div className="min-h-16 px-2.5 py-2 font-mono text-muted-foreground">console.log('Hello, world!');</div>
-              </div>
-            </FieldShell>
-          </div>
-        }
       />
 
       <h3>block-end</h3>
@@ -192,25 +131,6 @@ components.InputGroup(c, &query, components.InputGroupProps{
         source={exampleSource("BlockEnd")}
         height={420}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-4">
-            <FieldShell label="Input" description="Footer positioned below the input.">
-              <div className="w-full rounded-lg border border-input text-sm">
-                <input placeholder="Enter amount" className="h-8 w-full bg-transparent px-2.5 outline-none placeholder:text-muted-foreground" />
-                <div className="px-3 py-2 text-muted-foreground">USD</div>
-              </div>
-            </FieldShell>
-            <FieldShell label="Textarea" description="Footer positioned below the textarea.">
-              <div className="w-full rounded-lg border border-input text-sm">
-                <div className="min-h-16 px-2.5 py-2 text-muted-foreground">Write a comment...</div>
-                <div className="flex items-center px-3 py-2">
-                  <span className="text-muted-foreground">0/280</span>
-                  <button className="ms-auto h-7 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">Post</button>
-                </div>
-              </div>
-            </FieldShell>
-          </div>
-        }
       />
 
       <DocHeading id="icon">Icon</DocHeading>
@@ -221,16 +141,8 @@ components.InputGroup(c, &query, components.InputGroupProps{
         id="icon-example"
         demo="input-group/icon"
         source={exampleSource("Icon")}
-        height={330}
+        height={320}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-6">
-            <div className={groupCls}><span className="ps-2.5"><SearchGlyph /></span><input placeholder="Search..." className={`${fieldCls} px-1.5`} /></div>
-            <div className={groupCls}><span className="ps-2.5 text-muted-foreground">✉</span><input placeholder="Enter your email" className={`${fieldCls} px-1.5`} /></div>
-            <div className={groupCls}><span className="ps-2.5 text-muted-foreground">▭</span><input placeholder="Card number" className={`${fieldCls} px-1.5`} /><span className="pe-2.5 text-muted-foreground">✓</span></div>
-            <div className={groupCls}><input placeholder="Card number" className={fieldCls} /><span className="pe-2.5 text-muted-foreground">☆ ⓘ</span></div>
-          </div>
-        }
       />
 
       <DocHeading id="text">Text</DocHeading>
@@ -241,19 +153,8 @@ components.InputGroup(c, &query, components.InputGroupProps{
         id="text-example"
         demo="input-group/text"
         source={exampleSource("Text")}
-        height={360}
+        height={320}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-6">
-            <div className={groupCls}><span className="ps-2.5 text-muted-foreground">$</span><input placeholder="0.00" className={`${fieldCls} px-1.5`} /><span className="pe-2.5 text-muted-foreground">USD</span></div>
-            <div className={groupCls}><span className="ps-2.5 text-muted-foreground">https://</span><input placeholder="example.com" className={`${fieldCls} px-1.5`} /><span className="pe-2.5 text-muted-foreground">.com</span></div>
-            <div className={groupCls}><input placeholder="Enter your username" className={fieldCls} /><span className="pe-2.5 text-muted-foreground">@company.com</span></div>
-            <div className="w-full rounded-lg border border-input text-sm">
-              <div className="min-h-16 px-2.5 py-2 text-muted-foreground">Enter your message</div>
-              <div className="px-3 py-2 text-xs text-muted-foreground">120 characters left</div>
-            </div>
-          </div>
-        }
       />
 
       <DocHeading id="button">Button</DocHeading>
@@ -264,15 +165,8 @@ components.InputGroup(c, &query, components.InputGroupProps{
         id="button-example"
         demo="input-group/button"
         source={exampleSource("Button")}
-        height={280}
+        height={288}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-6">
-            <div className={groupCls}><input readOnly placeholder="https://x.com/shadcn" className={fieldCls} /><span className="pe-2 text-muted-foreground">⧉</span></div>
-            <div className="flex h-8 w-full items-center rounded-full border border-input text-sm"><span className="ps-2.5 text-muted-foreground">ⓘ</span><span className="ps-1.5 font-medium text-muted-foreground">https://</span><input className={`${fieldCls} px-1.5`} /><span className="pe-2.5 text-muted-foreground">☆</span></div>
-            <div className={groupCls}><input placeholder="Type to search..." className={fieldCls} /><button className="me-1 h-6 rounded-[7px] bg-secondary px-1.5 text-sm font-medium text-secondary-foreground">Search</button></div>
-          </div>
-        }
       />
 
       <DocHeading id="kbd">Kbd</DocHeading>
@@ -283,14 +177,7 @@ components.InputGroup(c, &query, components.InputGroupProps{
         id="kbd-example"
         demo="input-group/kbd"
         source={exampleSource("Kbd")}
-        height={150}
-        preview={
-          <div className={`${groupCls} max-w-sm`}>
-            <span className="ps-2.5"><SearchGlyph /></span>
-            <input placeholder="Search..." className={`${fieldCls} px-1.5`} />
-            <kbd className="me-2 rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">⌘K</kbd>
-          </div>
-        }
+        height={160}
       />
 
       <DocHeading id="dropdown">Dropdown</DocHeading>
@@ -301,14 +188,8 @@ components.InputGroup(c, &query, components.InputGroupProps{
         id="dropdown-example"
         demo="input-group/dropdown"
         source={exampleSource("Dropdown")}
-        height={220}
+        height={224}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-4">
-            <div className={groupCls}><input placeholder="Enter file name" className={fieldCls} /><span className="pe-2.5 text-muted-foreground">⋯</span></div>
-            <div className={groupCls}><input placeholder="Enter search query" className={fieldCls} /><span className="pe-2.5 text-xs text-muted-foreground">Search In... ▾</span></div>
-          </div>
-        }
       />
 
       <DocHeading id="spinner">Spinner</DocHeading>
@@ -319,16 +200,8 @@ components.InputGroup(c, &query, components.InputGroupProps{
         id="spinner-example"
         demo="input-group/spinner"
         source={exampleSource("Spinner")}
-        height={300}
+        height={320}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-4">
-            <div className={groupCls}><input placeholder="Searching..." className={fieldCls} /><span className="pe-2.5 text-muted-foreground">◌</span></div>
-            <div className={groupCls}><span className="ps-2.5 text-muted-foreground">◌</span><input placeholder="Processing..." className={`${fieldCls} px-1.5`} /></div>
-            <div className={groupCls}><input placeholder="Saving changes..." className={fieldCls} /><span className="pe-2.5 text-muted-foreground">Saving... ◌</span></div>
-            <div className={groupCls}><span className="ps-2.5 text-muted-foreground">◌</span><input placeholder="Refreshing data..." className={`${fieldCls} px-1.5`} /><span className="pe-2.5 text-muted-foreground">Please wait...</span></div>
-          </div>
-        }
       />
 
       <DocHeading id="textarea">Textarea</DocHeading>
@@ -340,20 +213,8 @@ components.InputGroup(c, &query, components.InputGroupProps{
         id="textarea-example"
         demo="input-group/textarea"
         source={exampleSource("Textarea")}
-        height={360}
+        height={384}
         scroll
-        preview={
-          <div className="w-full max-w-md rounded-lg border border-input text-sm">
-            <div className="flex items-center gap-2 border-b border-input px-3 py-2 font-mono font-medium text-muted-foreground">
-              script.js <span className="ms-auto">↻ ⧉</span>
-            </div>
-            <div className="min-h-[200px] px-2.5 py-2 font-mono text-muted-foreground">console.log('Hello, world!');</div>
-            <div className="flex items-center border-t border-input px-3 py-2">
-              <span className="text-muted-foreground">Line 1, Column 1</span>
-              <button className="ms-auto h-7 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">Run ⏎</button>
-            </div>
-          </div>
-        }
       />
 
       <DocHeading id="custom-input">Custom Input</DocHeading>
@@ -366,15 +227,7 @@ components.InputGroup(c, &query, components.InputGroupProps{
         id="custom-example"
         demo="input-group/custom"
         source={exampleSource("Custom")}
-        height={220}
-        preview={
-          <div className="w-full max-w-sm rounded-lg border border-input text-sm">
-            <div className="min-h-16 px-2.5 py-2 text-muted-foreground">Autoresize textarea...</div>
-            <div className="flex px-3 py-2">
-              <button className="ms-auto h-7 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">Submit</button>
-            </div>
-          </div>
-        }
+        height={224}
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -387,33 +240,17 @@ components.InputGroup(c, &query, components.InputGroupProps{
         source={exampleSource("RTL")}
         height={480}
         scroll
-        preview={
-          <div dir="rtl" className="flex w-full max-w-sm flex-col gap-6">
-            <div className={`${groupCls} max-w-xs`}><span className="ps-2.5"><SearchGlyph /></span><input placeholder="بحث..." className={`${fieldCls} px-1.5`} /><span className="pe-2.5 text-muted-foreground">١٢ نتيجة</span></div>
-            <div className={groupCls}><input placeholder="جاري البحث..." className={fieldCls} /><span className="pe-2.5 text-muted-foreground">◌</span></div>
-            <div className={groupCls}><input placeholder="جاري حفظ التغييرات..." className={fieldCls} /><span className="pe-2.5 text-muted-foreground">جاري الحفظ... ◌</span></div>
-            <FieldShell label="منطقة النص" description="تذييل موضع أسفل منطقة النص.">
-              <div className="w-full rounded-lg border border-input text-sm">
-                <div className="min-h-16 px-2.5 py-2 text-muted-foreground">اكتب تعليقًا...</div>
-                <div className="flex items-center px-3 py-2">
-                  <span className="text-muted-foreground">٠/٢٨٠</span>
-                  <button className="ms-auto h-7 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">نشر</button>
-                </div>
-              </div>
-            </FieldShell>
-          </div>
-        }
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>InputGroup</h3>
       <p>
-        <code>InputGroup(c, value *string, p InputGroupProps) ui.Element</code> draws the bordered group around the
+        <code>InputGroup(value *ui.Signal[string], p InputGroupProps) ui.Element</code> draws the bordered group around the
         field; the focus ring wraps the whole group.
       </p>
       <ApiTable
         rows={[
-          ["value", "*string", "—"],
+          ["value", "*ui.Signal[string]", "—"],
           ["Width", "float32", "0 (fills)"],
           ["Placeholder", "string", `""`],
           ["Start, End", "func()", "nil"],
@@ -433,21 +270,21 @@ components.InputGroup(c, &query, components.InputGroupProps{
       <p>These are available from <code>github.com/mingslife/shadcn-mygo/components/inputgroup</code>.</p>
       <ApiTable
         rows={[
-          ["Custom(c, p, control)", "Props, func() ui.Element", "—"],
-          ["TimeInput(c, value, p)", "*time.Time, Props", "—"],
+          ["Custom(p, control)", "Props, func() ui.Element", "—"],
+          ["InputGroupTime(tm, p)", "*ui.Signal[time.Time], Props", "—"],
         ]}
       />
       <p>
         <code>Custom</code> uses the layout, disabled and invalid props; configure the supplied control itself
-        for placeholder and other field-specific behavior. <code>TimeInput</code> edits hours and minutes,
+        for placeholder and other field-specific behavior. <code>InputGroupTime</code> edits hours and minutes,
         retaining the original seconds.
       </p>
       <h3>InputGroupText / InputGroupIcon</h3>
       <p>Muted addon content: 14px text or a 16px glyph.</p>
       <ApiTable
         rows={[
-          ["InputGroupText(c, text)", "string", "—"],
-          ["InputGroupIcon(c, svg)", "*ui.SVG", "—"],
+          ["InputGroupText(text)", "string", "—"],
+          ["InputGroupIcon(svg)", "*ui.SVG", "—"],
         ]}
       />
     </DocsPage>

@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -16,14 +17,14 @@ func preview(t *testing.T, name string, width int) *ui.Tester {
 	if !ok {
 		t.Fatalf("tooltip/%s not registered", name)
 	}
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
+	return ui.NewTester(func() {
+		theme.Apply()
 		if name == "rtl" {
-			view(c)
+			view()
 		} else {
-			ui.Column(c).Fill().Center().Padding(20).Children(func() { view(c) })
+			ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { view() })
 		}
-	}, width, 360)
+	}, float32(width), float32(360))
 }
 
 func hover(t *testing.T, tt *ui.Tester, name, content string) (ui.Rect, ui.Rect) {
@@ -32,7 +33,7 @@ func hover(t *testing.T, tt *ui.Tester, name, content string) (ui.Rect, ui.Rect)
 	if !ok {
 		t.Fatalf("button %q not found", name)
 	}
-	tt.Move(anchor.Bounds.X+anchor.Bounds.W/2, anchor.Bounds.Y+anchor.Bounds.H/2)
+	tt.MoveTo(ui.Point{X: anchor.Bounds.X + anchor.Bounds.W/2, Y: anchor.Bounds.Y + anchor.Bounds.H/2})
 	tt.Advance(time.Second)
 	tip, ok := tt.Find(content)
 	if !ok {
@@ -103,7 +104,7 @@ func TestShortcutAndDisabledTooltip(t *testing.T) {
 	if !ok || !button.Disabled {
 		t.Fatalf("disabled button missing: %+v", button)
 	}
-	tt.Move(button.Bounds.X+button.Bounds.W/2, button.Bounds.Y+button.Bounds.H/2)
+	tt.MoveTo(ui.Point{X: button.Bounds.X + button.Bounds.W/2, Y: button.Bounds.Y + button.Bounds.H/2})
 	tt.Advance(time.Second)
 	if !tt.HasText("This feature is currently unavailable") {
 		t.Fatalf("disabled button tooltip missing: %q", tt.Texts())

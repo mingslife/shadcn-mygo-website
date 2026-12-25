@@ -17,10 +17,10 @@ func TestLanguageSwitch(t *testing.T) {
 	}
 	for _, width := range []int{638, 320} {
 		t.Run(fmt.Sprint(width), func(t *testing.T) {
-			tt := ui.NewTester(func(c *ui.Context) {
-				theme.Apply(c)
-				view(c)
-			}, width, 460)
+			tt := ui.NewTester(func() {
+				theme.Apply()
+				view()
+			}, float32(width), float32(460))
 			click := func(label string) {
 				t.Helper()
 				if err := tt.Click(label); err != nil {
@@ -54,7 +54,7 @@ func TestLanguageSwitch(t *testing.T) {
 					t.Fatalf("%s: card does not fit the preview", lang)
 				}
 				if i == 0 {
-					tt.ClickAt(email.Bounds.X+10, email.Bounds.Y+12)
+					tt.ClickAt(ui.Point{X: email.Bounds.X + 10, Y: email.Bounds.Y + 12})
 					tt.Type("m@example.com")
 				} else if email.Value != "m@example.com" {
 					t.Fatalf("%s: switching language lost the email (%q)", lang, email.Value)

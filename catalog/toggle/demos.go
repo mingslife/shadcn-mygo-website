@@ -1,15 +1,20 @@
 package toggle
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 )
 
 var (
-	bookmark, rtlBookmark      bool
-	outlineItalic, outlineBold bool
-	textItalic                 bool
-	small, def, large          bool
+	bookmark      = ui.NewSignal(false)
+	rtlBookmark   = ui.NewSignal(false)
+	outlineItalic = ui.NewSignal(false)
+	outlineBold   = ui.NewSignal(false)
+	textItalic    = ui.NewSignal(false)
+	small         = ui.NewSignal(false)
+	def           = ui.NewSignal(false)
+	large         = ui.NewSignal(false)
 )
 
 var (
@@ -22,66 +27,56 @@ var (
 
 // Demo is the docs hero: a small outline bookmark whose icon fills in
 // when pressed.
-func Demo(c *ui.Context) {
-	components.Toggle(c, &bookmark, "Bookmark", components.ToggleProps{
+func Demo() {
+	components.Toggle(bookmark, "Bookmark", components.ToggleProps{
 		Variant: components.ToggleOutline, Size: components.ToggleSizeSM,
 		Icon: bookmarkIcon, IconOn: bookmarkFilled, Title: "Toggle bookmark",
 	})
 }
 
 // Outline shows the bordered variant with icon and text.
-func Outline(c *ui.Context) {
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		components.Toggle(c, &outlineItalic, "Italic", components.ToggleProps{
+func Outline() {
+	ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+		components.Toggle(outlineItalic, "Italic", components.ToggleProps{
 			Variant: components.ToggleOutline, Icon: italicIcon, Title: "Toggle italic",
 		})
-		components.Toggle(c, &outlineBold, "Bold", components.ToggleProps{
+		components.Toggle(outlineBold, "Bold", components.ToggleProps{
 			Variant: components.ToggleOutline, Icon: boldIcon, Title: "Toggle bold",
 		})
 	})
 }
 
 // Text is the default transparent variant with an icon and text.
-func Text(c *ui.Context) {
-	components.Toggle(c, &textItalic, "Italic", components.ToggleProps{
+func Text() {
+	components.Toggle(textItalic, "Italic", components.ToggleProps{
 		Icon: italicIcon, Title: "Toggle italic",
 	})
 }
 
 // Sizes shows the three sizes of the outline variant.
-func Sizes(c *ui.Context) {
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		components.Toggle(c, &small, "Small", components.ToggleProps{
+func Sizes() {
+	ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+		components.Toggle(small, "Small", components.ToggleProps{
 			Variant: components.ToggleOutline, Size: components.ToggleSizeSM, Title: "Toggle small",
 		})
-		components.Toggle(c, &def, "Default", components.ToggleProps{
+		components.Toggle(def, "Default", components.ToggleProps{
 			Variant: components.ToggleOutline, Title: "Toggle default",
 		})
-		components.Toggle(c, &large, "Large", components.ToggleProps{
+		components.Toggle(large, "Large", components.ToggleProps{
 			Variant: components.ToggleOutline, Size: components.ToggleSizeLG, Title: "Toggle large",
 		})
 	})
 }
 
 // Disabled fades both variants and stops them responding.
-func Disabled(c *ui.Context) {
-	on, off := false, false
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		components.Toggle(c, &on, "Disabled", components.ToggleProps{
+func Disabled() {
+	on, off := ui.NewSignal(false), ui.NewSignal(false)
+	ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+		components.Toggle(on, "Disabled", components.ToggleProps{
 			Disabled: true, Title: "Toggle disabled",
 		})
-		components.Toggle(c, &off, "Disabled", components.ToggleProps{
+		components.Toggle(off, "Disabled", components.ToggleProps{
 			Variant: components.ToggleOutline, Disabled: true, Title: "Toggle disabled outline",
-		})
-	})
-}
-
-// RTL lays the bookmark toggle right to left with an Arabic label.
-func RTL(c *ui.Context) {
-	components.DirectionProvider(c, components.DirectionRightToLeft, func() {
-		components.Toggle(c, &rtlBookmark, "إشارة مرجعية", components.ToggleProps{
-			Variant: components.ToggleOutline, Size: components.ToggleSizeSM,
-			Icon: bookmarkIcon, IconOn: bookmarkFilled, Title: "Toggle bookmark",
 		})
 	})
 }

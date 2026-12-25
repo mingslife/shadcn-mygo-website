@@ -1,12 +1,13 @@
 package button
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 )
 
-func Size(c *ui.Context) {
-	ui.Row(c).Gap(32).Children(func() {
+func Size() {
+	ui.Row().Style(style.Gap(32)).Children(func() {
 		for _, s := range []struct {
 			label string
 			size  components.ButtonSize
@@ -18,9 +19,9 @@ func Size(c *ui.Context) {
 			{"Large", components.ButtonSizeLG, components.ButtonSizeIconLG},
 		} {
 			s := s
-			ui.Row(c).Gap(8).Children(func() {
-				components.Button(c, s.label, components.ButtonProps{Variant: components.ButtonOutline, Size: s.size})
-				components.Button(c, "", components.ButtonProps{Variant: components.ButtonOutline, Size: s.icon, Icon: arrowUpRight, Title: "Submit"})
+			ui.Row().Style(style.Gap(8)).Children(func() {
+				components.Button(s.label, components.ButtonProps{Variant: components.ButtonOutline, Size: s.size})
+				components.Button("", components.ButtonProps{Variant: components.ButtonOutline, Size: s.icon, Icon: arrowUpRight, Title: "Submit"})
 			})
 		}
 	})

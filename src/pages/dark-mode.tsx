@@ -38,9 +38,9 @@ export function DarkModePage() {
       <DocHeading id="system-appearance">System Appearance</DocHeading>
       <p>
         shadcn-mygo follows the system appearance out of the box. Call{" "}
-        <code>theme.Apply</code> at the top of your view: it reads the window&apos;s appearance from{" "}
-        <code>c.Theme().Dark</code> and installs the matching light or dark theme, so every
-        component drawn after it adapts on the next frame.
+        <code>theme.Apply()</code> at the top of your view: it installs the light and dark token
+        sets, and MyGo picks the one matching the window&apos;s appearance, so every component
+        drawn after it adapts automatically.
       </p>
       <CodeBlock
         lang="go"
@@ -49,8 +49,8 @@ export function DarkModePage() {
     "github.com/mingslife/shadcn-mygo/theme"
 )
 
-func view(c *ui.Context) {
-    theme.Apply(c)
+func view() {
+    theme.Apply()
     // components draw with the light or dark tokens
 }`}
       />
@@ -76,18 +76,16 @@ func view(c *ui.Context) {
 
       <DocHeading id="theme-tokens">Theme Tokens</DocHeading>
       <p>
-        Read the active tokens with <code>theme.TokensOf(c)</code>. The same values are available
+        Read the active tokens with <code>theme.TokensOf()</code>. The same values are available
         directly as <code>theme.Light()</code> and <code>theme.Dark()</code> for code that draws
         outside a view.
       </p>
       <CodeBlock
         lang="go"
-        code={`tk := theme.TokensOf(c)
-ui.Column(c).Fill().
-    Background(tk.Background).
-    Children(func() {
-        ui.Text(c, "Hello").TextColor(tk.Foreground)
-    })`}
+        code={`tk := theme.TokensOf()
+ui.Column().Style(s.Width(s.Fill), s.Background(tk.Background)).Children(func() {
+    ui.Text("Hello").Style(s.TextColor(tk.Foreground))
+})`}
       />
       <p>
         Tokens cover the same semantic colors as shadcn/ui: <code>Background</code>,{" "}

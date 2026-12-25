@@ -2,23 +2,22 @@ import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
-import { Button } from "@/components/ui/button"
 import demoSrc from "@catalog/questionnaire/demos.go?raw"
 
 const examples = [
-  { id: "multiple", title: "Multiple Selection", description: "Select more than one answer for a question.", heading: "What context should the agent inspect?", choices: ["Relevant source files", "Existing tests", "Architecture documentation", "Recent commit history"], height: 420 },
-  { id: "freeform", title: "Freeform Answer", description: "Combine fixed choices with a freeform answer.", heading: "How should the agent approach this refactor?", choices: ["Make the smallest safe change", "Refactor one module at a time", "Replace the implementation completely"], height: 420 },
-  { id: "skip", title: "Explicit Skip", description: "Allow an optional question to be intentionally skipped.", heading: "What kind of change is this?", choices: ["New feature", "Bug fix", "Refactor"], height: 520 },
-  { id: "shortcuts", title: "Shortcuts", description: "Use keyboard shortcuts to select an answer.", heading: "What should the agent do next?", choices: ["Inspect the implementation", "Run the relevant tests", "Prepare the patch"], height: 480 },
-  { id: "validation", title: "Custom Validation", description: "Validate answers and return to the question that needs attention.", heading: "How much detail should the answer include?", choices: ["Concise summary", "Complete answer"], height: 520 },
-  { id: "controlled", title: "Controlled", description: "Control the active question from the host state.", heading: "What may the agent change?", choices: ["Only the target component", "Component and related tests", "The complete feature area"], height: 520 },
-  { id: "resume", title: "Resume", description: "Restore a saved question and answers, and reset changes to the saved state.", heading: "What kind of migration is this?", choices: ["Incremental migration", "Single cutover"], height: 520 },
-  { id: "conditional", title: "Conditional Items", description: "Include questions according to earlier answers.", heading: "Where should the agent run?", choices: ["Local workspace", "Cloud workspace"], height: 520 },
-  { id: "navigation-state", title: "Navigation State", description: "Use the current answer state to control navigation.", heading: "What may the agent modify?", choices: ["Project files", "Project files and tests", "Files, tests, and configuration"], height: 480 },
-  { id: "progress", title: "Custom Progress", description: "Display a custom progress indicator.", heading: "How large is the change?", choices: ["Small", "Medium", "Large"], height: 520 },
-  { id: "animated", title: "Animated Items", description: "Animate the active question while keeping navigation in place.", heading: "What should the agent do?", choices: ["Implement the requested change", "Debug the current behavior", "Review the implementation"], height: 520 },
-  { id: "card", title: "Card", description: "Compose a questionnaire inside a card.", heading: "What should the agent work on?", choices: ["Fix the failing tests", "Refactor the data layer", "Update the integration guide"], height: 560 },
-  { id: "dialog", title: "Dialog", description: "Compose a questionnaire inside a dialog; the host controls dismissal.", heading: "", choices: [], height: 560 },
+  { id: "multiple", title: "Multiple Selection", description: "Select more than one answer for a question.", height: 420 },
+  { id: "freeform", title: "Freeform Answer", description: "Combine fixed choices with a freeform answer.", height: 420 },
+  { id: "skip", title: "Explicit Skip", description: "Allow an optional question to be intentionally skipped.", height: 520 },
+  { id: "shortcuts", title: "Shortcuts", description: "Use keyboard shortcuts to select an answer.", height: 480 },
+  { id: "validation", title: "Custom Validation", description: "Validate answers and return to the question that needs attention.", height: 520 },
+  { id: "controlled", title: "Controlled", description: "Control the active question from the host state.", height: 520 },
+  { id: "resume", title: "Resume", description: "Restore a saved question and answers, and reset changes to the saved state.", height: 520 },
+  { id: "conditional", title: "Conditional Items", description: "Include questions according to earlier answers.", height: 520 },
+  { id: "navigation-state", title: "Navigation State", description: "Use the current answer state to control navigation.", height: 480 },
+  { id: "progress", title: "Custom Progress", description: "Display a custom progress indicator.", height: 520 },
+  { id: "animated", title: "Animated Items", description: "Animate the active question while keeping navigation in place.", height: 520 },
+  { id: "card", title: "Card", description: "Compose a questionnaire inside a card.", height: 560 },
+  { id: "dialog", title: "Dialog", description: "Compose a questionnaire inside a dialog; the host controls dismissal.", height: 560 },
 ]
 
 const toc: TocItem[] = [
@@ -32,20 +31,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function QuestionPreview({ heading, choices }: { heading: string; choices: string[] }) {
-  return (
-    <div className="flex w-full max-w-md flex-col gap-4 text-sm">
-      <div>
-        <p className="font-medium">{heading}</p>
-        <p className="text-muted-foreground">Choose an answer to continue.</p>
-      </div>
-      <div className="flex flex-col gap-2">
-        {choices.map((choice) => <div key={choice} className="rounded-lg border px-3 py-2">{choice}</div>)}
-      </div>
-    </div>
-  )
-}
-
 export function QuestionnairePage() {
   return (
     <DocsPage
@@ -55,8 +40,7 @@ export function QuestionnairePage() {
       prev={{ title: "Progress", to: "/docs/components/progress" }}
       next={{ title: "Radio Group", to: "/docs/components/radio-group" }}
     >
-      <Example id="demo" demo="questionnaire/demo" source={demoSrc} height={560}
-        preview={<QuestionPreview heading="What should the agent build next?" choices={["Tool call timeline", "Approval checkpoints", "Sub-agent handoffs"]} />} />
+      <Example id="demo" demo="questionnaire/demo" source={demoSrc} height={560} />
 
       <DocHeading id="installation">Installation</DocHeading>
       <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
@@ -74,9 +58,9 @@ questions := []components.QuestionnaireQuestion{
         "Focused", "Complete flow",
     }},
 }
-if _, submitted := components.Questionnaire(c, questions, &state); submitted {
+components.Questionnaire(questions, &state, func() {
     // Use state.Answers.
-}`} />
+})`} />
 
       <DocHeading id="composition">Composition</DocHeading>
       <p>The questionnaire renders the current question and actions; the host owns persistence and dismissal.</p>
@@ -90,12 +74,11 @@ if _, submitted := components.Questionnaire(c, questions, &state); submitted {
       <DocHeading id="server-rendering">Server Rendering</DocHeading>
       <p>MyGo renders the questionnaire in its application window; React server rendering does not apply.</p>
 
-      {examples.map(({ id, title, description, heading, choices, height }) => (
+      {examples.map(({ id, title, description, height }) => (
         <section key={id}>
           <DocHeading id={id}>{title}</DocHeading>
           <p>{description}</p>
-          <Example id={`${id}-example`} demo={`questionnaire/${id}`} source={demoSrc} height={height}
-            preview={id === "dialog" ? <Button variant="outline">Open clarification</Button> : <QuestionPreview heading={heading} choices={choices} />} />
+          <Example id={`${id}-example`} demo={`questionnaire/${id}`} source={demoSrc} height={height} />
         </section>
       ))}
 
@@ -141,8 +124,8 @@ if _, submitted := components.Questionnaire(c, questions, &state); submitted {
         ["SubmitLabel", "string", '""'],
         ["HideFirstPrevious", "bool", "false"],
         ["AnimateItems", "bool", "false"],
-        ["Progress", "func(*ui.Context, int, int)", "nil"],
-        ["Actions", "func(*ui.Context, func())", "nil"],
+        ["Progress", "func(current, total int)", "nil"],
+        ["Actions", "func(actions func())", "nil"],
       ]} />
     </DocsPage>
   )

@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -15,10 +16,10 @@ func preview(t *testing.T, name, trigger string, height int) *ui.Tester {
 	if !ok {
 		t.Fatalf("missing demo %s", name)
 	}
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { view(c) })
-	}, 638, height)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { view() })
+	}, float32(638), float32(height))
 	click(t, tt, trigger)
 	return tt
 }
@@ -42,7 +43,7 @@ func TestProfile(t *testing.T) {
 		if !ok || name.Value != "Pedro Duarte" {
 			t.Fatalf("expected the original name before %s, got %q", action, name.Value)
 		}
-		tt.ClickAt(name.Bounds.X+12, name.Bounds.Y+12)
+		tt.ClickAt(ui.Point{X: name.Bounds.X + 12, Y: name.Bounds.Y + 12})
 		tt.Key(ui.Cmd, ui.KeyA)
 		tt.Type("Alice")
 		click(t, tt, action)
@@ -91,7 +92,7 @@ func TestCloseButtons(t *testing.T) {
 	if _, ok := tt.AccessByRole(ui.RoleButton, "Close"); ok {
 		t.Fatal("unexpected close button")
 	}
-	tt.ClickAt(10, 10)
+	tt.ClickAt(ui.Point{X: 10, Y: 10})
 	tt.Advance(200 * time.Millisecond)
 	if _, ok := tt.AccessByRole(ui.RoleDialog, "No Close Button"); ok {
 		t.Fatal("backdrop click did not dismiss dialog")
@@ -114,7 +115,7 @@ func TestScroll(t *testing.T) {
 				t.Fatalf("unexpected header %v or body %v", header, body)
 			}
 			footer, _ := tt.Find("Close")
-			tt.Wheel(319, float32(tc.height/2), 0, 100)
+			tt.Scroll(ui.Point{X: 319, Y: float32(tc.height / 2)}, 0, 100)
 			tt.Advance(500 * time.Millisecond)
 			if after, _ := tt.Find(paragraph); after == body {
 				t.Fatal("body did not scroll")

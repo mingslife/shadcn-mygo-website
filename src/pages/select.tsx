@@ -2,7 +2,6 @@ import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
-import { cn } from "@/lib/utils"
 import demoSrc from "@catalog/selectui/demos.go?raw"
 
 const toc: TocItem[] = [
@@ -17,53 +16,6 @@ const toc: TocItem[] = [
   ["rtl", "RTL"],
   ["api-reference", "API Reference"],
 ]
-
-function Chevron() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-4 shrink-0 text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  )
-}
-
-// Trigger is the closed nova select: a 32px rounded-lg bordered button.
-function Trigger({
-  children,
-  placeholder = false,
-  disabled = false,
-  invalid = false,
-  className,
-}: {
-  children: React.ReactNode
-  placeholder?: boolean
-  disabled?: boolean
-  invalid?: boolean
-  className?: string
-}) {
-  return (
-    <div
-      className={cn(
-        "flex h-8 items-center justify-between gap-1.5 rounded-lg border py-2 pr-2 pl-2.5 text-sm",
-        invalid ? "border-destructive ring-[3px] ring-destructive/20" : "border-input",
-        disabled && "opacity-50",
-        className
-      )}
-    >
-      <span className={cn("line-clamp-1 flex-1 text-left", placeholder ? "text-muted-foreground" : invalid ? "text-destructive" : "text-foreground")}>
-        {children}
-      </span>
-      <Chevron />
-    </div>
-  )
-}
-
-function SwitchPreview({ checked = true }: { checked?: boolean }) {
-  return (
-    <span className={cn("relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full", checked ? "bg-primary" : "bg-input")}>
-      <span className={cn("absolute size-4 rounded-full bg-background shadow transition-all", checked ? "left-[15px]" : "left-0.5")} />
-    </span>
-  )
-}
 
 export function SelectPage() {
   return (
@@ -80,18 +32,21 @@ export function SelectPage() {
         source={demoSrc}
         height={380}
         scroll
-        preview={<Trigger placeholder className="w-full max-w-48">Select a fruit</Trigger>}
+
       />
 
       <DocHeading id="installation">Installation</DocHeading>
       <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
 
       <DocHeading id="usage">Usage</DocHeading>
-      <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
+      <CodeBlock lang="go" code={`import (
+    "github.com/egoist/mygo/ui"
+    "github.com/mingslife/shadcn-mygo/components"
+)`} />
       <CodeBlock
         lang="go"
-        code={`var fruit string
-components.Select(c, &fruit, components.SelectProps{
+        code={`fruit := ui.NewSignal("")
+components.Select(fruit, components.SelectProps{
     Placeholder: "Select a fruit",
     Width:       192,
     Groups: []components.SelectGroup{
@@ -123,9 +78,8 @@ components.Select(c, &fruit, components.SelectProps{
 
       <DocHeading id="align-item-with-trigger">Align Item With Trigger</DocHeading>
       <p>
-        Set <code>AlignItemWithTrigger</code> to control whether the chosen item aligns with the trigger. When{" "}
-        <code>true</code> (the Base UI default), the popup positions so the selected item appears over the trigger; when{" "}
-        <code>false</code>, the popup aligns to the trigger's edge.
+        The official example can align the selected item with the trigger. MyGo currently places the popup at the
+        trigger edge regardless of <code>AlignItemWithTrigger</code>; the switch is disabled until item alignment is supported.
       </p>
       <Example
         id="align-item-example"
@@ -133,18 +87,6 @@ components.Select(c, &fruit, components.SelectProps{
         source={demoSrc}
         height={380}
         scroll
-        preview={
-          <div className="flex w-full max-w-xs flex-col gap-4">
-            <div className="flex items-start gap-2">
-              <div className="flex grow flex-col gap-1">
-                <span className="text-sm font-medium">Align Item</span>
-                <span className="text-sm text-muted-foreground">Toggle to align the item with the trigger.</span>
-              </div>
-              <SwitchPreview checked />
-            </div>
-            <Trigger className="w-full">Banana</Trigger>
-          </div>
-        }
       />
 
       <DocHeading id="groups">Groups</DocHeading>
@@ -158,7 +100,7 @@ components.Select(c, &fruit, components.SelectProps{
         source={demoSrc}
         height={380}
         scroll
-        preview={<Trigger placeholder className="w-full max-w-48">Select a fruit</Trigger>}
+
       />
 
       <DocHeading id="scrollable">Scrollable</DocHeading>
@@ -169,7 +111,7 @@ components.Select(c, &fruit, components.SelectProps{
         source={demoSrc}
         height={480}
         scroll
-        preview={<Trigger placeholder className="w-full max-w-64">Select a timezone</Trigger>}
+
       />
 
       <DocHeading id="disabled">Disabled</DocHeading>
@@ -182,7 +124,7 @@ components.Select(c, &fruit, components.SelectProps{
         demo="select/disabled"
         source={demoSrc}
         height={380}
-        preview={<Trigger placeholder disabled className="w-full max-w-48">Select a fruit</Trigger>}
+
       />
 
       <DocHeading id="invalid">Invalid</DocHeading>
@@ -193,10 +135,10 @@ components.Select(c, &fruit, components.SelectProps{
       </p>
       <CodeBlock
         lang="go"
-        code={`components.Field(c, components.FieldProps{
+        code={`components.Field(components.FieldProps{
     Label: "Fruit", Error: "Please select a fruit.",
 }, func() ui.Element {
-    return components.Select(c, &fruit, components.SelectProps{Invalid: true, /* ... */})
+    return components.Select(fruit, components.SelectProps{Invalid: true, /* ... */})
 })`}
       />
       <Example
@@ -205,13 +147,6 @@ components.Select(c, &fruit, components.SelectProps{
         source={demoSrc}
         height={380}
         scroll
-        preview={
-          <div className="flex w-full max-w-48 flex-col gap-1.5">
-            <span className="text-sm font-medium text-destructive">Fruit</span>
-            <Trigger placeholder invalid className="w-full">Select a fruit</Trigger>
-            <span className="text-sm text-destructive">Please select a fruit.</span>
-          </div>
-        }
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -225,18 +160,14 @@ components.Select(c, &fruit, components.SelectProps{
         source={demoSrc}
         height={380}
         scroll
-        preview={
-          <div dir="rtl">
-            <Trigger placeholder className="w-32">اختر فاكهة</Trigger>
-          </div>
-        }
+
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Select</h3>
       <p>
-        <code>Select(c, selected *string, SelectProps) ui.Element</code> draws the trigger and popup choosing{" "}
-        <code>*selected</code>. Arrows open and move among options, Enter chooses, Escape closes. Package{" "}
+        <code>Select(selected *ui.Signal[string], SelectProps) ui.Element</code> draws the trigger and popup choosing{" "}
+        the selected value. Arrows open and move among options, Enter chooses, Escape closes. Package{" "}
         <code>selectui</code> — <code>select</code> is a Go keyword.
       </p>
       <ApiTable
@@ -249,7 +180,7 @@ components.Select(c, &fruit, components.SelectProps{
           ["Disabled", "bool", "false"],
           ["Invalid", "bool", "false"],
           ["Title", "string", `""`],
-          ["AlignItemWithTrigger", "*bool", "nil (edge-aligned)"],
+          ["AlignItemWithTrigger", "*bool", "Reserved; popup is always edge-aligned"],
         ]}
       />
       <h3>SelectItem</h3>

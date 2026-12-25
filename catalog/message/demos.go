@@ -1,6 +1,7 @@
 package message
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/attachment"
 	"github.com/mingslife/shadcn-mygo-website/catalog/internal/chattheme"
@@ -22,191 +23,198 @@ var (
 )
 
 // stack is the docs' column: max-w-sm with the demos' vertical rhythm.
-func stack(c *ui.Context, gap float32, content func()) {
-	e := chattheme.With(c, content)
-	e.Width(384).Gap(gap).PaddingY(48)
+func stack(gap float32, content func()) {
+	width := float32(ui.Current().Size().Get().Width) - 40
+	if width < 0 {
+		width = 0
+	}
+	if width > 384 {
+		width = 384
+	}
+	e := chattheme.With(content)
+	e.Style(s.Width(width)).Style(s.Gap(gap)).Style(s.PaddingY(48))
 }
 
-func Demo(c *ui.Context) {
-	stack(c, 24, func() {
-		components.Message(c, components.MessageEnd,
+func Demo() {
+	stack(24, func() {
+		components.Message(components.MessageEnd,
 			func() {
-				components.MessageAvatarWith(c, components.MessageAvatarProps{Image: chattheme.Portrait("10"), Fallback: "ME"})
+				components.MessageAvatarWith(components.MessageAvatarProps{Image: chattheme.Portrait("10"), Fallback: "ME"})
 			},
 			func() {
-				components.MessageContent(c, components.MessageEnd, func() {
-					components.Bubble(c, components.BubbleProps{Align: components.BubbleEnd}, "Deploying to prod real quick.")
+				components.MessageContent(components.MessageEnd, func() {
+					components.Bubble(components.BubbleProps{Align: components.BubbleEnd}, "Deploying to prod real quick.")
 				})
 			})
-		components.Message(c, components.MessageStart,
+		components.Message(components.MessageStart,
 			func() {
-				components.MessageAvatarWith(c, components.MessageAvatarProps{Image: chattheme.Portrait("02"), Fallback: "R"})
+				components.MessageAvatarWith(components.MessageAvatarProps{Image: chattheme.Portrait("02"), Fallback: "R"})
 			},
 			func() {
-				components.MessageContent(c, components.MessageStart, func() {
-					components.Bubble(c, components.BubbleProps{Variant: components.BubbleMuted}, "It's 4:55 PM. On a Friday.")
+				components.MessageContent(components.MessageStart, func() {
+					components.Bubble(components.BubbleProps{Variant: components.BubbleMuted}, "It's 4:55 PM. On a Friday.")
 				})
 			})
-		components.Message(c, components.MessageEnd,
+		components.Message(components.MessageEnd,
 			func() {
-				components.MessageAvatarWith(c, components.MessageAvatarProps{Image: chattheme.Portrait("10"), Fallback: "ME"})
+				components.MessageAvatarWith(components.MessageAvatarProps{Image: chattheme.Portrait("10"), Fallback: "ME"}).Style(s.Translate(0, -32))
 			},
 			func() {
-				components.MessageContent(c, components.MessageEnd, func() {
-					components.Bubble(c, components.BubbleProps{Align: components.BubbleEnd}, "It's a one-line change.")
-					components.MessageFooter(c, "Delivered")
+				components.MessageContent(components.MessageEnd, func() {
+					components.Bubble(components.BubbleProps{Align: components.BubbleEnd}, "It's a one-line change.")
+					components.MessageFooter("Delivered")
 				})
 			})
-		components.Message(c, components.MessageStart,
+		components.Message(components.MessageStart,
 			func() {
-				components.MessageAvatarWith(c, components.MessageAvatarProps{Image: chattheme.Portrait("02"), Fallback: "R"})
+				components.MessageAvatarWith(components.MessageAvatarProps{Image: chattheme.Portrait("02"), Fallback: "R"})
 			},
 			func() {
-				components.MessageContent(c, components.MessageStart, func() {
-					components.BubbleGroup(c, func() {
-						components.Bubble(c, components.BubbleProps{Variant: components.BubbleMuted}, "It's always a one-line change 😭.")
-						components.Bubble(c, components.BubbleProps{Variant: components.BubbleMuted, Reactions: "👍"}, "Alright, let me take a look.")
+				components.MessageContent(components.MessageStart, func() {
+					components.BubbleGroup(func() {
+						components.Bubble(components.BubbleProps{Variant: components.BubbleMuted}, "It's always a one-line change 😭.")
+						components.Bubble(components.BubbleProps{Variant: components.BubbleMuted, Reactions: "👍"}, "Alright, let me take a look.")
 					})
 				})
 			})
-		components.MarkerWith(c, components.MarkerProps{Status: true}, func() {
-			components.MarkerContentWith(c, "Oliver is typing...", components.MarkerContentProps{Shimmer: true})
+		components.MarkerWith(components.MarkerProps{Status: true}, func() {
+			components.MarkerContentWith("Oliver is typing...", components.MarkerContentProps{Shimmer: true})
 		})
 	})
 }
 
-func Avatar(c *ui.Context) {
-	stack(c, 24, func() {
-		components.Message(c, components.MessageStart,
+func Avatar() {
+	stack(24, func() {
+		components.Message(components.MessageStart,
 			func() {
-				components.MessageAvatarWith(c, components.MessageAvatarProps{Image: chattheme.Portrait("03"), Fallback: "R"})
+				components.MessageAvatarWith(components.MessageAvatarProps{Image: chattheme.Portrait("03"), Fallback: "R"})
 			},
 			func() {
-				components.MessageContent(c, components.MessageStart, func() {
-					components.Bubble(c, components.BubbleProps{Variant: components.BubbleMuted}, "The build failed during dependency installation.")
+				components.MessageContent(components.MessageStart, func() {
+					components.Bubble(components.BubbleProps{Variant: components.BubbleMuted}, "The build failed during dependency installation.")
 				})
 			})
-		components.Message(c, components.MessageEnd,
+		components.Message(components.MessageEnd,
 			func() {
-				components.MessageAvatarWith(c, components.MessageAvatarProps{Image: chattheme.Portrait("10"), Fallback: "ME"})
+				components.MessageAvatarWith(components.MessageAvatarProps{Image: chattheme.Portrait("10"), Fallback: "R"})
 			},
 			func() {
-				components.MessageContent(c, components.MessageEnd, func() {
-					components.Bubble(c, components.BubbleProps{Align: components.BubbleEnd}, "Can you share the exact error?")
+				components.MessageContent(components.MessageEnd, func() {
+					components.Bubble(components.BubbleProps{Align: components.BubbleEnd}, "Can you share the exact error?")
 				})
 			})
-		components.Message(c, components.MessageStart,
+		components.Message(components.MessageStart,
 			func() {
-				components.MessageAvatarWith(c, components.MessageAvatarProps{Image: chattheme.Portrait("03"), Fallback: "R"})
+				components.MessageAvatarWith(components.MessageAvatarProps{Image: chattheme.Portrait("03"), Fallback: "R"})
 			},
 			func() {
-				components.MessageContent(c, components.MessageStart, func() {
-					components.BubbleGroup(c, func() {
-						components.Bubble(c, components.BubbleProps{Variant: components.BubbleMuted}, "Here's the error from the logs")
-						components.Bubble(c, components.BubbleProps{Variant: components.BubbleMuted}, "Something went wrong with the build. The libraries are not installed correctly. Try running the build again.")
+				components.MessageContent(components.MessageStart, func() {
+					components.BubbleGroup(func() {
+						components.Bubble(components.BubbleProps{Variant: components.BubbleMuted}, "Here's the error from the logs")
+						components.Bubble(components.BubbleProps{Variant: components.BubbleMuted}, "Something went wrong with the build. The libraries are not installed correctly. Try running the build again.")
 					})
 				})
 			})
 	})
 }
 
-func Group(c *ui.Context) {
-	stack(c, 24, func() {
-		components.MessageGroup(c, func() {
+func Group() {
+	stack(24, func() {
+		components.MessageGroup(func() {
 			// An empty avatar slot keeps the earlier rows aligned with the
 			// last one's avatar.
-			components.Message(c, components.MessageStart, func() { components.MessageAvatar(c, "") }, func() {
-				components.MessageContent(c, components.MessageStart, func() {
-					components.Bubble(c, components.BubbleProps{Variant: components.BubbleMuted}, "I checked the registry addresses.")
+			components.Message(components.MessageStart, func() { components.MessageAvatar("") }, func() {
+				components.MessageContent(components.MessageStart, func() {
+					components.Bubble(components.BubbleProps{Variant: components.BubbleMuted}, "I checked the registry addresses.")
 				})
 			})
-			components.Message(c, components.MessageStart,
+			components.Message(components.MessageStart,
 				func() {
-					components.MessageAvatarWith(c, components.MessageAvatarProps{Image: chattheme.Portrait("02"), Fallback: "CN"})
+					components.MessageAvatarWith(components.MessageAvatarProps{Image: chattheme.Portrait("02"), Fallback: "CN"})
 				},
 				func() {
-					components.MessageContent(c, components.MessageStart, func() {
-						components.Bubble(c, components.BubbleProps{Variant: components.BubbleMuted}, "The component and example JSON now live under the UI registry.")
+					components.MessageContent(components.MessageStart, func() {
+						components.Bubble(components.BubbleProps{Variant: components.BubbleMuted}, "The component and example JSON now live under the UI registry.")
 					})
 				})
 		})
 	})
 }
 
-func HeaderFooter(c *ui.Context) {
-	tk := theme.TokensOf(c)
-	stack(c, 32, func() {
-		components.Message(c, components.MessageStart, nil, func() {
-			components.MessageContent(c, components.MessageStart, func() {
-				components.MessageHeader(c, "Olivia")
-				components.Bubble(c, components.BubbleProps{Variant: components.BubbleMuted}, "I already checked the logs.")
+func HeaderFooter() {
+	tk := theme.TokensOf()
+	stack(32, func() {
+		components.Message(components.MessageStart, nil, func() {
+			components.MessageContent(components.MessageStart, func() {
+				components.MessageHeader("Olivia")
+				components.Bubble(components.BubbleProps{Variant: components.BubbleMuted}, "I already checked the logs.")
 			})
 		})
-		components.Message(c, components.MessageEnd, nil, func() {
-			components.MessageContent(c, components.MessageEnd, func() {
-				components.Bubble(c, components.BubbleProps{Align: components.BubbleEnd}, "Send the report to the team. Ping @shadcn if you need help.")
-				components.MessageFooterWith(c, func() {
-					ui.Text(c, "Read").FontSize(12).FontWeight(500).TextColor(tk.MutedForeground)
-					ui.Text(c, "Yesterday").FontSize(12).FontWeight(400).TextColor(tk.MutedForeground)
+		components.Message(components.MessageEnd, nil, func() {
+			components.MessageContent(components.MessageEnd, func() {
+				components.Bubble(components.BubbleProps{Align: components.BubbleEnd}, "Send the report to the team. Ping @shadcn if you need help.")
+				components.MessageFooterWith(func() {
+					ui.Text("Read").Style(s.FontSize(12), s.FontWeight(500), s.TextColor(tk.MutedForeground))
+					ui.Text("Yesterday").Style(s.FontSize(12), s.FontWeight(400), s.TextColor(tk.MutedForeground))
 				})
 			})
 		})
 	})
 }
 
-func Actions(c *ui.Context) {
-	tk := theme.TokensOf(c)
-	stack(c, 32, func() {
-		components.Message(c, components.MessageStart, nil, func() {
-			components.MessageContent(c, components.MessageStart, func() {
-				components.Bubble(c, components.BubbleProps{Variant: components.BubbleMuted}, "The install failure is coming from the workspace package.")
-				components.MessageFooterWith(c, func() {
-					components.Button(c, "", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIcon, Icon: copyIcon, Title: "Copy"})
-					components.Button(c, "", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIcon, Icon: thumbUp, Title: "Like"})
-					components.Button(c, "", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIcon, Icon: thumbDown, Title: "Dislike"})
+func Actions() {
+	tk := theme.TokensOf()
+	stack(32, func() {
+		components.Message(components.MessageStart, nil, func() {
+			components.MessageContent(components.MessageStart, func() {
+				components.Bubble(components.BubbleProps{Variant: components.BubbleMuted}, "The install failure is coming from the workspace package.")
+				components.MessageFooterWith(func() {
+					components.Button("", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIcon, Icon: copyIcon, Title: "Copy"})
+					components.Button("", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIcon, Icon: thumbUp, Title: "Like"})
+					components.Button("", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIcon, Icon: thumbDown, Title: "Dislike"})
 				})
 			})
 		})
-		components.Message(c, components.MessageEnd, nil, func() {
-			components.MessageContent(c, components.MessageEnd, func() {
-				components.Bubble(c, components.BubbleProps{Align: components.BubbleEnd}, "Okay drop me a link. Taking a look...")
-				components.MessageFooterWith(c, func() {
-					ui.Text(c, "Failed to send").FontSize(12).FontWeight(400).TextColor(tk.Destructive)
-					components.Button(c, "", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIconXS, Icon: retryIcon, Title: "Retry"}).Radius(999)
-				})
+		components.Message(components.MessageEnd, nil, func() {
+			components.MessageContent(components.MessageEnd, func() {
+				components.Bubble(components.BubbleProps{Align: components.BubbleEnd}, "Okay drop me a link. Taking a look...")
+				components.MessageFooterWith(func() {
+					ui.Text("Failed to send").Style(s.FontSize(12), s.FontWeight(400), s.TextColor(tk.Destructive))
+					components.Button("", components.ButtonProps{Variant: components.ButtonGhost, Size: components.ButtonSizeIconXS, Icon: retryIcon, Title: "Retry"}).Style(s.Radius(999))
+				}).Style(s.Gap(8))
 			})
 		})
 	})
 }
 
-func AttachmentDemo(c *ui.Context) {
+func AttachmentDemo() {
 	photos := attachment.Photos()
-	stack(c, 32, func() {
-		components.Message(c, components.MessageEnd, nil, func() {
-			components.MessageContent(c, components.MessageEnd, func() {
-				components.Attachment(c, components.AttachmentProps{
+	stack(32, func() {
+		components.Message(components.MessageEnd, nil, func() {
+			components.MessageContent(components.MessageEnd, func() {
+				components.Attachment(components.AttachmentProps{
 					Image: photos[0], Vertical: true,
 				})
-				components.Bubble(c, components.BubbleProps{Align: components.BubbleEnd}, "Here's the image. Can you add it to the PDF? Use it for the cover page.")
+				components.Bubble(components.BubbleProps{Align: components.BubbleEnd}, "Here's the image. Can you add it to the PDF? Use it for the cover page.")
 			})
 		})
-		components.Message(c, components.MessageStart, nil, func() {
-			components.MessageContent(c, components.MessageStart, func() {
-				components.Bubble(c, components.BubbleProps{Variant: components.BubbleMuted}, "Done. Here's the PDF with the image added as the cover page.")
+		components.Message(components.MessageStart, nil, func() {
+			components.MessageContent(components.MessageStart, func() {
+				components.Bubble(components.BubbleProps{Variant: components.BubbleMuted}, "Done. Here's the PDF with the image added as the cover page.")
 				// w-fit: the card hugs its content instead of stretching to the
 				// message column's width.
-				pdf, _ := components.Attachment(c, components.AttachmentProps{
+				pdf := components.Attachment(components.AttachmentProps{
 					Title: "sales-dashboard.pdf", Description: "PDF · 2.4 MB", Icon: fileText,
 					Actions: func() {
-						components.AttachmentAction(c, download, "Download")
+						components.AttachmentAction(download, "Download")
 					},
 				})
-				pdf.AlignSelf(ui.Start)
+				pdf.Style(s.AlignSelf(s.Start))
 			})
 		})
-		components.Message(c, components.MessageEnd, nil, func() {
-			components.MessageContent(c, components.MessageEnd, func() {
-				components.Bubble(c, components.BubbleProps{Align: components.BubbleEnd}, "Thanks. Looks good.")
+		components.Message(components.MessageEnd, nil, func() {
+			components.MessageContent(components.MessageEnd, func() {
+				components.Bubble(components.BubbleProps{Align: components.BubbleEnd}, "Thanks. Looks good.")
 			})
 		})
 	})

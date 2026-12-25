@@ -3,7 +3,6 @@ import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
 import { Callout } from "@/components/ui/callout"
-import { PaymentPreview } from "@/pages/field"
 import demoSrc from "@catalog/label/demos.go?raw"
 import paymentSrc from "@catalog/field/payment.go?raw"
 
@@ -28,12 +27,7 @@ export function LabelPage() {
         id="demo"
         demo="label/demo"
         source={demoSrc}
-        height={140}
-        preview={
-          <label className="flex items-center gap-2 text-sm font-medium">
-            <input type="checkbox" className="size-4" /> Accept terms and conditions
-          </label>
-        }
+        height={288}
       />
 
       <Callout>
@@ -45,11 +39,15 @@ export function LabelPage() {
       <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
 
       <DocHeading id="usage">Usage</DocHeading>
-      <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
+      <CodeBlock lang="go" code={`import (
+    "github.com/egoist/mygo/ui"
+    "github.com/mingslife/shadcn-mygo/components"
+)`} />
       <CodeBlock
         lang="go"
-        code={`label := components.Label(c, "Your email address", components.LabelProps{})
-field := components.Input(c, &email, components.InputProps{})
+        code={`email := ui.NewSignal("")
+label := components.Label("Your email address", components.LabelProps{})
+field := components.Input(email, components.InputProps{})
 components.LabelFor(label, field)`}
       />
 
@@ -60,11 +58,11 @@ components.LabelFor(label, field)`}
       </p>
       <CodeBlock
         lang="go"
-        code={`components.Field(c, components.FieldProps{Label: "Your email address"}, func() ui.Element {
-    return components.Input(c, &email, components.InputProps{})
+        code={`components.Field(components.FieldProps{Label: "Your email address"}, func() ui.Element {
+    return components.Input(email, components.InputProps{})
 })`}
       />
-      <Example id="field-example" demo="field/demo" source={paymentSrc} height={850} scroll preview={<PaymentPreview />} />
+      <Example id="field-example" demo="field/demo" source={paymentSrc} height={704} className="[&>[data-slot=preview]]:h-[850px]! md:[&>[data-slot=preview]]:h-[704px]!" scroll />
 
       <DocHeading id="rtl">RTL</DocHeading>
       <p>
@@ -75,18 +73,13 @@ components.LabelFor(label, field)`}
         id="rtl-example"
         demo="label/rtl"
         source={demoSrc}
-        height={140}
-        preview={
-          <label dir="rtl" className="flex items-center gap-2 text-sm font-medium">
-            <input type="checkbox" className="size-4" /> قبول الشروط والأحكام
-          </label>
-        }
+        height={288}
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Label</h3>
       <p>
-        <code>Label(c, text string, p LabelProps) ui.Element</code> draws a text-sm font-medium caption for a control.
+        <code>Label(text string, p LabelProps) ui.Element</code> draws a text-sm font-medium caption for a control.
       </p>
       <ApiTable
         rows={[

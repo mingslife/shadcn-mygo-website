@@ -1,4 +1,3 @@
-import { ArrowUpDown, ChevronDown, Ellipsis } from "lucide-react"
 import { CodeBlock } from "@/components/code-block"
 import { DocHeading, DocsPage, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
@@ -25,66 +24,6 @@ const toc: TocItem[] = [
   ...features,
 ]
 
-const payments = [
-  ["Success", "ناجح", "ken99@example.com", 316],
-  ["Success", "ناجح", "abe45@example.com", 242],
-  ["Processing", "قيد المعالجة", "monserrat44@example.com", 837],
-  ["Success", "ناجح", "silas22@example.com", 874],
-  ["Failed", "فشل", "carmella@example.com", 721],
-] as const
-
-function PaymentsPreview({ rtl = false, pageSize = 5 }: { rtl?: boolean; pageSize?: number }) {
-  const checkbox = <span className="block size-4 rounded border border-input" />
-  const currency = new Intl.NumberFormat(rtl ? "ar-SA" : "en-US", { style: "currency", currency: "USD" })
-  return (
-    <div dir={rtl ? "rtl" : "ltr"} className="w-full min-w-0 space-y-4 text-sm">
-      <div className="flex items-center justify-between gap-2">
-        <div className="h-8 min-w-0 flex-1 truncate rounded-lg border border-input px-2.5 py-1 text-muted-foreground max-w-sm">
-          {rtl ? "تصفية البريد الإلكتروني..." : "Filter emails..."}
-        </div>
-        <div className="flex h-8 items-center gap-1.5 rounded-lg border px-2.5 font-medium">
-          {rtl ? "الأعمدة" : "Columns"} <ChevronDown className="size-4" />
-        </div>
-      </div>
-      <div className="overflow-x-auto rounded-md border">
-        <table className="w-full text-start whitespace-nowrap">
-          <thead>
-            <tr className="h-10 border-b">
-              <th className="w-10 px-2">{checkbox}</th>
-              <th className="px-2 text-start font-medium">{rtl ? "الحالة" : "Status"}</th>
-              <th className="px-2 font-medium">
-                <span className="flex items-center gap-1.5">
-                  {rtl ? "البريد الإلكتروني" : "Email"} <ArrowUpDown className="size-4" />
-                </span>
-              </th>
-              <th className="px-2 text-right font-medium">{rtl ? "المبلغ" : "Amount"}</th>
-              <th className="w-10" />
-            </tr>
-          </thead>
-          <tbody>
-            {payments.slice(0, pageSize).map(([status, arabic, email, amount]) => (
-              <tr key={email} className="h-10 border-b last:border-0 hover:bg-muted/50">
-                <td className="px-2">{checkbox}</td>
-                <td className="px-2">{rtl ? arabic : status}</td>
-                <td className="px-2"><bdi>{email}</bdi></td>
-                <td className="px-2 text-right font-medium">{currency.format(amount)}</td>
-                <td className="px-3"><Ellipsis className="size-4" /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="grow text-muted-foreground">{rtl ? "0 من 5 صف(وف) محدد." : "0 of 5 row(s) selected."}</span>
-        <span className="rounded-md border px-2.5 py-1 text-xs font-medium opacity-50">{rtl ? "السابق" : "Previous"}</span>
-        <span className="rounded-md border px-2.5 py-1 text-xs font-medium data-disabled:opacity-50" data-disabled={pageSize >= payments.length || undefined}>
-          {rtl ? "التالي" : "Next"}
-        </span>
-      </div>
-    </div>
-  )
-}
-
 export function DataTablePage() {
   return (
     <DocsPage
@@ -94,7 +33,7 @@ export function DataTablePage() {
       prev={{ title: "Context Menu", to: "/docs/components/context-menu" }}
       next={{ title: "Date Picker", to: "/docs/components/date-picker" }}
     >
-      <Example id="demo" demo="datatable/demo" source={demoSrc} height={420} align="start" scroll preview={<PaymentsPreview />} />
+      <Example id="demo" demo="datatable/demo" source={demoSrc} height={420} align="start" scroll />
 
       <DocHeading id="introduction">Introduction</DocHeading>
       <p>
@@ -145,37 +84,37 @@ var payments = []Payment{
       <DocHeading id="basic-table">Basic Table</DocHeading>
       <h3>Column definitions</h3>
       <p>
-        Draw the header and body cells in the same order. Use the same <code>Basis</code> and{" "}
-        <code>Grow</code> values in both places so the email column gets more room.
+        Draw the header and body cells in the same order. Use the same <code>Width</code> and{" "}
+        <code>Grow</code> values in both places so the email column takes the remaining room.
       </p>
-      <CodeBlock lang="go" code={`func header(c *ui.Context) {
-    components.TableHeaderCell(c, "Status").Basis(100)
-    components.TableHeaderCell(c, "Email").Basis(218).Grow(2)
-    components.TableHeaderCell(c, "Amount").Basis(96)
+      <CodeBlock lang="go" code={`func header() {
+    components.TableHeaderCell("Status").Style(s.Width(119), s.Grow(0))
+    components.TableHeaderCell("Email").Style(s.Basis(0), s.Grow(1))
+    components.TableHeaderCell("Amount").Style(s.Width(100), s.Grow(0))
 }
 
-func row(c *ui.Context, p Payment) {
-    components.TableCell(c, p.Status).Basis(100)
-    components.TableCell(c, p.Email).Basis(218).Grow(2)
-    components.TableCell(c, fmt.Sprint(p.Amount)).Basis(96)
+func row(p Payment) {
+    components.TableCell(p.Status).Style(s.Width(119), s.Grow(0))
+    components.TableCell(p.Email).Style(s.Basis(0), s.Grow(1))
+    components.TableCell(fmt.Sprint(p.Amount)).Style(s.Width(100), s.Grow(0))
 }`} />
       <h3>Render the table</h3>
-      <p>Pass the rows to a view function. Use <code>c.Key</code> to keep each row’s controls attached to the same payment.</p>
-      <CodeBlock lang="go" code={`func basicTable(c *ui.Context, rows []Payment) {
-    components.Table(c, components.TableProps{}, func() {
-        components.TableHeader(c, func() {
-            components.TableRow(c, func() { header(c) })
+      <p>Pass the rows to a view function. Use <code>.Key</code> to keep each row&apos;s controls attached to the same payment.</p>
+      <CodeBlock lang="go" code={`func basicTable(rows []Payment) {
+    components.Table(components.TableProps{}, func() {
+        components.TableHeader(func() {
+            components.TableRow(func() { header() })
         })
-        components.TableBody(c, func() {
+        components.TableBody(func() {
             for _, p := range rows {
-                components.TableRow(c.Key(p.ID), func() { row(c, p) })
+                components.TableRow(func() { row(p) }).Key(p.ID)
             }
         })
     })
 }
 
 // Inside your view:
-// basicTable(c, payments)`} />
+// basicTable(payments)`} />
 
       <DocHeading id="cell-formatting">Cell Formatting</DocHeading>
       <p>
@@ -183,36 +122,36 @@ func row(c *ui.Context, p Payment) {
         <code>TableCellElement</code> to set the weight and alignment of its text.
       </p>
       <CodeBlock lang="go" code={`// In header:
-components.TableHeaderCell(c, "Amount").Basis(96).Justify(ui.End)
+components.TableHeaderCell("Amount").Style(s.Width(100), s.Grow(0), s.Justify(s.End))
 
 // In row:
-components.TableCellElement(c, func() {
-    ui.Text(c, fmt.Sprintf("$%d.00", p.Amount)).
-        FillWidth().TextAlign(ui.End).FontWeight(500)
-}).Basis(96)`} />
+components.TableCellElement(func() {
+    ui.Text(fmt.Sprintf("$%d.00", p.Amount)).Style(
+        s.Width(s.Fill), s.TextAlign(s.End), s.FontWeight(500))
+}).Style(s.Width(100), s.Grow(0))`} />
 
       <DocHeading id="row-actions">Row Actions</DocHeading>
       <p>
         Add a trailing cell for a <a href="/docs/components/dropdown-menu">Dropdown Menu</a>.
-        Store its open flag on the trigger so each row gets its own menu. Capture the
+        Keep an <code>open</code> signal for each row so each menu toggles independently. Capture the
         payment directly, even when the table is sorted.
       </p>
-      <CodeBlock lang="go" code={`// Reserve the same width in the header with ui.Box(c).Size(40, 40).
-ui.Row(c).Width(40).Height(40).Center().Children(func() {
-    button := components.Button(c, "…", components.ButtonProps{
-        Variant: components.ButtonGhost, Title: "Open menu",
+      <CodeBlock lang="go" code={`// Reserve the same width in the header with ui.Box().Style(s.Width(55), s.Grow(0), s.Height(40)).
+ui.Row().Style(s.Width(55), s.Grow(0), s.Padding(8), s.Align(s.Center)).Children(func() {
+    button := components.Button("", components.ButtonProps{
+        Variant: components.ButtonGhost, Size: components.ButtonSizeIconXS,
+        Icon: more, Title: "Open menu",
     })
-    open := ui.Local(button, "open", func() bool { return false })
-    components.DropdownMenu(c, button, open, components.DropdownMenuProps{
+    open := ui.NewSignal(false)
+    components.DropdownMenu(button, open, components.DropdownMenuProps{
         Width: 176, AlignEnd: true,
     }, func() {
-        components.DropdownMenuLabel(c, "Actions")
-        _, clicked := components.DropdownMenuItem(c, "Copy payment ID",
-            components.DropdownMenuItemProps{})
-        if clicked {
-            c.WriteClipboard(p.ID)
-            *open = false
-        }
+        components.DropdownMenuLabel("Actions")
+        components.DropdownMenuItem("Copy payment ID",
+            components.DropdownMenuItemProps{}).OnClick(func() {
+            ui.Current().WriteClipboard(p.ID)
+            open.Set(false)
+        })
     })
 })`} />
       <p>The <a href="#demo">full example</a> also opens a dialog for customer and payment details.</p>
@@ -230,69 +169,76 @@ ui.Row(c).Width(40).Height(40).Center().Children(func() {
         height={338}
         align="start"
         scroll
-        preview={<PaymentsPreview pageSize={3} />}
       />
       <h3>Keep the table state</h3>
       <p>
-        MyGo rebuilds the view each frame. Use <code>ui.Local</code> on the table’s
-        container to keep the page index and the controls added below between frames.
+        Views rebuild reactively when the signals they read change. Keep the page index,
+        filter and selection in signals on a state struct. Map signals are not comparable, so
+        declare them with <code>ui.NewSignalFunc</code> and replace the map on change.
       </p>
       <CodeBlock lang="go" code={`type tableState struct {
-    filter string
-    sorting components.DataTableSort
-    page int
-    selected, hidden map[string]bool
+    filter   *ui.Signal[string]
+    sorting  *ui.Signal[components.DataTableSort]
+    page     *ui.Signal[int]
+    selected *ui.Signal[map[string]bool]
+    hidden   *ui.Signal[map[string]bool]
 }
 
-root := ui.Column(c).Fill().Gap(16)
-s := ui.Local(root, "payments", func() tableState {
-    return tableState{selected: map[string]bool{}, hidden: map[string]bool{}}
-})`} />
+func newTableState() *tableState {
+    return &tableState{
+        filter:   ui.NewSignal(""),
+        sorting:  ui.NewSignal(components.DataTableSort{}),
+        page:     ui.NewSignal(0),
+        selected: ui.NewSignalFunc(map[string]bool{}, nil),
+        hidden:   ui.NewSignalFunc(map[string]bool{}, nil),
+    }
+}`} />
       <h3>Add pagination controls</h3>
-      <p>Slice the results after filtering and sorting. Clamp the page index so even an empty result is safe to slice.</p>
-      <CodeBlock lang="go" code={`root.Children(func() {
-    const pageSize = 3
-    matches := payments
-    pages := max(1, (len(matches)+pageSize-1)/pageSize)
-    s.page = min(s.page, pages-1)
-    start := s.page * pageSize
-    page := matches[start:min(start+pageSize, len(matches))]
-    basicTable(c, page)
+      <p>Slice the results after filtering and sorting inside <code>ui.Dynamic</code> so the rows and controls rebuild when the page changes. Clamp the page index so even an empty result is safe to slice.</p>
+      <CodeBlock lang="go" code={`root := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Gap(16))
+root.Children(func() {
+    ui.Dynamic(func() {
+        const pageSize = 3
+        pages := max(1, (len(payments)+pageSize-1)/pageSize)
+        current := min(s.page.Get(), pages-1)
+        start := current * pageSize
+        page := payments[start:min(start+pageSize, len(payments))]
+        basicTable(page)
 
-    ui.Row(c).Gap(8).Children(func() {
-        if components.Button(c, "Previous", components.ButtonProps{
-            Variant: components.ButtonOutline, Disabled: s.page == 0,
-        }).Clicked() {
-            s.page--
-            c.Invalidate()
-        }
-        if components.Button(c, "Next", components.ButtonProps{
-            Variant: components.ButtonOutline, Disabled: s.page+1 >= pages,
-        }).Clicked() {
-            s.page++
-            c.Invalidate()
-        }
+        ui.Row().Style(s.Gap(8)).Children(func() {
+            components.Button("Previous", components.ButtonProps{
+                Variant: components.ButtonOutline, Disabled: current == 0,
+            }).OnClick(func() {
+                s.page.Set(current - 1)
+            })
+            components.Button("Next", components.ButtonProps{
+                Variant: components.ButtonOutline, Disabled: current+1 >= pages,
+            }).OnClick(func() {
+                s.page.Set(current + 1)
+            })
+        })
     })
 })`} />
 
       <DocHeading id="sorting">Sorting</DocHeading>
       <p>
-        Pass <code>s</code> to the header and replace the Email cell with{" "}
-        <code>DataTableSortHeader</code>. Each click cycles through ascending,
-        descending, and the original order. The header updates <code>DataTableSort</code>;
-        your code sorts the slice.
+        Replace the Email header with <code>DataTableSortHeader</code>, passing the sorting
+        signal. Each click cycles through ascending, descending, and the original order.
+        The header updates the signal; your code sorts the slice.
       </p>
-      <CodeBlock lang="go" code={`before := s.sorting
-components.DataTableSortHeader(c, "Email", "email", &s.sorting).
-    Basis(218).Grow(2)
-if before != s.sorting {
-    s.page = 0
-}`} />
+      <CodeBlock lang="go" code={`components.DataTableSortHeader("Email", "email", s.sorting)
+ui.Watch(func() components.DataTableSort { return s.sorting.Get() },
+    func(next, prev components.DataTableSort) {
+        if next != prev {
+            s.page.Set(0)
+        }
+    })`} />
       <p>Make a copy before sorting so that clearing the sort restores the input order.</p>
       <CodeBlock lang="go" code={`matches := append([]Payment(nil), payments...)
-if s.sorting.Key == "email" {
+sorting := s.sorting.Get()
+if sorting.Key == "email" {
     sort.SliceStable(matches, func(i, j int) bool {
-        if s.sorting.Desc {
+        if sorting.Desc {
             i, j = j, i
         }
         return matches[i].Email < matches[j].Email
@@ -305,14 +251,16 @@ if s.sorting.Key == "email" {
         copying every row into <code>matches</code>, collect only the emails that
         contain the query. Reset to page one when the query changes.
       </p>
-      <CodeBlock lang="go" code={`input := components.Input(c, &s.filter, components.InputProps{
+      <CodeBlock lang="go" code={`input := components.Input(s.filter, components.InputProps{
     Placeholder: "Filter emails...",
-}).MaxWidth(384)
-if input.Changed() {
-    s.page = 0
-}
+}).Style(s.MaxWidth(384))
+ui.Watch(s.filter.Get, func(query, prev string) {
+    if query != prev {
+        s.page.Set(0)
+    }
+})
 
-query := strings.ToLower(s.filter)
+query := strings.ToLower(s.filter.Get())
 matches := make([]Payment, 0, len(payments))
 for _, p := range payments {
     if strings.Contains(strings.ToLower(p.Email), query) {
@@ -327,20 +275,28 @@ for _, p := range payments {
         check between the header and every row. Keep the selection and action
         columns visible so the controls are always available.
       </p>
-      <CodeBlock lang="go" code={`// Inside the Columns dropdown:
-_, clicked := components.DropdownMenuCheckItem(c, "Status", !s.hidden["status"])
-if clicked {
-    s.hidden["status"] = !s.hidden["status"]
-    c.Invalidate()
+      <CodeBlock lang="go" code={`func (s *tableState) isHidden(key string) bool { return s.hidden.Get()[key] }
+
+func (s *tableState) toggleHidden(key string) {
+    m := make(map[string]bool, len(s.hidden.Peek())+1)
+    for k, v := range s.hidden.Peek() {
+        m[k] = v
+    }
+    m[key] = !m[key]
+    s.hidden.Set(m)
 }
 
+// Inside the Columns dropdown:
+components.DropdownMenuCheckItem("Status", func() bool { return !s.isHidden("status") }).
+    OnClick(func() { s.toggleHidden("status") })
+
 // In the header:
-if !s.hidden["status"] {
-    components.TableHeaderCell(c, "Status").Basis(100)
+if !s.isHidden("status") {
+    components.TableHeaderCell("Status").Style(s.Width(119), s.Grow(0))
 }
 // In each row:
-if !s.hidden["status"] {
-    components.TableCell(c, p.Status).Basis(100)
+if !s.isHidden("status") {
+    components.TableCell(p.Status).Style(s.Width(119), s.Grow(0))
 }`} />
 
       <DocHeading id="row-selection">Row Selection</DocHeading>
@@ -350,28 +306,42 @@ if !s.hidden["status"] {
         selection by ID so sorting and filtering do not change it.
       </p>
       <CodeBlock lang="go" code={`for _, p := range page {
-    components.TableSelectedRow(c.Key(p.ID), s.selected[p.ID], func() {
-        ui.Row(c).Width(40).PaddingX(8).Children(func() {
-            checked := s.selected[p.ID]
-            if components.Checkbox(c, &checked, components.CheckboxProps{
+    components.TableSelectedRow(func() bool { return s.selected.Get()[p.ID] }, func() {
+        ui.Row().Style(s.Width(33), s.Grow(0), s.PaddingStart(8)).Children(func() {
+            checked := ui.NewSignal(s.isSelected(p.ID))
+            components.Checkbox(checked, components.CheckboxProps{
                 Title: "Select row",
-            }).Changed() {
-                s.selected[p.ID] = checked
-                c.Invalidate()
-            }
+            })
+            ui.Watch(checked.Get, func(on, _ bool) {
+                if on == s.selected.Peek()[p.ID] {
+                    return
+                }
+                s.setSelected(p.ID, on)
+            })
         })
-        row(c, p)
-    })
+        row(p)
+    }).Key(p.ID)
 }`} />
       <h3>Show selected rows</h3>
       <p>
         The header checkbox controls only the current page. The footer counts
         selected payments across <em>all</em> matching pages, excluding rows hidden by the filter.
       </p>
-      <CodeBlock lang="go" code={`func (s *tableState) count(rows []Payment) int {
+      <CodeBlock lang="go" code={`func (s *tableState) isSelected(id string) bool { return s.selected.Get()[id] }
+
+func (s *tableState) setSelected(id string, on bool) {
+    m := make(map[string]bool, len(s.selected.Peek())+1)
+    for k, v := range s.selected.Peek() {
+        m[k] = v
+    }
+    m[id] = on
+    s.selected.Set(m)
+}
+
+func (s *tableState) count(rows []Payment) int {
     n := 0
     for _, p := range rows {
-        if s.selected[p.ID] {
+        if s.isSelected(p.ID) {
             n++
         }
     }
@@ -379,21 +349,21 @@ if !s.hidden["status"] {
 }
 
 // First cell of the header:
-ui.Row(c).Width(40).PaddingX(8).Children(func() {
-    checked := len(page) > 0 && s.count(page) == len(page)
-    if components.Checkbox(c, &checked, components.CheckboxProps{
+ui.Row().Style(s.Width(33), s.Grow(0), s.PaddingStart(8)).Children(func() {
+    checked := ui.NewSignal(len(page) > 0 && s.count(page) == len(page))
+    components.Checkbox(checked, components.CheckboxProps{
         Title: "Select all", Disabled: len(page) == 0,
-    }).Changed() {
+    })
+    ui.Watch(checked.Get, func(on, _ bool) {
         for _, p := range page {
-            s.selected[p.ID] = checked
+            s.setSelected(p.ID, on)
         }
-        c.Invalidate()
-    }
+    })
 })
 
 // Footer:
 summary := fmt.Sprintf("%d of %d row(s) selected.", s.count(matches), len(matches))
-ui.Text(c, summary)`} />
+ui.Text(summary)`} />
 
       <DocHeading id="reusable-components">Reusable Components</DocHeading>
       <p>
@@ -406,12 +376,12 @@ ui.Text(c, summary)`} />
       <p>Pass the filtered slice and page count to <code>footer</code>. It renders the selection summary and disables unavailable pages.</p>
       <h3>Column toggle</h3>
       <p>Keep the hideable keys and their display names together in <code>columnToggle</code>. Hiding a column leaves the underlying payments intact.</p>
-      <CodeBlock lang="go" code={`func Demo(c *ui.Context) {
-    paymentTable(c, payments, 5, english)
+      <CodeBlock lang="go" code={`func Demo() {
+    paymentTable(payments, 5, english)
 }
 
-func Pagination(c *ui.Context) {
-    paymentTable(c, payments, 3, english)
+func Pagination() {
+    paymentTable(payments, 3, english)
 }`} />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -426,7 +396,6 @@ func Pagination(c *ui.Context) {
         height={420}
         align="start"
         scroll
-        preview={<PaymentsPreview rtl />}
       />
     </DocsPage>
   )

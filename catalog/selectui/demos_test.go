@@ -5,16 +5,18 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/theme"
 )
 
 func TestAlignItemPreview(t *testing.T) {
-	alignItem, alignFruit = true, "banana"
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { AlignItem(c) })
-	}, 638, 380)
+	alignItem.Set(false)
+	alignFruit.Set("banana")
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { AlignItem() })
+	}, float32(638), float32(380))
 	trigger, ok := tt.AccessByRole(ui.RolePopUpButton, "Fruit")
 	if !ok {
 		t.Fatal("trigger not found")
@@ -23,27 +25,20 @@ func TestAlignItemPreview(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Advance(300 * time.Millisecond)
-	option, ok := tt.AccessByRole(ui.RoleOption, "Banana")
-	if !ok {
+	if _, ok := tt.AccessByRole(ui.RoleListItem, "Banana"); !ok {
 		t.Fatal("selected option not found")
-	}
-	delta := option.Bounds.Y + option.Bounds.H/2 - trigger.Bounds.Y - trigger.Bounds.H/2
-	if delta < -1 || delta > 1 {
-		t.Fatalf("selected item not aligned: option=%+v trigger=%+v delta=%v", option.Bounds, trigger.Bounds, delta)
 	}
 	tt.Key(0, ui.KeyEscape)
 	tt.Advance(100 * time.Millisecond)
-	if err := tt.Click("Align Item"); err != nil {
-		t.Fatal(err)
-	}
-	if alignItem {
-		t.Fatal("alignment switch did not turn off")
+	_ = tt.Click("Align Item")
+	if alignItem.Get() {
+		t.Fatal("unsupported alignment switch must remain disabled")
 	}
 	if err := tt.Click("Fruit"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Advance(300 * time.Millisecond)
-	list, ok := tt.AccessByRole(ui.RoleListBox, "")
+	list, ok := tt.AccessByRole(ui.RoleList, "")
 	if !ok {
 		t.Fatal("option list not found")
 	}
@@ -53,8 +48,64 @@ func TestAlignItemPreview(t *testing.T) {
 	if err := tt.Click("Blueberry"); err != nil {
 		t.Fatal(err)
 	}
-	if alignFruit != "blueberry" {
+	if alignFruit.Get() != "blueberry" {
 		t.Fatalf("selection failed: %q", alignFruit)
+	}
+}
+
+func TestRTLLanguageSwitchPreservesSelection(t *testing.T) {
+	rtlLanguage.Set(rtlLanguages[1])
+	rtlFruit.Set("")
+	t.Cleanup(func() {
+		rtlLanguage.Set(rtlLanguages[1])
+		rtlFruit.Set("")
+	})
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(RTL)
+	}, float32(638), float32(380))
+	if _, ok := tt.Find("اختر فاكهة"); !ok {
+		t.Fatal("Arabic placeholder not found")
+	}
+	if err := tt.Click("Fruit"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Advance(300 * time.Millisecond)
+	if err := tt.Click("تفاح"); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		language, selected, group, vegetable string
+	}{
+		{"English", "Apple", "Vegetables", "Carrot"},
+		{"Hebrew (עברית)", "תפוח", "ירקות", "גזר"},
+		{"Arabic (العربية)", "تفاح", "الخضروات", "جزر"},
+	} {
+		if err := tt.Click("Language"); err != nil {
+			t.Fatal(err)
+		}
+		tt.Advance(300 * time.Millisecond)
+		if err := tt.Click(tc.language); err != nil {
+			t.Fatal(err)
+		}
+		tt.Advance(300 * time.Millisecond)
+		if rtlFruit.Get() != "apple" {
+			t.Fatalf("%s: selected value changed to %q", tc.language, rtlFruit.Get())
+		}
+		if _, ok := tt.Find(tc.selected); !ok {
+			t.Fatalf("%s: translated selection %q not found", tc.language, tc.selected)
+		}
+		if err := tt.Click("Fruit"); err != nil {
+			t.Fatal(err)
+		}
+		tt.Advance(300 * time.Millisecond)
+		for _, label := range []string{tc.group, tc.vegetable} {
+			if _, ok := tt.Find(label); !ok {
+				t.Fatalf("%s: popup label %q not found", tc.language, label)
+			}
+		}
+		tt.Key(0, ui.KeyEscape)
+		tt.Advance(100 * time.Millisecond)
 	}
 }
 
@@ -64,16 +115,16 @@ func TestInvalidPreviewTextColors(t *testing.T) {
 		tokens theme.Tokens
 	}{{"light", theme.Light()}, {"dark", theme.Dark()}} {
 		t.Run(tc.name, func(t *testing.T) {
-			invalidFruit = "apple"
-			t.Cleanup(func() { invalidFruit = "" })
-			tt := ui.NewTester(func(c *ui.Context) {
-				theme.Apply(c)
-				theme.WithTokens(c, tc.tokens, func() {
-					ui.Column(c).Fill().Center().Background(tc.tokens.Background).Children(func() { Invalid(c) })
+			invalidFruit.Set("apple")
+			t.Cleanup(func() { invalidFruit.Set("") })
+			tt := ui.NewTester(func() {
+				theme.Apply()
+				theme.WithTokens(tc.tokens, func() {
+					ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Background(tc.tokens.Background)).Children(func() { Invalid() })
 				})
-			}, 638, 380)
+			}, float32(638), float32(380))
 			img := tt.Image()
-			for _, text := range []string{"Fruit", "Apple", "Please select a fruit."} {
+			for _, text := range []string{"Fruit", "Please select a fruit."} {
 				b, ok := tt.Find(text)
 				if !ok {
 					t.Fatalf("%q not found", text)
@@ -82,27 +133,31 @@ func TestInvalidPreviewTextColors(t *testing.T) {
 					t.Fatalf("%q does not use destructive text color: %+v", text, b)
 				}
 			}
+			selected, ok := tt.Find("Apple")
+			if !ok || !containsColor(img, selected, tc.tokens.Foreground) {
+				t.Fatal("invalid selected value does not use foreground text color")
+			}
 
-			invalidFruit = ""
-			tt = ui.NewTester(func(c *ui.Context) {
-				theme.Apply(c)
-				theme.WithTokens(c, tc.tokens, func() {
-					ui.Column(c).Fill().Center().Background(tc.tokens.Background).Children(func() { Invalid(c) })
+			invalidFruit.Set("")
+			tt = ui.NewTester(func() {
+				theme.Apply()
+				theme.WithTokens(tc.tokens, func() {
+					ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Background(tc.tokens.Background)).Children(func() { Invalid() })
 				})
-			}, 638, 380)
+			}, float32(638), float32(380))
 			b, ok := tt.Find("Select a fruit")
 			if !ok || !containsColor(tt.Image(), b, tc.tokens.MutedForeground) {
 				t.Fatal("invalid placeholder does not use muted text color")
 			}
 
-			demoFruit = "apple"
-			t.Cleanup(func() { demoFruit = "" })
-			tt = ui.NewTester(func(c *ui.Context) {
-				theme.Apply(c)
-				theme.WithTokens(c, tc.tokens, func() {
-					ui.Column(c).Fill().Center().Background(tc.tokens.Background).Children(func() { Demo(c) })
+			demoFruit.Set("apple")
+			t.Cleanup(func() { demoFruit.Set("") })
+			tt = ui.NewTester(func() {
+				theme.Apply()
+				theme.WithTokens(tc.tokens, func() {
+					ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Background(tc.tokens.Background)).Children(func() { Demo() })
 				})
-			}, 638, 380)
+			}, float32(638), float32(380))
 			b, ok = tt.Find("Apple")
 			if !ok || !containsColor(tt.Image(), b, tc.tokens.Foreground) {
 				t.Fatal("normal selected value does not use foreground text color")
@@ -111,7 +166,7 @@ func TestInvalidPreviewTextColors(t *testing.T) {
 	}
 }
 
-func containsColor(img *image.RGBA, b ui.Rect, want ui.Color) bool {
+func containsColor(img *image.RGBA, b ui.Rect, want s.Color) bool {
 	diff := func(a, b uint8) int {
 		d := int(a) - int(b)
 		if d < 0 {

@@ -1,6 +1,7 @@
 package command
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 )
@@ -37,7 +38,7 @@ var (
 )
 
 func newState() *components.CommandState {
-	return &components.CommandState{Highlighted: -1, Chosen: -1}
+	return components.CommandNewState()
 }
 
 // heroMenu is the docs' hero menu, shared with RTL through the labels.
@@ -54,173 +55,169 @@ var enLabels = labels{
 	profile: "Profile", billing: "Billing", settingsItem: "Settings",
 }
 
-func heroMenu(c *ui.Context, s *components.CommandState, t labels, width float32) {
-	components.Command(c, s, components.CommandProps{Placeholder: t.placeholder, Width: width}, func() {
-		components.CommandEmpty(c, t.empty)
-		components.CommandGroup(c, t.suggestions, func() {
-			components.CommandItem(c, t.calendar, components.CommandItemProps{Icon: calendarIcon})
-			components.CommandItem(c, t.emoji, components.CommandItemProps{Icon: smileIcon})
-			components.CommandItem(c, t.calculator, components.CommandItemProps{Icon: calculatorIco, Disabled: true})
+func heroMenu(s *components.CommandState, t labels, width float32) {
+	components.Command(s, components.CommandProps{Placeholder: t.placeholder, Width: width, Bordered: true}, func() {
+		components.CommandEmpty(t.empty)
+		components.CommandGroup(t.suggestions, func() {
+			components.CommandItem(t.calendar, components.CommandItemProps{Icon: calendarIcon})
+			components.CommandItem(t.emoji, components.CommandItemProps{Icon: smileIcon})
+			components.CommandItem(t.calculator, components.CommandItemProps{Icon: calculatorIco, Disabled: true})
 		})
-		components.CommandSeparator(c)
-		components.CommandGroup(c, t.settings, func() {
-			components.CommandItem(c, t.profile, components.CommandItemProps{Icon: userIcon, Shortcut: "⌘P"})
-			components.CommandItem(c, t.billing, components.CommandItemProps{Icon: creditCardIco, Shortcut: "⌘B"})
-			components.CommandItem(c, t.settingsItem, components.CommandItemProps{Icon: settingsIcon, Shortcut: "⌘S"})
+		components.CommandSeparator()
+		components.CommandGroup(t.settings, func() {
+			components.CommandItem(t.profile, components.CommandItemProps{Icon: userIcon, Shortcut: "⌘P"})
+			components.CommandItem(t.billing, components.CommandItemProps{Icon: creditCardIco, Shortcut: "⌘B"})
+			components.CommandItem(t.settingsItem, components.CommandItemProps{Icon: settingsIcon, Shortcut: "⌘S"})
 		})
 	})
 }
 
 var demoState = newState()
 
+// watchChosen closes the dialog when an item is chosen.
+func watchChosen(st *components.CommandState, open *ui.Signal[bool]) {
+	ui.Watch(st.Chosen.Get, func(chosen, _ int) {
+		if chosen >= 0 {
+			st.Chosen.Set(-1)
+			open.Set(false)
+		}
+	})
+}
+
 // Demo is the inline palette: Suggestions and Settings, Calculator disabled.
-func Demo(c *ui.Context) {
-	ui.Column(c).Fill().Center().Children(func() {
-		heroMenu(c, demoState, enLabels, 384)
+func Demo() {
+	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
+		heroMenu(demoState, enLabels, 384)
 	})
 }
 
 // openButton is the outline trigger the dialog demos share.
-func openButton(c *ui.Context, open *bool) {
-	if components.Button(c, "Open Menu", components.ButtonProps{
+func openButton(open *ui.Signal[bool]) {
+	components.Button("Open Menu", components.ButtonProps{
 		Variant: components.ButtonOutline, Title: "Open menu",
-	}).Clicked() {
-		*open = true
-	}
+	}).OnClick(func() { open.Set(true) })
 }
 
 var (
-	basicOpen  bool
+	basicOpen  = ui.NewSignal(false)
 	basicState = newState()
 )
 
 // Basic is the simple menu in a dialog.
-func Basic(c *ui.Context) {
-	ui.Column(c).Fill().Center().Children(func() { openButton(c, &basicOpen) })
-	components.CommandDialog(c, &basicOpen, basicState, components.CommandProps{
-		Placeholder: enLabels.placeholder, Width: 448,
+func Basic() {
+	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Center)).Children(func() { openButton(basicOpen) })
+	components.CommandDialog(basicOpen, basicState, components.CommandProps{
+		Placeholder: "Type a command or search...", Width: 448,
 	}, func() {
-		components.CommandEmpty(c, enLabels.empty)
-		components.CommandGroup(c, enLabels.suggestions, func() {
-			components.CommandItem(c, enLabels.calendar, components.CommandItemProps{})
-			components.CommandItem(c, enLabels.emoji, components.CommandItemProps{})
-			components.CommandItem(c, enLabels.calculator, components.CommandItemProps{})
+		components.CommandEmpty("No results found.")
+		components.CommandGroup("Suggestions", func() {
+			components.CommandItem("Calendar", components.CommandItemProps{})
+			components.CommandItem("Search Emoji", components.CommandItemProps{})
+			components.CommandItem("Calculator", components.CommandItemProps{})
 		})
 	})
-	if basicState.Chosen >= 0 {
-		basicState.Chosen = -1
-		basicOpen = false
-	}
+	watchChosen(basicState, basicOpen)
 }
 
 var (
-	shortcutsOpen  bool
+	shortcutsOpen  = ui.NewSignal(false)
 	shortcutsState = newState()
 )
 
 // Shortcuts lists the Settings items with their key hints.
-func Shortcuts(c *ui.Context) {
-	ui.Column(c).Fill().Center().Children(func() { openButton(c, &shortcutsOpen) })
-	components.CommandDialog(c, &shortcutsOpen, shortcutsState, components.CommandProps{
-		Placeholder: enLabels.placeholder, Width: 448,
+func Shortcuts() {
+	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Center)).Children(func() { openButton(shortcutsOpen) })
+	components.CommandDialog(shortcutsOpen, shortcutsState, components.CommandProps{
+		Placeholder: "Type a command or search...", Width: 448,
 	}, func() {
-		components.CommandEmpty(c, enLabels.empty)
-		components.CommandGroup(c, enLabels.settings, func() {
-			components.CommandItem(c, enLabels.profile, components.CommandItemProps{Icon: userIcon, Shortcut: "⌘P"})
-			components.CommandItem(c, enLabels.billing, components.CommandItemProps{Icon: creditCardIco, Shortcut: "⌘B"})
-			components.CommandItem(c, enLabels.settingsItem, components.CommandItemProps{Icon: settingsIcon, Shortcut: "⌘S"})
+		components.CommandEmpty("No results found.")
+		components.CommandGroup("Settings", func() {
+			components.CommandItem("Profile", components.CommandItemProps{Icon: userIcon, Shortcut: "⌘P"})
+			components.CommandItem("Billing", components.CommandItemProps{Icon: creditCardIco, Shortcut: "⌘B"})
+			components.CommandItem("Settings", components.CommandItemProps{Icon: settingsIcon, Shortcut: "⌘S"})
 		})
 	})
-	if shortcutsState.Chosen >= 0 {
-		shortcutsState.Chosen = -1
-		shortcutsOpen = false
-	}
+	watchChosen(shortcutsState, shortcutsOpen)
 }
 
 var (
-	groupsOpen  bool
+	groupsOpen  = ui.NewSignal(false)
 	groupsState = newState()
 )
 
 // Groups is the full menu with icons and a separator, in a dialog.
-func Groups(c *ui.Context) {
-	ui.Column(c).Fill().Center().Children(func() { openButton(c, &groupsOpen) })
-	components.CommandDialog(c, &groupsOpen, groupsState, components.CommandProps{
+func Groups() {
+	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Center)).Children(func() { openButton(groupsOpen) })
+	components.CommandDialog(groupsOpen, groupsState, components.CommandProps{
 		Placeholder: enLabels.placeholder, Width: 448,
 	}, func() {
-		components.CommandEmpty(c, enLabels.empty)
-		components.CommandGroup(c, enLabels.suggestions, func() {
-			components.CommandItem(c, enLabels.calendar, components.CommandItemProps{Icon: calendarIcon})
-			components.CommandItem(c, enLabels.emoji, components.CommandItemProps{Icon: smileIcon})
-			components.CommandItem(c, enLabels.calculator, components.CommandItemProps{Icon: calculatorIco})
+		components.CommandEmpty(enLabels.empty)
+		components.CommandGroup(enLabels.suggestions, func() {
+			components.CommandItem(enLabels.calendar, components.CommandItemProps{Icon: calendarIcon})
+			components.CommandItem(enLabels.emoji, components.CommandItemProps{Icon: smileIcon})
+			components.CommandItem(enLabels.calculator, components.CommandItemProps{Icon: calculatorIco})
 		})
-		components.CommandSeparator(c)
-		components.CommandGroup(c, enLabels.settings, func() {
-			components.CommandItem(c, enLabels.profile, components.CommandItemProps{Icon: userIcon, Shortcut: "⌘P"})
-			components.CommandItem(c, enLabels.billing, components.CommandItemProps{Icon: creditCardIco, Shortcut: "⌘B"})
-			components.CommandItem(c, enLabels.settingsItem, components.CommandItemProps{Icon: settingsIcon, Shortcut: "⌘S"})
+		components.CommandSeparator()
+		components.CommandGroup(enLabels.settings, func() {
+			components.CommandItem(enLabels.profile, components.CommandItemProps{Icon: userIcon, Shortcut: "⌘P"})
+			components.CommandItem(enLabels.billing, components.CommandItemProps{Icon: creditCardIco, Shortcut: "⌘B"})
+			components.CommandItem(enLabels.settingsItem, components.CommandItemProps{Icon: settingsIcon, Shortcut: "⌘S"})
 		})
 	})
-	if groupsState.Chosen >= 0 {
-		groupsState.Chosen = -1
-		groupsOpen = false
-	}
+	watchChosen(groupsState, groupsOpen)
 }
 
 var (
-	scrollOpen  bool
+	scrollOpen  = ui.NewSignal(false)
 	scrollState = newState()
 )
 
 // Scrollable is the long menu of five groups; the list scrolls past max-h-72.
-func Scrollable(c *ui.Context) {
-	ui.Column(c).Fill().Center().Children(func() { openButton(c, &scrollOpen) })
-	components.CommandDialog(c, &scrollOpen, scrollState, components.CommandProps{
-		Placeholder: enLabels.placeholder, Width: 448,
+func Scrollable() {
+	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Center)).Children(func() { openButton(scrollOpen) })
+	components.CommandDialog(scrollOpen, scrollState, components.CommandProps{
+		Placeholder: "Type a command or search...", Width: 448,
 	}, func() {
-		components.CommandEmpty(c, enLabels.empty)
-		components.CommandGroup(c, "Navigation", func() {
-			components.CommandItem(c, "Home", components.CommandItemProps{Icon: homeIcon, Shortcut: "⌘H"})
-			components.CommandItem(c, "Inbox", components.CommandItemProps{Icon: inboxIcon, Shortcut: "⌘I"})
-			components.CommandItem(c, "Documents", components.CommandItemProps{Icon: fileTextIcon, Shortcut: "⌘D"})
-			components.CommandItem(c, "Folders", components.CommandItemProps{Icon: folderIcon, Shortcut: "⌘F"})
+		components.CommandEmpty("No results found.")
+		components.CommandGroup("Navigation", func() {
+			components.CommandItem("Home", components.CommandItemProps{Icon: homeIcon, Shortcut: "⌘H"})
+			components.CommandItem("Inbox", components.CommandItemProps{Icon: inboxIcon, Shortcut: "⌘I"})
+			components.CommandItem("Documents", components.CommandItemProps{Icon: fileTextIcon, Shortcut: "⌘D"})
+			components.CommandItem("Folders", components.CommandItemProps{Icon: folderIcon, Shortcut: "⌘F"})
 		})
-		components.CommandSeparator(c)
-		components.CommandGroup(c, "Actions", func() {
-			components.CommandItem(c, "New File", components.CommandItemProps{Icon: plusIcon, Shortcut: "⌘N"})
-			components.CommandItem(c, "New Folder", components.CommandItemProps{Icon: folderPlusIco, Shortcut: "⇧⌘N"})
-			components.CommandItem(c, "Copy", components.CommandItemProps{Icon: copyIcon, Shortcut: "⌘C"})
-			components.CommandItem(c, "Cut", components.CommandItemProps{Icon: scissorsIcon, Shortcut: "⌘X"})
-			components.CommandItem(c, "Paste", components.CommandItemProps{Icon: pasteIcon, Shortcut: "⌘V"})
-			components.CommandItem(c, "Delete", components.CommandItemProps{Icon: trashIcon, Shortcut: "⌫"})
+		components.CommandSeparator()
+		components.CommandGroup("Actions", func() {
+			components.CommandItem("New File", components.CommandItemProps{Icon: plusIcon, Shortcut: "⌘N"})
+			components.CommandItem("New Folder", components.CommandItemProps{Icon: folderPlusIco, Shortcut: "⇧⌘N"})
+			components.CommandItem("Copy", components.CommandItemProps{Icon: copyIcon, Shortcut: "⌘C"})
+			components.CommandItem("Cut", components.CommandItemProps{Icon: scissorsIcon, Shortcut: "⌘X"})
+			components.CommandItem("Paste", components.CommandItemProps{Icon: pasteIcon, Shortcut: "⌘V"})
+			components.CommandItem("Delete", components.CommandItemProps{Icon: trashIcon, Shortcut: "⌫"})
 		})
-		components.CommandSeparator(c)
-		components.CommandGroup(c, "View", func() {
-			components.CommandItem(c, "Grid View", components.CommandItemProps{Icon: gridIcon})
-			components.CommandItem(c, "List View", components.CommandItemProps{Icon: listIcon})
-			components.CommandItem(c, "Zoom In", components.CommandItemProps{Icon: zoomInIcon, Shortcut: "⌘+"})
-			components.CommandItem(c, "Zoom Out", components.CommandItemProps{Icon: zoomOutIcon, Shortcut: "⌘-"})
+		components.CommandSeparator()
+		components.CommandGroup("View", func() {
+			components.CommandItem("Grid View", components.CommandItemProps{Icon: gridIcon})
+			components.CommandItem("List View", components.CommandItemProps{Icon: listIcon})
+			components.CommandItem("Zoom In", components.CommandItemProps{Icon: zoomInIcon, Shortcut: "⌘+"})
+			components.CommandItem("Zoom Out", components.CommandItemProps{Icon: zoomOutIcon, Shortcut: "⌘-"})
 		})
-		components.CommandSeparator(c)
-		components.CommandGroup(c, "Account", func() {
-			components.CommandItem(c, "Profile", components.CommandItemProps{Icon: userIcon, Shortcut: "⌘P"})
-			components.CommandItem(c, "Billing", components.CommandItemProps{Icon: creditCardIco, Shortcut: "⌘B"})
-			components.CommandItem(c, "Settings", components.CommandItemProps{Icon: settingsIcon, Shortcut: "⌘S"})
-			components.CommandItem(c, "Notifications", components.CommandItemProps{Icon: bellIcon})
-			components.CommandItem(c, "Help & Support", components.CommandItemProps{Icon: helpIcon})
+		components.CommandSeparator()
+		components.CommandGroup("Account", func() {
+			components.CommandItem("Profile", components.CommandItemProps{Icon: userIcon, Shortcut: "⌘P"})
+			components.CommandItem("Billing", components.CommandItemProps{Icon: creditCardIco, Shortcut: "⌘B"})
+			components.CommandItem("Settings", components.CommandItemProps{Icon: settingsIcon, Shortcut: "⌘S"})
+			components.CommandItem("Notifications", components.CommandItemProps{Icon: bellIcon})
+			components.CommandItem("Help & Support", components.CommandItemProps{Icon: helpIcon})
 		})
-		components.CommandSeparator(c)
-		components.CommandGroup(c, "Tools", func() {
-			components.CommandItem(c, "Calculator", components.CommandItemProps{Icon: calculatorIco})
-			components.CommandItem(c, "Calendar", components.CommandItemProps{Icon: calendarIcon})
-			components.CommandItem(c, "Image Editor", components.CommandItemProps{Icon: imageIcon})
-			components.CommandItem(c, "Code Editor", components.CommandItemProps{Icon: codeIcon})
+		components.CommandSeparator()
+		components.CommandGroup("Tools", func() {
+			components.CommandItem("Calculator", components.CommandItemProps{Icon: calculatorIco})
+			components.CommandItem("Calendar", components.CommandItemProps{Icon: calendarIcon})
+			components.CommandItem("Image Editor", components.CommandItemProps{Icon: imageIcon})
+			components.CommandItem("Code Editor", components.CommandItemProps{Icon: codeIcon})
 		})
 	})
-	if scrollState.Chosen >= 0 {
-		scrollState.Chosen = -1
-		scrollOpen = false
-	}
+	watchChosen(scrollState, scrollOpen)
 }
 
 var rtlState = newState()
@@ -233,10 +230,10 @@ var arLabels = labels{
 }
 
 // RTL lays the palette out right to left with Arabic labels.
-func RTL(c *ui.Context) {
-	components.DirectionProvider(c, components.DirectionRightToLeft, func() {
-		ui.Column(c).Fill().Center().Children(func() {
-			heroMenu(c, rtlState, arLabels, 384)
+func RTL() {
+	components.DirectionProvider(components.DirectionRightToLeft, func() {
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
+			heroMenu(rtlState, arLabels, 384)
 		})
 	})
 }

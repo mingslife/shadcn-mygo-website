@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -31,11 +32,10 @@ func TestExamplesFitPreview(t *testing.T) {
 				if !ok {
 					t.Fatal("example not registered")
 				}
-				tt := ui.NewTester(func(c *ui.Context) {
-					theme.Apply(c)
-					ui.Column(c).Fill().Center().Gap(12).Padding(20).Background(theme.TokensOf(c).Background).
-						Font("Geist Variable, system-ui").Children(func() { view(c) })
-				}, width, tc.height)
+				tt := ui.NewTester(func() {
+					theme.Apply()
+					ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Gap(12), s.Padding(20), s.Background(theme.TokensOf().Background), s.Font("Geist Variable, system-ui")).Children(func() { view() })
+				}, float32(width), float32(tc.height))
 				for _, text := range tc.texts {
 					b, ok := tt.Find(text)
 					if !ok {
@@ -51,10 +51,10 @@ func TestExamplesFitPreview(t *testing.T) {
 }
 
 func TestSelectableCopiesAcrossElements(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { Selectable(c) })
-	}, 638, 288)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { Selectable() })
+	}, float32(638), float32(288))
 	first, ok := tt.Find("Drag across these paragraphs to select and copy them.")
 	if !ok {
 		t.Fatal("first paragraph not found")
@@ -63,9 +63,9 @@ func TestSelectableCopiesAcrossElements(t *testing.T) {
 	if !ok {
 		t.Fatal("second paragraph not found")
 	}
-	tt.Press(first.X+2, first.Y+first.H/2)
-	tt.Move(last.X+last.W-2, last.Y+last.H/2)
-	tt.Release(last.X+last.W-2, last.Y+last.H/2)
+	tt.Press(ui.Point{X: first.X + 2, Y: first.Y + first.H/2}, 0)
+	tt.MoveTo(ui.Point{X: last.X + last.W - 2, Y: last.Y + last.H/2})
+	tt.Release(ui.Point{X: last.X + last.W - 2, Y: last.Y + last.H/2})
 	tt.Key(ui.Cmd, ui.KeyC)
 	copied := tt.Clipboard()
 	if !strings.Contains(copied, "Drag across these paragraphs") ||

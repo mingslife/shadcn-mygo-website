@@ -1,10 +1,7 @@
-import type * as React from "react"
-import { ChevronDown, ChevronRight, Dot, MoreHorizontal } from "lucide-react"
 import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
-import { cn } from "@/lib/utils"
 import demoSrc from "@catalog/breadcrumb/demos.go?raw"
 
 const toc: TocItem[] = [
@@ -20,55 +17,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function Sep({ dot, rtl }: { dot?: boolean; rtl?: boolean }) {
-  if (dot) return <Dot className="size-3.5" />
-  return <ChevronRight className={cn("size-3.5", rtl && "-scale-x-100")} />
-}
-
-function L({ children, href }: { children: React.ReactNode; href?: string }) {
-  const cls = "cursor-pointer transition-colors hover:text-foreground"
-  if (href) {
-    return (
-      <a href={href} className={cls}>
-        {children}
-      </a>
-    )
-  }
-  return <span className={cls}>{children}</span>
-}
-
-function P({ children }: { children: React.ReactNode }) {
-  return <span className="font-normal text-foreground">{children}</span>
-}
-
-function Ellipsis() {
-  return (
-    <span className="flex size-5 items-center justify-center">
-      <MoreHorizontal className="size-4" />
-    </span>
-  )
-}
-
-function Trail({
-  children,
-  rtl,
-  className,
-}: {
-  children: React.ReactNode
-  rtl?: boolean
-  className?: string
-}) {
-  return (
-    <nav aria-label="breadcrumb" dir={rtl ? "rtl" : undefined} className={className}>
-      <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">{children}</ol>
-    </nav>
-  )
-}
-
-function Item({ children }: { children: React.ReactNode }) {
-  return <li className="inline-flex items-center gap-1">{children}</li>
-}
-
 export function BreadcrumbPage() {
   return (
     <DocsPage
@@ -83,27 +31,6 @@ export function BreadcrumbPage() {
         demo="breadcrumb/demo"
         source={demoSrc}
         height={220}
-        preview={
-          <Trail>
-            <Item>
-              <L>Home</L>
-            </Item>
-            <Sep />
-            <Item>
-              <span className="flex size-7 cursor-pointer items-center justify-center rounded-lg hover:bg-muted">
-                <MoreHorizontal className="size-4" />
-              </span>
-            </Item>
-            <Sep />
-            <Item>
-              <L>Components</L>
-            </Item>
-            <Sep />
-            <Item>
-              <P>Breadcrumb</P>
-            </Item>
-          </Trail>
-        }
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -114,7 +41,7 @@ export function BreadcrumbPage() {
         lang="go"
         code={`import "github.com/mingslife/shadcn-mygo/components"
 
-components.Breadcrumb(c, components.BreadcrumbProps{Items: []components.BreadcrumbItem{
+components.Breadcrumb(components.BreadcrumbProps{Items: []components.BreadcrumbItem{
 	{Label: "Home", Link: true},
 	{Label: "Components", Link: true},
 	{Label: "Breadcrumb"},
@@ -141,21 +68,6 @@ components.Breadcrumb(c, components.BreadcrumbProps{Items: []components.Breadcru
         demo="breadcrumb/basic"
         source={demoSrc}
         height={140}
-        preview={
-          <Trail>
-            <Item>
-              <L>Home</L>
-            </Item>
-            <Sep />
-            <Item>
-              <L>Components</L>
-            </Item>
-            <Sep />
-            <Item>
-              <P>Breadcrumb</P>
-            </Item>
-          </Trail>
-        }
       />
 
       <DocHeading id="custom-separator">Custom separator</DocHeading>
@@ -168,21 +80,6 @@ components.Breadcrumb(c, components.BreadcrumbProps{Items: []components.Breadcru
         demo="breadcrumb/separator"
         source={demoSrc}
         height={140}
-        preview={
-          <Trail>
-            <Item>
-              <L>Home</L>
-            </Item>
-            <Sep dot />
-            <Item>
-              <L>Components</L>
-            </Item>
-            <Sep dot />
-            <Item>
-              <P>Breadcrumb</P>
-            </Item>
-          </Trail>
-        }
       />
 
       <DocHeading id="dropdown">Dropdown</DocHeading>
@@ -195,24 +92,6 @@ components.Breadcrumb(c, components.BreadcrumbProps{Items: []components.Breadcru
         demo="breadcrumb/dropdown"
         source={demoSrc}
         height={220}
-        preview={
-          <Trail>
-            <Item>
-              <L>Home</L>
-            </Item>
-            <Sep dot />
-            <Item>
-              <span className="flex cursor-pointer items-center gap-1 transition-colors hover:text-foreground">
-                Components
-                <ChevronDown className="size-3.5" />
-              </span>
-            </Item>
-            <Sep dot />
-            <Item>
-              <P>Breadcrumb</P>
-            </Item>
-          </Trail>
-        }
       />
 
       <DocHeading id="collapsed">Collapsed</DocHeading>
@@ -225,25 +104,6 @@ components.Breadcrumb(c, components.BreadcrumbProps{Items: []components.Breadcru
         demo="breadcrumb/collapsed"
         source={demoSrc}
         height={140}
-        preview={
-          <Trail>
-            <Item>
-              <L>Home</L>
-            </Item>
-            <Sep />
-            <Item>
-              <Ellipsis />
-            </Item>
-            <Sep />
-            <Item>
-              <L>Components</L>
-            </Item>
-            <Sep />
-            <Item>
-              <P>Breadcrumb</P>
-            </Item>
-          </Trail>
-        }
       />
 
       <DocHeading id="link-component">Link component</DocHeading>
@@ -256,21 +116,6 @@ components.Breadcrumb(c, components.BreadcrumbProps{Items: []components.Breadcru
         demo="breadcrumb/link"
         source={demoSrc}
         height={140}
-        preview={
-          <Trail>
-            <Item>
-              <L href="#link-component">Home</L>
-            </Item>
-            <Sep />
-            <Item>
-              <L href="#link-component">Components</L>
-            </Item>
-            <Sep />
-            <Item>
-              <P>Breadcrumb</P>
-            </Item>
-          </Trail>
-        }
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -283,24 +128,6 @@ components.Breadcrumb(c, components.BreadcrumbProps{Items: []components.Breadcru
         demo="breadcrumb/rtl"
         source={demoSrc}
         height={220}
-        preview={
-          <Trail rtl>
-            <Item>
-              <L>الرئيسية</L>
-            </Item>
-            <Sep dot />
-            <Item>
-              <span className="flex cursor-pointer items-center gap-1 transition-colors hover:text-foreground">
-                المكونات
-                <ChevronDown className="size-3.5" />
-              </span>
-            </Item>
-            <Sep dot />
-            <Item>
-              <P>مسار التنقل</P>
-            </Item>
-          </Trail>
-        }
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>

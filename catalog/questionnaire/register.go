@@ -1,13 +1,22 @@
 package questionnaire
 
 import (
-	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 )
 
 func init() {
-	for _, name := range []string{"demo", "multiple", "freeform", "skip", "shortcuts", "validation", "controlled", "resume", "conditional", "navigation-state", "progress", "animated", "card", "dialog"} {
-		name := name
-		registry.Add("questionnaire/"+name, func(c *ui.Context) { render(c, name) })
-	}
+	registry.Add("questionnaire/demo", Demo)
+	registry.Add("questionnaire/multiple", Multiple)
+	registry.Add("questionnaire/freeform", Freeform)
+	registry.Add("questionnaire/skip", Skip)
+	registry.Add("questionnaire/shortcuts", Shortcuts)
+	registry.Add("questionnaire/validation", Validation)
+	registry.Add("questionnaire/controlled", Controlled)
+	registry.Add("questionnaire/resume", Resume)
+	registry.Add("questionnaire/conditional", Conditional)
+	registry.Add("questionnaire/navigation-state", NavigationState)
+	registry.Add("questionnaire/progress", Progress)
+	registry.Add("questionnaire/animated", Animated)
+	registry.Add("questionnaire/card", Card)
+	registry.Add("questionnaire/dialog", Dialog)
 }

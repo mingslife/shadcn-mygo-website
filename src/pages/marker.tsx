@@ -21,40 +21,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function Row({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`flex min-h-4 items-center gap-2 text-sm text-muted-foreground ${className}`}>{children}</div>
-}
-
-function Rule() {
-  return <span className="mx-1 h-px min-w-0 flex-1 bg-border" />
-}
-
-function Sep({ children }: { children: React.ReactNode }) {
-  return (
-    <Row>
-      <Rule />
-      <span className="shrink-0">{children}</span>
-      <Rule />
-    </Row>
-  )
-}
-
-function GitBranch() {
-  return (
-    <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="6" x2="6" y1="3" y2="15" /><circle cx="18" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M18 9a9 9 0 0 1-9 9" />
-    </svg>
-  )
-}
-
-function Search() {
-  return (
-    <svg className="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
-    </svg>
-  )
-}
-
 export function MarkerPage() {
   return (
     <DocsPage
@@ -70,14 +36,6 @@ export function MarkerPage() {
         source={demoSrc}
         height={300}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-8 py-12">
-            <Row><GitBranch />Switched to a new branch</Row>
-            <Row><span className="text-muted-foreground">◌</span>Thinking...</Row>
-            <Sep>Conversation compacted</Sep>
-            <Row><Search />Explored 4 files</Row>
-          </div>
-        }
       />
       <p>
         The <code>Marker</code> component displays inline conversation markers such as status updates, system notes,
@@ -92,9 +50,9 @@ export function MarkerPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`components.Marker(c, components.MarkerDefault, func() {
-    components.MarkerIcon(c, checkIcon)
-    components.MarkerContent(c, "Explored 4 files")
+        code={`components.Marker(components.MarkerDefault, func() {
+    components.MarkerIcon(checkIcon)
+    components.MarkerContent("Explored 4 files")
 })`}
       />
 
@@ -125,13 +83,6 @@ export function MarkerPage() {
         source={demoSrc}
         height={260}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-8 py-12">
-            <Row>A default marker for inline notes.</Row>
-            <Sep>A separator marker</Sep>
-            <Row className="border-b border-border pb-2">A border marker for row boundaries.</Row>
-          </div>
-        }
       />
       <div className="not-typeset overflow-x-auto" data-not-typeset>
         <table className="w-full text-sm">
@@ -169,12 +120,6 @@ export function MarkerPage() {
         source={demoSrc}
         height={220}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-8 py-12">
-            <Row><span>◌</span>Compacting conversation</Row>
-            <Sep><span className="flex items-center gap-2">◌ Running tests</span></Sep>
-          </div>
-        }
       />
 
       <DocHeading id="shimmer">Shimmer</DocHeading>
@@ -187,12 +132,6 @@ export function MarkerPage() {
         source={demoSrc}
         height={220}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-8 py-12">
-            <Row>Thinking...</Row>
-            <Sep>Reading 4 files</Sep>
-          </div>
-        }
       />
 
       <DocHeading id="separator">Separator</DocHeading>
@@ -206,13 +145,6 @@ export function MarkerPage() {
         source={demoSrc}
         height={260}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-8 py-12">
-            <Sep>Today</Sep>
-            <Sep>Worked for 42s</Sep>
-            <Sep>Conversation compacted</Sep>
-          </div>
-        }
       />
 
       <DocHeading id="border">Border</DocHeading>
@@ -226,13 +158,6 @@ export function MarkerPage() {
         source={demoSrc}
         height={280}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-3 py-12">
-            <Row className="border-b border-border pb-2"><GitBranch />Switched to release-candidate</Row>
-            <Row className="border-b border-border pb-2"><Search />Reviewed 8 related files</Row>
-            <Row className="border-b border-border pb-2">Opened implementation notes</Row>
-          </div>
-        }
       />
 
       <DocHeading id="with-icon">With Icon</DocHeading>
@@ -246,16 +171,6 @@ export function MarkerPage() {
         source={demoSrc}
         height={300}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-12 py-12">
-            <Row><GitBranch />Switched to a new branch</Row>
-            <Sep><span className="flex items-center gap-2"><Search />Explored 4 files</span></Sep>
-            <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
-              <GitBranch />
-              Syncing completed
-            </div>
-          </div>
-        }
       />
 
       <DocHeading id="links-and-buttons">Links and Buttons</DocHeading>
@@ -268,17 +183,11 @@ export function MarkerPage() {
         source={demoSrc}
         height={220}
         scroll
-        preview={
-          <div className="flex w-full max-w-sm flex-col gap-8 py-12">
-            <Row className="underline underline-offset-3"><GitBranch />View the pull request</Row>
-            <Row><GitBranch />Revert this change</Row>
-          </div>
-        }
       />
       <CodeBlock
         lang="go"
-        code={`components.MarkerWith(c, components.MarkerProps{Href: "#"}, func() {
-    components.MarkerContent(c, "View the pull request")
+        code={`components.MarkerWith(components.MarkerProps{Href: "#"}, func() {
+    components.MarkerContent("View the pull request")
 })`}
       />
 
@@ -326,8 +235,8 @@ export function MarkerPage() {
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Marker / MarkerWith</h3>
       <p>
-        <code>Marker(c, v MarkerVariant, content func()) ui.Element</code> draws the row;{" "}
-        <code>MarkerWith(c, MarkerProps, content)</code> adds the props below.
+        <code>Marker(v MarkerVariant, content func()) ui.Element</code> draws the row;{" "}
+        <code>MarkerWith(MarkerProps, content)</code> adds the props below.
       </p>
       <ApiTable
         rows={[
@@ -341,12 +250,12 @@ export function MarkerPage() {
       />
       <h3>MarkerIcon</h3>
       <p>
-        <code>MarkerIcon(c, svg *ui.SVG) ui.Element</code> draws the decorative 16px glyph, hidden from assistive tech.
+        <code>MarkerIcon(svg *ui.SVG) ui.Element</code> draws the decorative 16px glyph, hidden from assistive tech.
       </p>
       <h3>MarkerContent / MarkerContentWith</h3>
       <p>
-        <code>MarkerContent(c, text string) ui.Element</code> draws the muted note;{" "}
-        <code>MarkerContentWith(c, text, MarkerContentProps)</code> adds <code>Shimmer</code> for streaming text.
+        <code>MarkerContent(text string) ui.Element</code> draws the muted note;{" "}
+        <code>MarkerContentWith(text, MarkerContentProps)</code> adds <code>Shimmer</code> for streaming text.
       </p>
       <ApiTable rows={[["Shimmer", "bool", "false"]]} />
     </DocsPage>

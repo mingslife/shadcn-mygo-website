@@ -1,8 +1,7 @@
 package scrollarea
 
 import (
-	"fmt"
-
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/netimage"
 	"github.com/mingslife/shadcn-mygo/components"
@@ -17,65 +16,66 @@ var artworks = []struct{ artist, url string }{
 
 var artworkImage = netimage.Image
 
-func tagArea(c *ui.Context, title string) {
-	tk := theme.TokensOf(c)
-	components.ScrollArea(c, components.ScrollAreaProps{Height: 288, Width: 192}, func() {
-		ui.Column(c).FillWidth().Padding(16).AlignItems(ui.Start).Children(func() {
-			ui.Text(c, title).FontSize(14).FontWeight(500).TextColor(tk.Foreground).MarginBottom(16)
+func tagArea(title string) {
+	tk := theme.TokensOf()
+	components.ScrollArea(components.ScrollAreaProps{Height: 288, Width: 192}, func() {
+		ui.Column().Style(s.Width(s.Fill), s.Padding(16), s.Align(s.Start)).Children(func() {
+			ui.Text(title).Style(s.FontSize(14), s.FontWeight(500), s.FixedLineHeight(14), s.TextColor(tk.Foreground), s.Margin(0, 0, 16, 0))
 			for i := 50; i >= 1; i-- {
-				ui.Text(c, fmt.Sprintf("v1.2.0-beta.%d", i)).FontSize(14).TextColor(tk.Foreground)
-				components.Separator(c, components.SeparatorHorizontal).MarginY(8)
+				ui.Textf("v1.2.0-beta.%d", i).Style(s.FontSize(14), s.FixedLineHeight(20), s.TextColor(tk.Foreground))
+				components.Separator(components.SeparatorHorizontal).Style(s.MarginY(8))
 			}
 		})
-	}).Border(1, tk.Border)
+	}).Style(s.BorderWidth(1), s.BorderColor(tk.Border))
 }
 
 // Demo is the vertical list of fifty version tags.
-func Demo(c *ui.Context) { tagArea(c, "Tags") }
+func Demo() { tagArea("Tags") }
 
 // Horizontal shows the same Unsplash works as the official example.
-func Horizontal(c *ui.Context) {
-	tk := theme.TokensOf(c)
-	w, _ := c.Size()
-	components.ScrollArea(c, components.ScrollAreaProps{
+func Horizontal() {
+	tk := theme.TokensOf()
+	w := ui.Current().Size().Get().Width
+	components.ScrollArea(components.ScrollAreaProps{
 		Width: min(384, max(1, w-40)), Height: 460, Horizontal: true,
 	}, func() {
-		ui.Row(c).Padding(16).Gap(16).Shrink(0).Children(func() {
+		ui.Row().Style(s.Padding(16), s.Gap(16), s.NoShrink(true)).Children(func() {
 			for _, work := range artworks {
-				ui.Column(c).Width(300).Shrink(0).Children(func() {
-					artworkImage(c, work.url).Size(300, 400).Radius(tk.Radius).Clip().
+				ui.Column().Style(s.Width(300), s.NoShrink(true)).Children(func() {
+					artworkImage(work.url).Style(s.Width(300), s.Height(400)).Style(s.Radius(tk.Radius)).Style(s.Overflow(s.Clip)).
 						Label("Photo by " + work.artist)
-					ui.Row(c).PaddingTop(8).Children(func() {
-						ui.Text(c, "Photo by ").FontSize(12).TextColor(tk.MutedForeground)
-						ui.Text(c, work.artist).FontSize(12).FontWeight(600).TextColor(tk.Foreground)
+					ui.Row().Style(s.Padding(8, 0, 0, 0)).Children(func() {
+						ui.Text("Photo by ").Style(s.FontSize(12), s.FixedLineHeight(16), s.TextColor(tk.MutedForeground))
+						ui.Text(work.artist).Style(s.FontSize(12), s.FontWeight(600), s.FixedLineHeight(16), s.TextColor(tk.Foreground))
 					})
 				})
 			}
 		})
-	}).Border(1, tk.Border)
+	}).Style(s.BorderWidth(1), s.BorderColor(tk.Border))
 }
 
 // RTL switches the heading and direction with the language selector.
-func RTL(c *ui.Context) {
+func RTL() {
 	languages := []string{"English", "Arabic (العربية)", "Hebrew (עברית)"}
-	page := ui.Column(c).Fill()
-	selected := ui.Local(page, "language", func() string { return languages[1] })
+	page := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill))
+	selected := ui.NewSignal(languages[1])
 	page.Children(func() {
-		tk := theme.TokensOf(c)
-		ui.Row(c).Direction(ui.LeftToRight).Height(64).Shrink(0).FillWidth().
-			PaddingX(16).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(tk.Border).
+		tk := theme.TokensOf()
+		ui.Row().Direction(ui.LeftToRight).Style(s.Height(64), s.NoShrink(true), s.Width(s.Fill), s.Padding(0, 16, 0, 16), s.Align(s.Center), s.BorderColor(tk.Border), s.BorderWidth(0, 0, 1, 0)).
 			Children(func() {
-				components.Select(c, selected, components.SelectProps{Options: languages, Width: 144, Title: "Language"})
+				components.Select(selected, components.SelectProps{Options: languages, Width: 144, Title: "Language"})
 			})
-		title, dir := "Tags", ui.LeftToRight
-		switch *selected {
-		case languages[1]:
-			title, dir = "العلامات", ui.RightToLeft
-		case languages[2]:
-			title, dir = "תגיות", ui.RightToLeft
-		}
-		components.DirectionProvider(c, dir, func() {
-			ui.Column(c).Fill().Center().Children(func() { tagArea(c, title) })
-		}).FillWidth().Grow(1)
+		ui.Dynamic(func() {
+			title, dir := "Tags", ui.LeftToRight
+			switch selected.Get() {
+			case languages[1]:
+				title, dir = "العلامات", ui.RightToLeft
+			case languages[2]:
+				title, dir = "תגיות", ui.RightToLeft
+			}
+			components.DirectionProvider(dir, func() {
+				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() { tagArea(title) })
+			}).Style(s.Width(s.Fill)).Style(s.Grow(1))
+		})
 	})
 }

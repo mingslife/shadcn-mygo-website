@@ -1,13 +1,14 @@
 package button
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 )
 
-func WithIcon(c *ui.Context) {
-	ui.Row(c).Gap(8).Children(func() {
-		components.Button(c, "New Branch", components.ButtonProps{Variant: components.ButtonOutline, Icon: gitBranch})
-		components.Button(c, "Fork", components.ButtonProps{Variant: components.ButtonOutline, Icon: gitFork, IconEnd: true})
+func WithIcon() {
+	ui.Row().Style(s.Gap(8)).Children(func() {
+		components.Button("New Branch", components.ButtonProps{Variant: components.ButtonOutline, Icon: gitBranch})
+		components.Button("Fork", components.ButtonProps{Variant: components.ButtonOutline, Icon: gitFork, IconEnd: true})
 	})
 }

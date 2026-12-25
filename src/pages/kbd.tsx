@@ -16,37 +16,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function Cap({ children, tooltip = false }: { children: React.ReactNode; tooltip?: boolean }) {
-  const cls = tooltip
-    ? "bg-background/20 text-background dark:bg-background/10"
-    : "bg-muted text-muted-foreground"
-  return (
-    <kbd className={`inline-flex h-5 min-w-5 items-center justify-center gap-1 rounded-sm px-1 font-sans text-xs font-medium ${cls}`}>
-      {children}
-    </kbd>
-  )
-}
-
-function Modifiers() {
-  return (
-    <span className="flex items-center gap-1">
-      {["⌘", "⇧", "⌥", "⌃"].map((k) => (
-        <Cap key={k}>{k}</Cap>
-      ))}
-    </span>
-  )
-}
-
-function CtrlB() {
-  return (
-    <span className="flex items-center gap-1">
-      <Cap>Ctrl</Cap>
-      <span>+</span>
-      <Cap>B</Cap>
-    </span>
-  )
-}
-
 export function KbdPage() {
   return (
     <DocsPage
@@ -61,12 +30,6 @@ export function KbdPage() {
         demo="kbd/demo"
         source={demoSrc}
         height={160}
-        preview={
-          <div className="flex flex-col items-center gap-4">
-            <Modifiers />
-            <CtrlB />
-          </div>
-        }
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -74,7 +37,7 @@ export function KbdPage() {
 
       <DocHeading id="usage">Usage</DocHeading>
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
-      <CodeBlock lang="go" code={`components.Kbd(c, "Ctrl")`} />
+      <CodeBlock lang="go" code={`components.Kbd("Ctrl")`} />
 
       <DocHeading id="composition">Composition</DocHeading>
       <p>
@@ -97,16 +60,6 @@ components.KbdGroup
         demo="kbd/group"
         source={demoSrc}
         height={140}
-        preview={
-          <p className="flex flex-wrap items-center justify-center gap-1.5 text-sm text-muted-foreground">
-            Use
-            <span className="flex items-center gap-1">
-              <Cap>Ctrl + B</Cap>
-              <Cap>Ctrl + K</Cap>
-            </span>
-            to open the command palette
-          </p>
-        }
       />
 
       <DocHeading id="button">Button</DocHeading>
@@ -118,11 +71,6 @@ components.KbdGroup
         demo="kbd/button"
         source={demoSrc}
         height={140}
-        preview={
-          <button className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-input px-2.5 text-sm font-medium">
-            Accept <Cap>⏎</Cap>
-          </button>
-        }
       />
 
       <DocHeading id="tooltip">Tooltip</DocHeading>
@@ -135,33 +83,17 @@ components.KbdGroup
         source={demoSrc}
         height={180}
         scroll
-        preview={
-          <div className="flex">
-            <button className="h-8 rounded-s-lg border border-input px-2.5 text-sm font-medium">Save</button>
-            <button className="h-8 rounded-e-lg border border-s-0 border-input px-2.5 text-sm font-medium">Print</button>
-          </div>
-        }
       />
 
       <DocHeading id="input-group">Input Group</DocHeading>
       <p>
-        Use <code>Kbd</code> inside an <code>InputGroup</code> addon to display a keyboard key inside an input group.
+        Use <code>Kbd</code> inside an <code>InputGroupAddon</code> to display a keyboard key inside an input group.
       </p>
       <Example
         id="input-group-example"
         demo="kbd/input-group"
         source={demoSrc}
         height={150}
-        preview={
-          <div className="flex h-8 w-full max-w-xs items-center rounded-lg border border-input text-sm">
-            <span className="ps-2.5 text-muted-foreground">⌕</span>
-            <input placeholder="Search..." className="min-w-0 grow bg-transparent px-1.5 outline-none placeholder:text-muted-foreground" />
-            <span className="flex items-center gap-1 pe-2.5">
-              <Cap>⌘</Cap>
-              <Cap>K</Cap>
-            </span>
-          </div>
-        }
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -173,18 +105,12 @@ components.KbdGroup
         demo="kbd/rtl"
         source={demoSrc}
         height={160}
-        preview={
-          <div dir="rtl" className="flex flex-col items-center gap-4">
-            <Modifiers />
-            <CtrlB />
-          </div>
-        }
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Kbd</h3>
       <p>
-        <code>Kbd(c, label string) ui.Element</code> draws a key cap. <code>KbdWith(c, label, KbdProps)</code> adds{" "}
+        <code>Kbd(label string) ui.Element</code> draws a key cap. <code>KbdWith(label, KbdProps)</code> adds{" "}
         <code>InTooltip</code> to dress the cap for a tooltip's surface.
       </p>
       <ApiTable
@@ -195,7 +121,7 @@ components.KbdGroup
       />
       <h3>KbdGroup</h3>
       <p>
-        <code>KbdGroup(c, content func()) ui.Element</code> groups key caps on a row with 4 between them; build{" "}
+        <code>KbdGroup(content func()) ui.Element</code> groups key caps on a row with 4 between them; build{" "}
         <code>Kbd</code> and any separators inside <code>content</code>.
       </p>
     </DocsPage>

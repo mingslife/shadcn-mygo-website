@@ -1,6 +1,7 @@
 package contextmenu
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -23,326 +24,300 @@ var (
 )
 
 // trigger is the dashed right-click area the docs share.
-func trigger(c *ui.Context, label string) ui.Element {
-	tk := theme.TokensOf(c)
-	area := ui.Row(c).Width(320).Height(180).Center().Radius(tk.Radius + 2).
-		BorderWidth(1).BorderStyle(ui.BorderDashed).BorderColor(tk.Border)
+func trigger(label string) ui.Element {
+	tk := theme.TokensOf()
+	area := ui.Row().Style(s.Width(320), s.Height(180), s.Align(s.Center), s.Justify(s.Center), s.Radius(tk.Radius+4), s.BorderWidth(1), s.BorderStyle(s.Dashed), s.BorderColor(tk.Border))
 	area.Children(func() {
-		ui.Text(c, label).FontSize(14).TextColor(tk.Foreground)
+		ui.Text(label).Style(s.FontSize(14), s.TextColor(tk.Foreground))
 	})
 	return area
 }
 
 // per-demo state
 var (
-	demoOpen, demoTools bool
-	demoBookmarks       = true
-	demoFullURLs        bool
-	demoPerson          = "pedro"
+	demoOpen, demoTools = ui.NewSignal(false), ui.NewSignal(false)
+	demoBookmarks       = ui.NewSignal(true)
+	demoFullURLs        = ui.NewSignal(false)
+	demoPerson          = ui.NewSignal("pedro")
 
-	basicOpen bool
+	basicOpen = ui.NewSignal(false)
 
-	subOpen, subTools bool
+	subOpen, subTools = ui.NewSignal(false), ui.NewSignal(false)
 
-	shortOpen bool
+	shortOpen = ui.NewSignal(false)
 
-	groupsOpen bool
+	groupsOpen = ui.NewSignal(false)
 
-	iconsOpen bool
+	iconsOpen = ui.NewSignal(false)
 
-	checkOpen                bool
-	checkBookmarks, checkDev = true, true
-	checkFullURLs            bool
+	checkOpen                = ui.NewSignal(false)
+	checkBookmarks, checkDev = ui.NewSignal(true), ui.NewSignal(true)
+	checkFullURLs            = ui.NewSignal(false)
 
-	radioOpen  bool
-	radioUser  = "pedro"
-	radioTheme = "light"
+	radioOpen  = ui.NewSignal(false)
+	radioUser  = ui.NewSignal("pedro")
+	radioTheme = ui.NewSignal("light")
 
-	destructOpen bool
+	destructOpen = ui.NewSignal(false)
 
-	sideTopOpen, sideRightOpen, sideBottomOpen, sideLeftOpen bool
+	sideTopOpen, sideRightOpen, sideBottomOpen, sideLeftOpen = ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)
 
-	rtlOpen, rtlNavigation, rtlTools bool
-	rtlBookmarks                     = true
-	rtlFullURLs                      bool
-	rtlPerson                        = "pedro"
+	rtlOpen, rtlNavigation, rtlTools = ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)
+	rtlBookmarks                     = ui.NewSignal(true)
+	rtlFullURLs                      = ui.NewSignal(false)
+	rtlPerson                        = ui.NewSignal("pedro")
 )
 
 // closeOn closes the menu (and submenu) when an item is chosen.
-func closeOn(chosen bool, open, sub *bool) {
-	if chosen {
-		*open, *sub = false, false
+func closeOn(open, sub *ui.Signal[bool]) func() {
+	return func() {
+		if open != nil {
+			open.Set(false)
+		}
+		if sub != nil && sub != open {
+			sub.Set(false)
+		}
 	}
 }
 
-func Demo(c *ui.Context) {
-	area := trigger(c, "Right click here")
-	components.ContextMenu(c, area, &demoOpen, components.ContextMenuProps{Width: 192}, func() {
-		_, ch := components.ContextMenuItem(c, "Back", components.ContextMenuItemProps{Shortcut: "⌘["})
-		closeOn(ch, &demoOpen, &demoTools)
-		_, ch = components.ContextMenuItem(c, "Forward", components.ContextMenuItemProps{Shortcut: "⌘]", Disabled: true})
-		closeOn(ch, &demoOpen, &demoTools)
-		_, ch = components.ContextMenuItem(c, "Reload", components.ContextMenuItemProps{Shortcut: "⌘R"})
-		closeOn(ch, &demoOpen, &demoTools)
-		components.ContextMenuSubMenu(c, "More Tools", &demoTools, func() {
-			_, ch := components.ContextMenuItem(c, "Save Page...", components.ContextMenuItemProps{})
-			closeOn(ch, &demoOpen, &demoTools)
-			_, ch = components.ContextMenuItem(c, "Create Shortcut...", components.ContextMenuItemProps{})
-			closeOn(ch, &demoOpen, &demoTools)
-			_, ch = components.ContextMenuItem(c, "Name Window...", components.ContextMenuItemProps{})
-			closeOn(ch, &demoOpen, &demoTools)
-			components.ContextMenuSeparator(c)
-			_, ch = components.ContextMenuItem(c, "Developer Tools", components.ContextMenuItemProps{})
-			closeOn(ch, &demoOpen, &demoTools)
-			components.ContextMenuSeparator(c)
-			_, ch = components.ContextMenuItem(c, "Delete", components.ContextMenuItemProps{Destructive: true})
-			closeOn(ch, &demoOpen, &demoTools)
+func Demo() {
+	area := trigger("Right click here")
+	components.ContextMenu(area, demoOpen, components.ContextMenuProps{Width: 192}, func() {
+		components.ContextMenuItem("Back", components.ContextMenuItemProps{Shortcut: "⌘["}).OnClick(closeOn(demoOpen, demoTools))
+		components.ContextMenuItem("Forward", components.ContextMenuItemProps{Shortcut: "⌘]", Disabled: true}).OnClick(closeOn(demoOpen, demoTools))
+		components.ContextMenuItem("Reload", components.ContextMenuItemProps{Shortcut: "⌘R"}).OnClick(closeOn(demoOpen, demoTools))
+		components.ContextMenuSubMenu("More Tools", demoTools, func() {
+			// w-44 includes the panel's 4px padding on each side.
+			ui.Column().Style(s.Width(176 - 2*4)).Children(func() {
+				components.ContextMenuItem("Save Page...", components.ContextMenuItemProps{}).OnClick(closeOn(demoOpen, demoTools))
+				components.ContextMenuItem("Create Shortcut...", components.ContextMenuItemProps{}).OnClick(closeOn(demoOpen, demoTools))
+				components.ContextMenuItem("Name Window...", components.ContextMenuItemProps{}).OnClick(closeOn(demoOpen, demoTools))
+				components.ContextMenuSeparator()
+				components.ContextMenuItem("Developer Tools", components.ContextMenuItemProps{}).OnClick(closeOn(demoOpen, demoTools))
+				components.ContextMenuSeparator()
+				components.ContextMenuItem("Delete", components.ContextMenuItemProps{Destructive: true}).OnClick(closeOn(demoOpen, demoTools))
+			})
 		})
-		components.ContextMenuSeparator(c)
-		if _, t := components.ContextMenuCheckItem(c, "Show Bookmarks", demoBookmarks); t {
-			demoBookmarks = !demoBookmarks
-		}
-		if _, t := components.ContextMenuCheckItem(c, "Show Full URLs", demoFullURLs); t {
-			demoFullURLs = !demoFullURLs
-		}
-		components.ContextMenuSeparator(c)
-		components.ContextMenuLabel(c, "People")
+		components.ContextMenuSeparator()
+		components.ContextMenuCheckItem("Show Bookmarks", func() bool { return demoBookmarks.Get() }).OnClick(func() {
+			demoBookmarks.Set(!demoBookmarks.Peek())
+		})
+		components.ContextMenuCheckItem("Show Full URLs", func() bool { return demoFullURLs.Get() }).OnClick(func() {
+			demoFullURLs.Set(!demoFullURLs.Peek())
+		})
+		components.ContextMenuSeparator()
+		components.ContextMenuLabel("People")
 		for _, p := range []struct{ v, label string }{{"pedro", "Pedro Duarte"}, {"colm", "Colm Tuite"}} {
-			if _, t := components.ContextMenuRadioItem(c, p.label, demoPerson == p.v); t {
-				demoPerson = p.v
-				demoOpen = false
-			}
+			components.ContextMenuRadioItem(p.label, func() bool { return demoPerson.Get() == p.v }).OnClick(func() {
+				demoPerson.Set(p.v)
+				demoOpen.Set(false)
+			})
 		}
 	})
 }
 
-func Basic(c *ui.Context) {
-	area := trigger(c, "Right click here")
-	components.ContextMenu(c, area, &basicOpen, components.ContextMenuProps{}, func() {
-		_, ch := components.ContextMenuItem(c, "Back", components.ContextMenuItemProps{})
-		closeOn(ch, &basicOpen, &basicOpen)
-		_, ch = components.ContextMenuItem(c, "Forward", components.ContextMenuItemProps{Disabled: true})
-		closeOn(ch, &basicOpen, &basicOpen)
-		_, ch = components.ContextMenuItem(c, "Reload", components.ContextMenuItemProps{})
-		closeOn(ch, &basicOpen, &basicOpen)
+func Basic() {
+	area := trigger("Right click here")
+	components.ContextMenu(area, basicOpen, components.ContextMenuProps{}, func() {
+		components.ContextMenuItem("Back", components.ContextMenuItemProps{}).OnClick(closeOn(basicOpen, basicOpen))
+		components.ContextMenuItem("Forward", components.ContextMenuItemProps{Disabled: true}).OnClick(closeOn(basicOpen, basicOpen))
+		components.ContextMenuItem("Reload", components.ContextMenuItemProps{}).OnClick(closeOn(basicOpen, basicOpen))
 	})
 }
 
-func Submenu(c *ui.Context) {
-	area := trigger(c, "Right click here")
-	components.ContextMenu(c, area, &subOpen, components.ContextMenuProps{}, func() {
-		_, ch := components.ContextMenuItem(c, "Copy", components.ContextMenuItemProps{Shortcut: "⌘C"})
-		closeOn(ch, &subOpen, &subTools)
-		_, ch = components.ContextMenuItem(c, "Cut", components.ContextMenuItemProps{Shortcut: "⌘X"})
-		closeOn(ch, &subOpen, &subTools)
-		components.ContextMenuSubMenu(c, "More Tools", &subTools, func() {
-			_, ch := components.ContextMenuItem(c, "Save Page...", components.ContextMenuItemProps{})
-			closeOn(ch, &subOpen, &subTools)
-			_, ch = components.ContextMenuItem(c, "Create Shortcut...", components.ContextMenuItemProps{})
-			closeOn(ch, &subOpen, &subTools)
-			_, ch = components.ContextMenuItem(c, "Name Window...", components.ContextMenuItemProps{})
-			closeOn(ch, &subOpen, &subTools)
-			components.ContextMenuSeparator(c)
-			_, ch = components.ContextMenuItem(c, "Developer Tools", components.ContextMenuItemProps{})
-			closeOn(ch, &subOpen, &subTools)
-			components.ContextMenuSeparator(c)
-			_, ch = components.ContextMenuItem(c, "Delete", components.ContextMenuItemProps{Destructive: true})
-			closeOn(ch, &subOpen, &subTools)
+func Submenu() {
+	area := trigger("Right click here")
+	components.ContextMenu(area, subOpen, components.ContextMenuProps{}, func() {
+		components.ContextMenuItem("Copy", components.ContextMenuItemProps{Shortcut: "⌘C"}).OnClick(closeOn(subOpen, subTools))
+		components.ContextMenuItem("Cut", components.ContextMenuItemProps{Shortcut: "⌘X"}).OnClick(closeOn(subOpen, subTools))
+		components.ContextMenuSubMenu("More Tools", subTools, func() {
+			components.ContextMenuItem("Save Page...", components.ContextMenuItemProps{}).OnClick(closeOn(subOpen, subTools))
+			components.ContextMenuItem("Create Shortcut...", components.ContextMenuItemProps{}).OnClick(closeOn(subOpen, subTools))
+			components.ContextMenuItem("Name Window...", components.ContextMenuItemProps{}).OnClick(closeOn(subOpen, subTools))
+			components.ContextMenuSeparator()
+			components.ContextMenuItem("Developer Tools", components.ContextMenuItemProps{}).OnClick(closeOn(subOpen, subTools))
+			components.ContextMenuSeparator()
+			components.ContextMenuItem("Delete", components.ContextMenuItemProps{Destructive: true}).OnClick(closeOn(subOpen, subTools))
 		})
 	})
 }
 
-func Shortcuts(c *ui.Context) {
-	area := trigger(c, "Right click here")
-	components.ContextMenu(c, area, &shortOpen, components.ContextMenuProps{}, func() {
+func Shortcuts() {
+	area := trigger("Right click here")
+	components.ContextMenu(area, shortOpen, components.ContextMenuProps{}, func() {
 		for _, it := range []struct {
 			label, sc string
 			dis       bool
 		}{
 			{"Back", "⌘[", false}, {"Forward", "⌘]", true}, {"Reload", "⌘R", false},
 		} {
-			_, ch := components.ContextMenuItem(c, it.label, components.ContextMenuItemProps{Shortcut: it.sc, Disabled: it.dis})
-			closeOn(ch, &shortOpen, &shortOpen)
+			components.ContextMenuItem(it.label, components.ContextMenuItemProps{Shortcut: it.sc, Disabled: it.dis}).OnClick(closeOn(shortOpen, shortOpen))
 		}
-		components.ContextMenuSeparator(c)
-		_, ch := components.ContextMenuItem(c, "Save", components.ContextMenuItemProps{Shortcut: "⌘S"})
-		closeOn(ch, &shortOpen, &shortOpen)
-		_, ch = components.ContextMenuItem(c, "Save As...", components.ContextMenuItemProps{Shortcut: "⇧⌘S"})
-		closeOn(ch, &shortOpen, &shortOpen)
+		components.ContextMenuSeparator()
+		components.ContextMenuItem("Save", components.ContextMenuItemProps{Shortcut: "⌘S"}).OnClick(closeOn(shortOpen, shortOpen))
+		components.ContextMenuItem("Save As...", components.ContextMenuItemProps{Shortcut: "⇧⌘S"}).OnClick(closeOn(shortOpen, shortOpen))
 	})
 }
 
-func Groups(c *ui.Context) {
-	area := trigger(c, "Right click here")
-	components.ContextMenu(c, area, &groupsOpen, components.ContextMenuProps{}, func() {
-		components.ContextMenuLabel(c, "File")
+func Groups() {
+	area := trigger("Right click here")
+	components.ContextMenu(area, groupsOpen, components.ContextMenuProps{}, func() {
+		components.ContextMenuLabel("File")
 		for _, it := range [][2]string{{"New File", "⌘N"}, {"Open File", "⌘O"}, {"Save", "⌘S"}} {
-			_, ch := components.ContextMenuItem(c, it[0], components.ContextMenuItemProps{Shortcut: it[1]})
-			closeOn(ch, &groupsOpen, &groupsOpen)
+			components.ContextMenuItem(it[0], components.ContextMenuItemProps{Shortcut: it[1]}).OnClick(closeOn(groupsOpen, groupsOpen))
 		}
-		components.ContextMenuSeparator(c)
-		components.ContextMenuLabel(c, "Edit")
+		components.ContextMenuSeparator()
+		components.ContextMenuLabel("Edit")
 		for _, it := range [][2]string{{"Undo", "⌘Z"}, {"Redo", "⇧⌘Z"}} {
-			_, ch := components.ContextMenuItem(c, it[0], components.ContextMenuItemProps{Shortcut: it[1]})
-			closeOn(ch, &groupsOpen, &groupsOpen)
+			components.ContextMenuItem(it[0], components.ContextMenuItemProps{Shortcut: it[1]}).OnClick(closeOn(groupsOpen, groupsOpen))
 		}
-		components.ContextMenuSeparator(c)
+		components.ContextMenuSeparator()
 		for _, it := range [][2]string{{"Cut", "⌘X"}, {"Copy", "⌘C"}, {"Paste", "⌘V"}} {
-			_, ch := components.ContextMenuItem(c, it[0], components.ContextMenuItemProps{Shortcut: it[1]})
-			closeOn(ch, &groupsOpen, &groupsOpen)
+			components.ContextMenuItem(it[0], components.ContextMenuItemProps{Shortcut: it[1]}).OnClick(closeOn(groupsOpen, groupsOpen))
 		}
-		components.ContextMenuSeparator(c)
-		_, ch := components.ContextMenuItem(c, "Delete", components.ContextMenuItemProps{Shortcut: "⌫", Destructive: true})
-		closeOn(ch, &groupsOpen, &groupsOpen)
+		components.ContextMenuSeparator()
+		components.ContextMenuItem("Delete", components.ContextMenuItemProps{Shortcut: "⌫", Destructive: true}).OnClick(closeOn(groupsOpen, groupsOpen))
 	})
 }
 
-func Icons(c *ui.Context) {
-	area := trigger(c, "Right click here")
-	components.ContextMenu(c, area, &iconsOpen, components.ContextMenuProps{}, func() {
-		_, ch := components.ContextMenuItem(c, "Copy", components.ContextMenuItemProps{Icon: copyIcon})
-		closeOn(ch, &iconsOpen, &iconsOpen)
-		_, ch = components.ContextMenuItem(c, "Cut", components.ContextMenuItemProps{Icon: scissorsIcon})
-		closeOn(ch, &iconsOpen, &iconsOpen)
-		_, ch = components.ContextMenuItem(c, "Paste", components.ContextMenuItemProps{Icon: pasteIcon})
-		closeOn(ch, &iconsOpen, &iconsOpen)
-		components.ContextMenuSeparator(c)
-		_, ch = components.ContextMenuItem(c, "Delete", components.ContextMenuItemProps{Icon: trashIcon, Destructive: true})
-		closeOn(ch, &iconsOpen, &iconsOpen)
+func Icons() {
+	area := trigger("Right click here")
+	components.ContextMenu(area, iconsOpen, components.ContextMenuProps{}, func() {
+		components.ContextMenuItem("Copy", components.ContextMenuItemProps{Icon: copyIcon}).OnClick(closeOn(iconsOpen, iconsOpen))
+		components.ContextMenuItem("Cut", components.ContextMenuItemProps{Icon: scissorsIcon}).OnClick(closeOn(iconsOpen, iconsOpen))
+		components.ContextMenuItem("Paste", components.ContextMenuItemProps{Icon: pasteIcon}).OnClick(closeOn(iconsOpen, iconsOpen))
+		components.ContextMenuSeparator()
+		components.ContextMenuItem("Delete", components.ContextMenuItemProps{Icon: trashIcon, Destructive: true}).OnClick(closeOn(iconsOpen, iconsOpen))
 	})
 }
 
-func Checkboxes(c *ui.Context) {
-	area := trigger(c, "Right click here")
-	components.ContextMenu(c, area, &checkOpen, components.ContextMenuProps{}, func() {
-		if _, t := components.ContextMenuCheckItem(c, "Show Bookmarks Bar", checkBookmarks); t {
-			checkBookmarks = !checkBookmarks
-		}
-		if _, t := components.ContextMenuCheckItem(c, "Show Full URLs", checkFullURLs); t {
-			checkFullURLs = !checkFullURLs
-		}
-		if _, t := components.ContextMenuCheckItem(c, "Show Developer Tools", checkDev); t {
-			checkDev = !checkDev
-		}
+func Checkboxes() {
+	area := trigger("Right click here")
+	components.ContextMenu(area, checkOpen, components.ContextMenuProps{}, func() {
+		components.ContextMenuCheckItem("Show Bookmarks Bar", func() bool { return checkBookmarks.Get() }).OnClick(func() {
+			checkBookmarks.Set(!checkBookmarks.Peek())
+		})
+		components.ContextMenuCheckItem("Show Full URLs", func() bool { return checkFullURLs.Get() }).OnClick(func() {
+			checkFullURLs.Set(!checkFullURLs.Peek())
+		})
+		components.ContextMenuCheckItem("Show Developer Tools", func() bool { return checkDev.Get() }).OnClick(func() {
+			checkDev.Set(!checkDev.Peek())
+		})
 	})
 }
 
-func Radio(c *ui.Context) {
-	area := trigger(c, "Right click here")
-	components.ContextMenu(c, area, &radioOpen, components.ContextMenuProps{}, func() {
-		components.ContextMenuLabel(c, "People")
+func Radio() {
+	area := trigger("Right click here")
+	components.ContextMenu(area, radioOpen, components.ContextMenuProps{}, func() {
+		components.ContextMenuLabel("People")
 		for _, p := range []struct{ v, label string }{{"pedro", "Pedro Duarte"}, {"colm", "Colm Tuite"}} {
-			if _, t := components.ContextMenuRadioItem(c, p.label, radioUser == p.v); t {
-				radioUser = p.v
-				radioOpen = false
-			}
+			components.ContextMenuRadioItem(p.label, func() bool { return radioUser.Get() == p.v }).OnClick(func() {
+				radioUser.Set(p.v)
+				radioOpen.Set(false)
+			})
 		}
-		components.ContextMenuSeparator(c)
-		components.ContextMenuLabel(c, "Theme")
+		components.ContextMenuSeparator()
+		components.ContextMenuLabel("Theme")
 		for _, t := range []struct{ v, label string }{{"light", "Light"}, {"dark", "Dark"}, {"system", "System"}} {
-			if _, ch := components.ContextMenuRadioItem(c, t.label, radioTheme == t.v); ch {
-				radioTheme = t.v
-				radioOpen = false
-			}
+			components.ContextMenuRadioItem(t.label, func() bool { return radioTheme.Get() == t.v }).OnClick(func() {
+				radioTheme.Set(t.v)
+				radioOpen.Set(false)
+			})
 		}
 	})
 }
 
-func Destructive(c *ui.Context) {
-	area := trigger(c, "Right click here")
-	components.ContextMenu(c, area, &destructOpen, components.ContextMenuProps{}, func() {
-		_, ch := components.ContextMenuItem(c, "Edit", components.ContextMenuItemProps{Icon: pencilIcon})
-		closeOn(ch, &destructOpen, &destructOpen)
-		_, ch = components.ContextMenuItem(c, "Share", components.ContextMenuItemProps{Icon: shareIcon})
-		closeOn(ch, &destructOpen, &destructOpen)
-		components.ContextMenuSeparator(c)
-		_, ch = components.ContextMenuItem(c, "Delete", components.ContextMenuItemProps{Icon: trashIcon, Destructive: true})
-		closeOn(ch, &destructOpen, &destructOpen)
+func Destructive() {
+	area := trigger("Right click here")
+	components.ContextMenu(area, destructOpen, components.ContextMenuProps{}, func() {
+		components.ContextMenuItem("Edit", components.ContextMenuItemProps{Icon: pencilIcon}).OnClick(closeOn(destructOpen, destructOpen))
+		components.ContextMenuItem("Share", components.ContextMenuItemProps{Icon: shareIcon}).OnClick(closeOn(destructOpen, destructOpen))
+		components.ContextMenuSeparator()
+		components.ContextMenuItem("Delete", components.ContextMenuItemProps{Icon: trashIcon, Destructive: true}).OnClick(closeOn(destructOpen, destructOpen))
 	})
 }
 
-func sideMenu(c *ui.Context, label string, open *bool, side components.ContextMenuSide) {
+func sideMenu(label string, open *ui.Signal[bool], side components.ContextMenuSide) {
 	// The official grid is max-w-sm (384) with gap-4: cells of 184×104
 	// (aspect-video), smaller than the other demos' 320×180 trigger.
-	tk := theme.TokensOf(c)
-	area := ui.Row(c).Width(184).Height(104).Center().Radius(tk.Radius + 2).
-		BorderWidth(1).BorderStyle(ui.BorderDashed).BorderColor(tk.Border)
+	tk := theme.TokensOf()
+	area := ui.Row().Style(s.Width(184), s.Height(103.5), s.Align(s.Center), s.Justify(s.Center), s.Radius(tk.Radius+4), s.BorderWidth(1), s.BorderStyle(s.Dashed), s.BorderColor(tk.Border))
 	area.Children(func() {
-		ui.Text(c, label).FontSize(14).TextColor(tk.Foreground)
+		ui.Text(label).Style(s.FontSize(14), s.TextColor(tk.Foreground))
 	})
-	components.ContextMenu(c, area, open, components.ContextMenuProps{Side: side}, func() {
+	components.ContextMenu(area, open, components.ContextMenuProps{Side: side}, func() {
 		for _, l := range []string{"Back", "Forward", "Reload"} {
-			if _, ch := components.ContextMenuItem(c, l, components.ContextMenuItemProps{}); ch {
-				*open = false
-			}
+			components.ContextMenuItem(l, components.ContextMenuItemProps{}).OnClick(func() {
+				open.Set(false)
+			})
 		}
 	})
 }
 
-func Sides(c *ui.Context) {
-	ui.Column(c).Gap(16).Children(func() {
-		ui.Row(c).Gap(16).Children(func() {
-			sideMenu(c, "Right click (top)", &sideTopOpen, components.ContextMenuSideTop)
-			sideMenu(c, "Right click (right)", &sideRightOpen, components.ContextMenuSideRight)
+func Sides() {
+	ui.Column().Style(s.Gap(16)).Children(func() {
+		ui.Row().Style(s.Gap(16)).Children(func() {
+			sideMenu("Right click (top)", sideTopOpen, components.ContextMenuSideTop)
+			sideMenu("Right click (right)", sideRightOpen, components.ContextMenuSideRight)
 		})
-		ui.Row(c).Gap(16).Children(func() {
-			sideMenu(c, "Right click (bottom)", &sideBottomOpen, components.ContextMenuSideBottom)
-			sideMenu(c, "Right click (left)", &sideLeftOpen, components.ContextMenuSideLeft)
+		ui.Row().Style(s.Gap(16)).Children(func() {
+			sideMenu("Right click (bottom)", sideBottomOpen, components.ContextMenuSideBottom)
+			sideMenu("Right click (left)", sideLeftOpen, components.ContextMenuSideLeft)
 		})
 	})
 }
 
-func rtlSubMenu(c *ui.Context, label string, open, sibling *bool, content func()) {
-	row := components.ContextMenuSubMenu(c, label, open, func() {
-		// w-44 includes the panel's 4px padding and 1px border on each side.
-		ui.Column(c).Width(176 - 2*(4+1)).Gap(2).Children(content)
+func rtlSubMenu(label string, open, sibling *ui.Signal[bool], content func()) {
+	components.ContextMenuSubMenu(label, open, func() {
+		// w-44 includes the panel's 4px padding on each side.
+		ui.Column().Style(s.Width(176 - 2*4)).Children(content)
 	})
-	if row.Hovered() {
-		*sibling = false
-	}
+	ui.Watch(func() bool { return open.Get() }, func(on, _ bool) {
+		if on {
+			sibling.Set(false)
+		}
+	})
 }
 
-func RTL(c *ui.Context) {
-	components.DirectionProvider(c, components.DirectionRightToLeft, func() {
-		area := trigger(c, "انقر بزر الماوس الأيمن هنا")
-		components.ContextMenu(c, area, &rtlOpen, components.ContextMenuProps{Width: 192}, func() {
-			rtlSubMenu(c, "التنقل", &rtlNavigation, &rtlTools, func() {
-				_, ch := components.ContextMenuItem(c, "رجوع", components.ContextMenuItemProps{Icon: backIcon, Shortcut: "⌘["})
-				closeOn(ch, &rtlOpen, &rtlNavigation)
-				components.ContextMenuItem(c, "تقدم", components.ContextMenuItemProps{Icon: forwardIcon, Shortcut: "⌘]", Disabled: true})
-				_, ch = components.ContextMenuItem(c, "إعادة تحميل", components.ContextMenuItemProps{Icon: reloadIcon, Shortcut: "R⌘"})
-				closeOn(ch, &rtlOpen, &rtlNavigation)
+func RTL() {
+	components.DirectionProvider(components.DirectionRightToLeft, func() {
+		area := trigger("انقر بزر الماوس الأيمن هنا")
+		components.ContextMenu(area, rtlOpen, components.ContextMenuProps{Width: 192}, func() {
+			rtlSubMenu("التنقل", rtlNavigation, rtlTools, func() {
+				components.ContextMenuItem("رجوع", components.ContextMenuItemProps{Icon: backIcon, Shortcut: "⌘["}).OnClick(closeOn(rtlOpen, rtlNavigation))
+				components.ContextMenuItem("تقدم", components.ContextMenuItemProps{Icon: forwardIcon, Shortcut: "⌘]", Disabled: true})
+				components.ContextMenuItem("إعادة تحميل", components.ContextMenuItemProps{Icon: reloadIcon, Shortcut: "R⌘"}).OnClick(closeOn(rtlOpen, rtlNavigation))
 			})
-			rtlSubMenu(c, "المزيد من الأدوات", &rtlTools, &rtlNavigation, func() {
+			rtlSubMenu("المزيد من الأدوات", rtlTools, rtlNavigation, func() {
 				for _, label := range []string{"حفظ الصفحة...", "إنشاء اختصار...", "تسمية النافذة..."} {
-					_, ch := components.ContextMenuItem(c, label, components.ContextMenuItemProps{})
-					closeOn(ch, &rtlOpen, &rtlTools)
+					components.ContextMenuItem(label, components.ContextMenuItemProps{}).OnClick(closeOn(rtlOpen, rtlTools))
 				}
-				components.ContextMenuSeparator(c)
-				_, ch := components.ContextMenuItem(c, "أدوات المطور", components.ContextMenuItemProps{})
-				closeOn(ch, &rtlOpen, &rtlTools)
-				components.ContextMenuSeparator(c)
-				_, ch = components.ContextMenuItem(c, "حذف", components.ContextMenuItemProps{Destructive: true})
-				closeOn(ch, &rtlOpen, &rtlTools)
+				components.ContextMenuSeparator()
+				components.ContextMenuItem("أدوات المطور", components.ContextMenuItemProps{}).OnClick(closeOn(rtlOpen, rtlTools))
+				components.ContextMenuSeparator()
+				components.ContextMenuItem("حذف", components.ContextMenuItemProps{Destructive: true}).OnClick(closeOn(rtlOpen, rtlTools))
 			})
-			components.ContextMenuSeparator(c)
-			if _, t := components.ContextMenuCheckItem(c, "إظهار الإشارات المرجعية", rtlBookmarks); t {
-				rtlBookmarks = !rtlBookmarks
-			}
-			if _, t := components.ContextMenuCheckItem(c, "إظهار عناوين URL الكاملة", rtlFullURLs); t {
-				rtlFullURLs = !rtlFullURLs
-			}
-			components.ContextMenuSeparator(c)
-			components.ContextMenuLabel(c, "الأشخاص")
+			components.ContextMenuSeparator()
+			components.ContextMenuCheckItem("إظهار الإشارات المرجعية", func() bool { return rtlBookmarks.Get() }).OnClick(func() {
+				rtlBookmarks.Set(!rtlBookmarks.Peek())
+			})
+			components.ContextMenuCheckItem("إظهار عناوين URL الكاملة", func() bool { return rtlFullURLs.Get() }).OnClick(func() {
+				rtlFullURLs.Set(!rtlFullURLs.Peek())
+			})
+			components.ContextMenuSeparator()
+			components.ContextMenuLabel("الأشخاص")
 			for _, p := range []struct{ v, label string }{{"pedro", "Pedro Duarte"}, {"colm", "Colm Tuite"}} {
-				if _, t := components.ContextMenuRadioItem(c, p.label, rtlPerson == p.v); t {
-					rtlPerson = p.v
-					rtlOpen = false
-				}
+				components.ContextMenuRadioItem(p.label, func() bool { return rtlPerson.Get() == p.v }).OnClick(func() {
+					rtlPerson.Set(p.v)
+					rtlOpen.Set(false)
+				})
 			}
 		})
-		if !rtlOpen {
-			rtlNavigation, rtlTools = false, false
-		}
+		ui.Watch(func() bool { return rtlOpen.Get() }, func(on, _ bool) {
+			if !on {
+				rtlNavigation.Set(false)
+				rtlTools.Set(false)
+			}
+		})
 	})
 }

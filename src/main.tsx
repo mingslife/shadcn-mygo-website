@@ -4,6 +4,7 @@ import { BrowserRouter, Outlet, Route, Routes, useLocation, useParams } from "re
 import "./index.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { DocsLayout } from "@/components/docs-layout"
+import { PreviewLayer } from "@/components/preview-pool"
 import { EmptyPage } from "@/components/docs-bits"
 import { SiteHeader } from "@/components/site-header"
 import { ButtonPage } from "@/pages/button"
@@ -160,7 +161,7 @@ function ComponentPage() {
 // Header-only shell for pages outside the docs sidebar.
 function SiteShell() {
   return (
-    <div data-slot="layout" className="relative z-10 flex min-h-svh flex-col bg-background">
+    <div data-slot="layout" className="relative flex min-h-svh flex-col bg-background">
       <SiteHeader />
       <main className="flex min-h-0 flex-1 flex-col">
         <div className="mx-auto w-full max-w-160 px-4">
@@ -203,6 +204,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="*" element={<EmptyPage title="Not Found" />} />
           </Route>
         </Routes>
+        <PreviewLayer />
       </BrowserRouter>
     </ThemeProvider>
   </StrictMode>

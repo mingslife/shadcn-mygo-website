@@ -1,12 +1,10 @@
 package selectui
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 )
-
-// alignOn is the Base UI default: the chosen item lays over the trigger.
-var alignOn = true
 
 // fruitItems is the docs' fruit list, leading with the null placeholder
 // choice ("Select a fruit", value "").
@@ -19,54 +17,47 @@ var fruitItems = []components.SelectItem{
 	{Label: "Pineapple", Value: "pineapple"},
 }
 
-var (
-	demoFruit     string
-	alignItem     = true
-	alignFruit    = "banana"
-	groupsFruit   string
-	scrollTZ      string
-	disabledFruit string
-	invalidFruit  string
-	rtlFruit      string
-)
+var demoFruit = ui.NewSignal("")
+var alignItem = ui.NewSignal(false)
+var alignFruit = ui.NewSignal("banana")
+var groupsFruit = ui.NewSignal("")
+var scrollTZ = ui.NewSignal("")
+var disabledFruit = ui.NewSignal("")
+var invalidFruit = ui.NewSignal("")
 
 // Demo is the docs hero: a fruit select with a labelled group.
-func Demo(c *ui.Context) {
-	components.Select(c, &demoFruit, components.SelectProps{
+func Demo() {
+	components.Select(demoFruit, components.SelectProps{
 		Placeholder: "Select a fruit", Width: 192, Title: "Fruit",
-		AlignItemWithTrigger: &alignOn,
 		Groups: []components.SelectGroup{
 			{Label: "Fruits", Items: fruitItems},
 		},
 	})
 }
 
-// AlignItem toggles AlignItemWithTrigger with a switch beside a select
-// whose choice (banana) lays over the trigger when aligned.
-func AlignItem(c *ui.Context) {
-	ui.Column(c).Width(320).Gap(16).Children(func() {
-		components.FieldRoot(c, components.FieldHorizontal, func() {
+// AlignItem shows the current edge-aligned behavior.
+func AlignItem() {
+	ui.Column().Style(s.Width(320), s.Gap(16)).Children(func() {
+		components.FieldRoot(components.FieldHorizontal, func() {
 			var label ui.Element
-			components.FieldContent(c, func() {
-				label = components.FieldLabel(c, "Align Item", false)
-				components.FieldDescription(c, "Toggle to align the item with the trigger.", false)
+			components.FieldContent(func() {
+				label = components.FieldLabel("Align Item", false)
+				components.FieldDescription("Item alignment is not supported yet.", false)
 			})
-			control := components.Switch(c, &alignItem, components.SwitchProps{Title: "Align Item"})
+			control := components.Switch(alignItem, components.SwitchProps{Title: "Align Item", Disabled: true})
 			components.LabelFor(label, control)
 		})
-		components.Select(c, &alignFruit, components.SelectProps{
+		components.Select(alignFruit, components.SelectProps{
 			Placeholder: "Select a fruit", Width: 320, Title: "Fruit",
-			AlignItemWithTrigger: &alignItem,
-			Groups:               []components.SelectGroup{{Items: fruitItems}},
+			Groups: []components.SelectGroup{{Items: fruitItems}},
 		})
 	})
 }
 
 // Groups organizes fruits and vegetables under labels with a separator.
-func Groups(c *ui.Context) {
-	components.Select(c, &groupsFruit, components.SelectProps{
+func Groups() {
+	components.Select(groupsFruit, components.SelectProps{
 		Placeholder: "Select a fruit", Width: 192, Title: "Fruit",
-		AlignItemWithTrigger: &alignOn,
 		Groups: []components.SelectGroup{
 			{Label: "Fruits", Items: []components.SelectItem{
 				{Label: "Apple", Value: "apple"},
@@ -124,16 +115,15 @@ var timezoneGroups = []components.SelectGroup{
 }
 
 // Scrollable is a timezone select whose long grouped list scrolls.
-func Scrollable(c *ui.Context) {
-	components.Select(c, &scrollTZ, components.SelectProps{
+func Scrollable() {
+	components.Select(scrollTZ, components.SelectProps{
 		Placeholder: "Select a timezone", Width: 256, Title: "Timezone",
-		AlignItemWithTrigger: &alignOn,
-		Groups:               timezoneGroups,
+		Groups: timezoneGroups,
 	})
 }
 
 // Disabled fades the whole select; the Grapes item is disabled too.
-func Disabled(c *ui.Context) {
+func Disabled() {
 	items := make([]components.SelectItem, len(fruitItems))
 	copy(items, fruitItems)
 	for i := range items {
@@ -141,21 +131,19 @@ func Disabled(c *ui.Context) {
 			items[i].Disabled = true
 		}
 	}
-	components.Select(c, &disabledFruit, components.SelectProps{
+	components.Select(disabledFruit, components.SelectProps{
 		Placeholder: "Select a fruit", Width: 192, Title: "Fruit", Disabled: true,
-		AlignItemWithTrigger: &alignOn,
-		Groups:               []components.SelectGroup{{Items: items}},
+		Groups: []components.SelectGroup{{Items: items}},
 	})
 }
 
 // Invalid rings the trigger destructively beneath a label and error.
-func Invalid(c *ui.Context) {
-	components.Field(c, components.FieldProps{
+func Invalid() {
+	components.Field(components.FieldProps{
 		Label: "Fruit", Error: "Please select a fruit.",
 	}, func() ui.Element {
-		return components.Select(c, &invalidFruit, components.SelectProps{
+		return components.Select(invalidFruit, components.SelectProps{
 			Placeholder: "Select a fruit", Width: 192, Title: "Fruit", Invalid: true,
-			AlignItemWithTrigger: &alignOn,
 			Groups: []components.SelectGroup{{Items: []components.SelectItem{
 				{Label: "Select a fruit", Value: ""},
 				{Label: "Apple", Value: "apple"},
@@ -163,29 +151,5 @@ func Invalid(c *ui.Context) {
 				{Label: "Blueberry", Value: "blueberry"},
 			}}},
 		})
-	}).Width(192)
-}
-
-// RTL lays the grouped fruit and vegetable select right to left in Arabic.
-func RTL(c *ui.Context) {
-	components.DirectionProvider(c, components.DirectionRightToLeft, func() {
-		components.Select(c, &rtlFruit, components.SelectProps{
-			Placeholder: "اختر فاكهة", Width: 128, Title: "Fruit",
-			AlignItemWithTrigger: &alignOn,
-			Groups: []components.SelectGroup{
-				{Label: "الفواكه", Items: []components.SelectItem{
-					{Label: "تفاح", Value: "apple"},
-					{Label: "موز", Value: "banana"},
-					{Label: "توت أزرق", Value: "blueberry"},
-					{Label: "عنب", Value: "grapes"},
-					{Label: "أناناس", Value: "pineapple"},
-				}},
-				{Label: "الخضروات", SeparatorBefore: true, Items: []components.SelectItem{
-					{Label: "جزر", Value: "carrot"},
-					{Label: "بروكلي", Value: "broccoli"},
-					{Label: "سبانخ", Value: "spinach"},
-				}},
-			},
-		})
-	})
+	}).Style(s.Width(192))
 }

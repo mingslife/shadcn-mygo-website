@@ -1,6 +1,7 @@
 package empty
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -18,68 +19,65 @@ var (
 
 type projectCopy struct{ title, description, create, importProject, learn string }
 
+var projectEnglish = projectCopy{"No Projects Yet", "You haven't created any projects yet. Get started by creating your first project.", "Create Project", "Import Project", "Learn More"}
+
 var projectLocales = []projectCopy{
-	{"No Projects Yet", "You haven't created any projects yet. Get started by creating your first project.", "Create Project", "Import Project", "Learn More"},
+	projectEnglish,
 	{"لا توجد مشاريع بعد", "لم تقم بإنشاء أي مشاريع بعد. ابدأ بإنشاء مشروعك الأول.", "إنشاء مشروع", "استيراد مشروع", "تعرف على المزيد"},
 	{"אין פרויקטים עדיין", "עדיין לא יצרת פרויקטים. התחל על ידי יצירת הפרויקט הראשון שלך.", "צור פרויקט", "ייבא פרויקט", "למד עוד"},
 }
 
-func Demo(c *ui.Context) {
-	projects(c, projectLocales[0])
+func Demo() {
+	projects(projectEnglish, arrowLTR)
 }
 
-func projects(c *ui.Context, t projectCopy) {
-	tk := theme.TokensOf(c)
-	arrow := arrowLTR
-	if components.DirectionRTL(c) {
-		arrow = arrowRTL
-	}
-	components.EmptyRoot(c, func() {
-		components.EmptyHeader(c, func() {
-			components.EmptyMedia(c, components.EmptyMediaIcon, func() { ui.Icon(c, folder) })
-			components.EmptyTitle(c, t.title)
-			components.EmptyDescription(c, t.description)
+func projects(t projectCopy, arrow *ui.SVG) {
+	tk := theme.TokensOf()
+	components.EmptyRoot(func() {
+		components.EmptyHeader(func() {
+			components.EmptyMedia(components.EmptyMediaIcon, func() { ui.Icon(folder) })
+			components.EmptyTitle(t.title)
+			components.EmptyDescription(t.description)
 		})
-		components.EmptyContent(c, func() {
-			ui.Row(c).FillWidth().Wrap().Center().Gap(8).Children(func() {
-				components.Button(c, t.create, components.ButtonProps{})
-				components.Button(c, t.importProject, components.ButtonProps{Variant: components.ButtonOutline})
+		components.EmptyContent(func() {
+			ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Align(s.Center), s.Justify(s.Center), s.Gap(8)).Children(func() {
+				components.Button(t.create, components.ButtonProps{})
+				components.Button(t.importProject, components.ButtonProps{Variant: components.ButtonOutline})
 			})
 		})
-		link := ui.ButtonBase(c).Height(28).Gap(6).FontSize(14).FontWeight(500).
-			Role(ui.RoleLink).Cursor(ui.CursorPointer).TextColor(tk.MutedForeground)
+		link := ui.ButtonBase().Style(s.Height(28), s.Gap(6), s.FontSize(14), s.FontWeight(500), s.Cursor(s.CursorPointer),
+			s.TextColor(tk.MutedForeground), s.Hover(s.Underline(true))).Role(ui.RoleLink).Group()
 		link.Children(func() {
-			label := ui.Text(c, t.learn)
-			if link.Hovered() {
-				label.Underline()
-			}
-			ui.Icon(c, arrow).FontSize(16)
+			ui.Text(t.learn)
+			ui.Icon(arrow).Style(s.FontSize(16))
 		})
-	}).Fill()
+	}).Style(s.Width(s.Fill), s.Height(s.Fill))
 }
 
-func RTL(c *ui.Context) {
+func RTL() {
 	languages := []string{"English", "Arabic (العربية)", "Hebrew (עברית)"}
-	page := ui.Column(c).Fill()
-	selected := ui.Local(page, "language", func() string { return languages[1] })
+	page := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill))
+	selected := ui.NewSignal(languages[1])
 	page.Children(func() {
-		tk := theme.TokensOf(c)
-		ui.Row(c).Direction(ui.LeftToRight).Height(64).Shrink(0).FillWidth().
-			PaddingX(16).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(tk.Border).
+		tk := theme.TokensOf()
+		ui.Row().Direction(ui.LeftToRight).Style(s.Height(64), s.NoShrink(true), s.Width(s.Fill), s.Padding(0, 16, 0, 16), s.Align(s.Center), s.BorderColor(tk.Border), s.BorderWidth(0, 0, 1, 0)).
 			Children(func() {
-				components.Select(c, selected, components.SelectProps{Options: languages, Width: 144, Title: "Language"})
+				components.Select(selected, components.SelectProps{Options: languages, Width: 144, Title: "Language"})
 			})
-		index, dir := 0, components.DirectionLeftToRight
-		for i, lang := range languages {
-			if lang == *selected {
-				index = i
+		ui.Dynamic(func() {
+			index, dir, arrow := 0, components.DirectionLeftToRight, arrowLTR
+			for i, lang := range languages {
+				if lang == selected.Get() {
+					index = i
+				}
 			}
-		}
-		if index != 0 {
-			dir = components.DirectionRightToLeft
-		}
-		components.DirectionProvider(c, dir, func() {
-			projects(c, projectLocales[index])
-		}).FillWidth().Grow(1)
+			if index != 0 {
+				dir = components.DirectionRightToLeft
+				arrow = arrowRTL
+			}
+			components.DirectionProvider(dir, func() {
+				projects(projectLocales[index], arrow)
+			}).Style(s.Width(s.Fill)).Style(s.Grow(1))
+		})
 	})
 }

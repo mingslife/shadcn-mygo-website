@@ -8,6 +8,7 @@ import (
 	_ "image/jpeg"
 	_ "image/png"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/components/direction"
@@ -66,6 +67,9 @@ var (
 // ShadcnPortrait reuses the embedded portrait in other catalog examples.
 func ShadcnPortrait() ui.ImageSource { return shadcn }
 
+// ShadcnGrayPortrait provides the grayscale portrait used in other examples.
+func ShadcnGrayPortrait() ui.ImageSource { return shadcnGray }
+
 // TeamPortraits provides the three grayscale portraits used in group demos.
 func TeamPortraits() [3]ui.ImageSource {
 	return [3]ui.ImageSource{shadcnGray, maxleiter, evilGray}
@@ -74,107 +78,105 @@ func TeamPortraits() [3]ui.ImageSource {
 var plusIcon = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`))
 
 // green is the docs' badge green-600, green-800 in dark.
-func green(c *ui.Context) ui.Color {
-	if theme.TokensOf(c).Dark {
-		return ui.RGB(22, 101, 52)
-	}
-	return ui.RGB(22, 163, 74)
+func green() s.Color {
+	return theme.Adaptive(func(t *theme.Tokens) s.Color {
+		if t.Dark {
+			return s.RGB(22, 101, 52)
+		}
+		return s.RGB(22, 163, 74)
+	})
 }
 
-func member(c *ui.Context, img ui.ImageSource, fallback string) {
-	components.Avatar(c, components.AvatarProps{Image: img, Fallback: fallback, Ring: true})
+func member(img ui.ImageSource, fallback string) {
+	components.Avatar(components.AvatarProps{Image: img, Fallback: fallback, Ring: true})
 }
 
-func trio(c *ui.Context) {
-	member(c, shadcnGray, "CN")
-	member(c, maxleiter, "LR")
-	member(c, evilGray, "ER")
+func trio() {
+	member(shadcnGray, "CN")
+	member(maxleiter, "LR")
+	member(evilGray, "ER")
 }
 
 // Demo is the docs hero: a portrait, a badged portrait and a counted group.
-func Demo(c *ui.Context) {
-	ui.Row(c).Gap(24).Center().Children(func() {
-		components.Avatar(c, components.AvatarProps{Image: shadcnGray, Fallback: "CN"})
-		components.Avatar(c, components.AvatarProps{Image: evilrabbit, Fallback: "ER", Badge: true, BadgeColor: green(c)})
-		components.AvatarGroup(c, func() {
-			trio(c)
-			components.AvatarGroupCount(c, components.AvatarCountProps{Text: "+3"})
+func Demo() {
+	// gap-6 md:gap-12: the docs' preview is desktop wide, so 48.
+	ui.Row().Style(s.Gap(48), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+		components.Avatar(components.AvatarProps{Image: shadcnGray, Fallback: "CN"})
+		components.Avatar(components.AvatarProps{Image: evilrabbit, Fallback: "ER", Badge: true, BadgeColor: green()})
+		components.AvatarGroup(func() {
+			trio()
+			components.AvatarGroupCount(components.AvatarCountProps{Text: "+3"})
 		})
 	})
 }
 
-func Basic(c *ui.Context) {
-	components.Avatar(c, components.AvatarProps{Image: shadcnGray, Fallback: "CN"})
+func Basic() {
+	components.Avatar(components.AvatarProps{Image: shadcnGray, Fallback: "CN"})
 }
 
-func Badge(c *ui.Context) {
-	components.Avatar(c, components.AvatarProps{Image: shadcn, Fallback: "CN", Badge: true, BadgeColor: green(c)})
+func Badge() {
+	components.Avatar(components.AvatarProps{Image: shadcn, Fallback: "CN", Badge: true, BadgeColor: green()})
 }
 
-func BadgeIcon(c *ui.Context) {
-	components.Avatar(c, components.AvatarProps{Image: pranathip, Fallback: "PP", Badge: true, BadgeIcon: plusIcon})
+func BadgeIcon() {
+	components.Avatar(components.AvatarProps{Image: pranathip, Fallback: "PP", Badge: true, BadgeIcon: plusIcon})
 }
 
-func Group(c *ui.Context) {
-	components.AvatarGroup(c, func() { trio(c) })
+func Group() {
+	components.AvatarGroup(func() { trio() })
 }
 
-func GroupCount(c *ui.Context) {
-	components.AvatarGroup(c, func() {
-		trio(c)
-		components.AvatarGroupCount(c, components.AvatarCountProps{Text: "+3"})
+func GroupCount() {
+	components.AvatarGroup(func() {
+		trio()
+		components.AvatarGroupCount(components.AvatarCountProps{Text: "+3"})
 	})
 }
 
-func GroupCountIcon(c *ui.Context) {
-	components.AvatarGroup(c, func() {
-		trio(c)
-		components.AvatarGroupCount(c, components.AvatarCountProps{Icon: plusIcon})
+func GroupCountIcon() {
+	components.AvatarGroup(func() {
+		trio()
+		components.AvatarGroupCount(components.AvatarCountProps{Icon: plusIcon})
 	})
 }
 
-func Sizes(c *ui.Context) {
-	ui.Row(c).Gap(8).Center().Children(func() {
-		components.Avatar(c, components.AvatarProps{Size: components.AvatarSmall, Image: shadcnGray, Fallback: "CN"})
-		components.Avatar(c, components.AvatarProps{Image: shadcnGray, Fallback: "CN"})
-		components.Avatar(c, components.AvatarProps{Size: components.AvatarLarge, Image: shadcnGray, Fallback: "CN"})
+func Sizes() {
+	ui.Row().Style(s.Gap(8), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+		components.Avatar(components.AvatarProps{Size: components.AvatarSmall, Image: shadcnGray, Fallback: "CN"})
+		components.Avatar(components.AvatarProps{Image: shadcnGray, Fallback: "CN"})
+		components.Avatar(components.AvatarProps{Size: components.AvatarLarge, Image: shadcnGray, Fallback: "CN"})
 	})
 }
 
-var menuOpen bool
+var menuOpen = ui.NewSignal(false)
 
-// Dropdown uses the avatar as a ghost round trigger, as the docs.
-func Dropdown(c *ui.Context) {
-	trigger := ui.Box(c).Radius(999).Cursor(ui.CursorPointer).Focusable().
-		Label("Open menu").Children(func() {
-		components.Avatar(c, components.AvatarProps{Image: shadcn, Fallback: "CN"})
+// Dropdown uses the avatar as a ghost round trigger, as the docs'
+// Button variant="ghost" size="icon" className="rounded-full".
+func Dropdown() {
+	trigger := components.Button("", components.ButtonProps{
+		Variant: components.ButtonGhost, Size: components.ButtonSizeIcon, Title: "Open menu",
+	}).Style(s.Radius(999))
+	trigger.Children(func() {
+		components.Avatar(components.AvatarProps{Image: shadcn, Fallback: "CN"})
 	})
-	components.DropdownMenu(c, trigger, &menuOpen, components.DropdownMenuProps{Width: 128}, func() {
-		if _, picked := components.DropdownMenuItem(c, "Profile", components.DropdownMenuItemProps{}); picked {
-			menuOpen = false
-		}
-		if _, picked := components.DropdownMenuItem(c, "Billing", components.DropdownMenuItemProps{}); picked {
-			menuOpen = false
-		}
-		if _, picked := components.DropdownMenuItem(c, "Settings", components.DropdownMenuItemProps{}); picked {
-			menuOpen = false
-		}
-		components.DropdownMenuSeparator(c)
-		if _, picked := components.DropdownMenuItem(c, "Log out", components.DropdownMenuItemProps{Destructive: true}); picked {
-			menuOpen = false
-		}
+	components.DropdownMenu(trigger, menuOpen, components.DropdownMenuProps{Width: 128}, func() {
+		components.DropdownMenuItem("Profile", components.DropdownMenuItemProps{}).OnClick(func() { menuOpen.Set(false) })
+		components.DropdownMenuItem("Billing", components.DropdownMenuItemProps{}).OnClick(func() { menuOpen.Set(false) })
+		components.DropdownMenuItem("Settings", components.DropdownMenuItemProps{}).OnClick(func() { menuOpen.Set(false) })
+		components.DropdownMenuSeparator()
+		components.DropdownMenuItem("Log out", components.DropdownMenuItemProps{Destructive: true}).OnClick(func() { menuOpen.Set(false) })
 	})
 }
 
 // RTL lays the hero row right to left, with an Arabic count, as the docs.
-func RTL(c *ui.Context) {
-	direction.Provider(c, direction.RightToLeft, func() {
-		ui.Row(c).Gap(24).Center().Children(func() {
-			components.Avatar(c, components.AvatarProps{Image: shadcnGray, Fallback: "CN"})
-			components.Avatar(c, components.AvatarProps{Image: evilrabbit, Fallback: "ER", Badge: true, BadgeColor: green(c)})
-			components.AvatarGroup(c, func() {
-				trio(c)
-				components.AvatarGroupCount(c, components.AvatarCountProps{Text: "+٣"})
+func RTL() {
+	direction.Provider(direction.RightToLeft, func() {
+		ui.Row().Style(s.Gap(48), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+			components.Avatar(components.AvatarProps{Image: shadcnGray, Fallback: "CN"})
+			components.Avatar(components.AvatarProps{Image: evilrabbit, Fallback: "ER", Badge: true, BadgeColor: green()})
+			components.AvatarGroup(func() {
+				trio()
+				components.AvatarGroupCount(components.AvatarCountProps{Text: "+٣"})
 			})
 		})
 	})

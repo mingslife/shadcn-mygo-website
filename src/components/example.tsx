@@ -1,6 +1,9 @@
 import * as React from "react"
 import { CodeBlock } from "@/components/code-block"
+import { useDocsTitle } from "@/components/docs-page"
+import { usePreviewSlot } from "@/components/preview-pool"
 import { Button } from "@/components/ui/button"
+import { requiresExampleSource, resolveExampleSource } from "@/lib/example-source"
 import { cn } from "@/lib/utils"
 
 // Whether the Go WASM build exists (pnpm build:wasm). Until it does, examples
@@ -25,6 +28,26 @@ export function useWasmReady() {
     },
     () => wasmReady
   )
+}
+
+// Mounts the pooled WASM frame only while the example is near the viewport and
+// releases it when it scrolls away, so a long page never pins more frames than
+// the screen can show.
+function useNearViewport<T extends Element>(margin = "300px 0px") {
+  const ref = React.useRef<T>(null)
+  const [near, setNear] = React.useState(false)
+  React.useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (typeof IntersectionObserver === "undefined") {
+      setNear(true)
+      return
+    }
+    const io = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: margin })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [margin])
+  return [ref, near] as const
 }
 
 // One documentation example as on ui.shadcn.com: a rounded-2xl card with the
@@ -53,10 +76,25 @@ export function Example({
   className?: string
 }) {
   const [codeVisible, setCodeVisible] = React.useState(false)
+  const [examples, setExamples] = React.useState<Readonly<Record<string, string>>>()
+  const [sourceError, setSourceError] = React.useState(false)
+  const page = useDocsTitle()
+  const needsExampleSource = requiresExampleSource(page, demo, source)
+  React.useEffect(() => {
+    if (!needsExampleSource) return
+    let active = true
+    import("@catalog/example-sources.json")
+      .then(({ default: data }) => { if (active) setExamples(data) })
+      .catch(() => { if (active) setSourceError(true) })
+    return () => { active = false }
+  }, [needsExampleSource])
+  const displaySource = !needsExampleSource ? source : examples
+    ? resolveExampleSource(page, demo, source, examples) ?? "// Example source is unavailable."
+    : sourceError ? "// Example source is unavailable." : "// Loading example source..."
   const ready = useWasmReady()
-  const showWasm = ready && !!demo
-  const scrollFlag = scroll ? "&scroll=1" : ""
-  const teaser = (source ?? "").split("\n").slice(0, 3).join("\n")
+  const [previewRef, nearViewport] = useNearViewport<HTMLDivElement>()
+  usePreviewSlot(demo, scroll, !source, previewRef, ready && nearViewport)
+  const teaser = (displaySource ?? "").split("\n").slice(0, 3).join("\n")
   return (
     <div
       id={id}
@@ -68,6 +106,7 @@ export function Example({
       )}
     >
       <div
+        ref={previewRef}
         data-slot="preview"
         className={cn(
           "relative flex w-full justify-center p-10",
@@ -75,15 +114,7 @@ export function Example({
         )}
         style={{ height }}
       >
-        {showWasm ? (
-          <iframe
-            src={`/mygo/index.html?demo=${encodeURIComponent(demo!)}${scrollFlag}`}
-            title={demo}
-            className="absolute inset-0 h-full w-full border-0"
-          />
-        ) : (
-          preview
-        )}
+        {preview}
       </div>
       {source && (
         <div
@@ -92,7 +123,7 @@ export function Example({
           className="relative overflow-hidden [&_[data-rehype-pretty-code-figure]]:m-0! [&_[data-rehype-pretty-code-figure]]:rounded-t-none [&_[data-rehype-pretty-code-figure]]:border-t [&_[data-slot=copy-button]]:right-4 [&_pre]:max-h-72"
         >
           {codeVisible ? (
-            <CodeBlock code={source} lang="go" />
+            <CodeBlock code={displaySource ?? ""} lang="go" />
           ) : (
             <div className="relative">
               <CodeBlock code={teaser} lang="go" className="[&_[data-slot=copy-button]]:hidden [&_pre]:overflow-hidden" />

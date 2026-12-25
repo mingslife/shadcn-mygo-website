@@ -58,11 +58,12 @@ export function CalendarPage() {
     "github.com/mingslife/shadcn-mygo/components"
 )
 
-func view(c *ui.Context) {
-    date := time.Now()
-    month := time.Date(date.Year(), date.Month(), 1, 0, 0, 0, 0, time.Local)
-    components.Calendar(c, &date, components.CalendarProps{
-        Title: "Date", Bordered: true, Month: &month,
+func view() {
+    date := ui.NewSignal(time.Now())
+    now := date.Peek()
+    month := ui.NewSignal(time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.Local))
+    components.Calendar(date, components.CalendarProps{
+        Title: "Date", Bordered: true, Month: month,
     })
 }`}
       />
@@ -87,8 +88,8 @@ func view(c *ui.Context) {
       </p>
       <CodeBlock
         lang="diff"
-        code={`- components.Calendar(c, &date, components.CalendarProps{})
-+ components.Calendar(c, &date, components.CalendarProps{Locale: "fa"})`}
+        code={`- components.Calendar(date, components.CalendarProps{})
++ components.Calendar(date, components.CalendarProps{Locale: "fa"})`}
       />
       <Example
         id="hijri"
@@ -104,12 +105,12 @@ func view(c *ui.Context) {
       </p>
       <CodeBlock
         lang="go"
-        code={`func CalendarWithTimezone(c *ui.Context, date *time.Time) {
+        code={`func CalendarWithTimezone(date *ui.Signal[time.Time]) {
     loc, err := time.LoadLocation("Asia/Shanghai")
     if err == nil {
-        *date = date.In(loc)
+        date.Set(date.Peek().In(loc))
     }
-    components.Calendar(c, date, components.CalendarProps{Title: "Date"})
+    components.Calendar(date, components.CalendarProps{Title: "Date"})
 }`}
       />
       <p>
@@ -126,7 +127,7 @@ func view(c *ui.Context) {
       <DocHeading id="month-and-year-selector">Month and Year Selector</DocHeading>
       <p>
         Set <code>Caption: components.CalendarDropdown</code> to replace the month label with
-        month and year dropdowns; pass a <code>Dropdowns</code> state to hold their open flags.
+        month and year dropdowns; pass a <code>Dropdowns</code> state to hold their open signals.
       </p>
       <Example id="caption" demo="calendar/caption" source={captionSrc} height={400} scroll />
 
@@ -147,7 +148,7 @@ func view(c *ui.Context) {
       </p>
       <CodeBlock
         lang="go"
-        code={`components.Calendar(c, &date, components.CalendarProps{
+        code={`components.Calendar(date, components.CalendarProps{
     Bordered: true, CellSize: 48, // --cell-size: --spacing(12)
     DaySub: func(d time.Time) string {
         if d.Weekday() == time.Sunday || d.Weekday() == time.Saturday {
@@ -184,10 +185,10 @@ func view(c *ui.Context) {
       </p>
       <CodeBlock
         lang="go"
-        code={`direction.Provider(c, direction.RightToLeft, func() {
-    components.Calendar(c, &date, components.CalendarProps{
-        Bordered: true, Locale: "ar", Month: &month,
-        Caption: components.CalendarDropdown, Dropdowns: &drop,
+        code={`direction.Provider(direction.RightToLeft, func() {
+    components.Calendar(date, components.CalendarProps{
+        Bordered: true, Locale: "ar", Month: month,
+        Caption: components.CalendarDropdown, Dropdowns: drop,
     })
 })`}
       />
@@ -195,16 +196,16 @@ func view(c *ui.Context) {
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>Calendar</h3>
       <p>
-        The month grid choosing <code>*date</code> in <code>Single</code> mode, or the span behind{" "}
-        <code>RangeStart</code>/<code>RangeEnd</code> in <code>Range</code> mode. State lives
-        behind the caller&apos;s variables; <code>Month</code> holds the displayed month so the
+        The month grid choosing the <code>date</code> signal in <code>Single</code> mode, or the span behind{" "}
+        <code>RangeStart</code>/<code>RangeEnd</code> signals in <code>Range</code> mode. State lives
+        in the caller&apos;s <code>ui.Signal</code> values; <code>Month</code> holds the displayed month so the
         arrows and dropdowns can navigate.
       </p>
       <ApiTable
         rows={[
           ["Mode", "Single | Range", "Single"],
-          ["Month", "*time.Time", "nil (selected day's month, or today)"],
-          ["RangeStart / RangeEnd", "*time.Time", "nil"],
+          ["Month", "*ui.Signal[time.Time]", "nil (selected day's month, or today)"],
+          ["RangeStart / RangeEnd", "*ui.Signal[time.Time]", "nil"],
           ["NumberOfMonths", "int", "1"],
           ["Caption", "Label | Dropdown", "Label"],
           ["Dropdowns", "*DropdownState", "nil"],

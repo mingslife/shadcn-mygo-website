@@ -25,26 +25,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
 ]
 
-function NumberSlide({ n, className = "size-64 text-4xl" }: { n: number; className?: string }) {
-  return (
-    <div className="p-1">
-      <div className={`flex items-center justify-center rounded-xl border bg-card font-semibold ring-1 ring-foreground/10 ${className}`}>
-        {n}
-      </div>
-    </div>
-  )
-}
-
-function Arrow({ children, disabled = false }: { children: string; disabled?: boolean }) {
-  return (
-    <span
-      className={`flex size-8 shrink-0 items-center justify-center rounded-full border bg-background text-muted-foreground ${disabled ? "opacity-50" : ""}`}
-    >
-      {children}
-    </span>
-  )
-}
-
 export function CarouselPage() {
   return (
     <DocsPage
@@ -58,14 +38,7 @@ export function CarouselPage() {
         id="demo"
         demo="carousel/demo"
         source={demoSrc}
-        height={340}
-        preview={
-          <div className="flex items-center gap-3">
-            <Arrow disabled>‹</Arrow>
-            <NumberSlide n={1} />
-            <Arrow>›</Arrow>
-          </div>
-        }
+        height={432}
       />
 
       <DocHeading id="about">About</DocHeading>
@@ -86,12 +59,12 @@ export function CarouselPage() {
       />
       <CodeBlock
         lang="go"
-        code={`var index int
-p := components.CarouselProps{Index: &index, Width: 260, Height: 260}
-ui.Row(c).Center().Gap(12).Children(func() {
-    components.CarouselPrev(c, p, len(slides))
-    components.Carousel(c, p, slides) // []func(), one per slide
-    components.CarouselNext(c, p, len(slides))
+        code={`index := ui.NewSignal(0)
+p := components.CarouselProps{Index: index, Width: 260, Height: 260}
+ui.Row().Style(s.Align(s.Center), s.Justify(s.Center), s.Gap(12)).Children(func() {
+    components.CarouselPrev(p, len(slides))
+    components.Carousel(p, slides) // []func(), one per slide
+    components.CarouselNext(p, len(slides))
 })`}
       />
 
@@ -117,22 +90,12 @@ ui.Row(c).Center().Gap(12).Children(func() {
         id="sizes-example"
         demo="carousel/size"
         source={sizeSrc}
-        height={260}
-        preview={
-          <div className="flex items-center gap-3">
-            <Arrow disabled>‹</Arrow>
-            <div className="flex">
-              <NumberSlide n={1} className="size-40 text-3xl" />
-              <NumberSlide n={2} className="size-40 text-3xl" />
-            </div>
-            <Arrow>›</Arrow>
-          </div>
-        }
+        height={240}
       />
       <CodeBlock
         lang="go"
         code={`// Two slides per view, as basis-1/2.
-p := components.CarouselProps{Index: &index, Width: 336, Height: 172, Visible: 2}`}
+p := components.CarouselProps{Index: index, Width: 336, Height: 172, Visible: 2}`}
       />
 
       <DocHeading id="spacing">Spacing</DocHeading>
@@ -144,18 +107,7 @@ p := components.CarouselProps{Index: &index, Width: 336, Height: 172, Visible: 2
         id="spacing-example"
         demo="carousel/spacing"
         source={sizeSrc}
-        height={220}
-        preview={
-          <div className="flex items-center gap-3">
-            <Arrow disabled>‹</Arrow>
-            <div className="flex">
-              <NumberSlide n={1} className="size-28 text-2xl" />
-              <NumberSlide n={2} className="size-28 text-2xl" />
-              <NumberSlide n={3} className="size-28 text-2xl" />
-            </div>
-            <Arrow>›</Arrow>
-          </div>
-        }
+        height={248}
       />
 
       <DocHeading id="orientation">Orientation</DocHeading>
@@ -168,20 +120,10 @@ p := components.CarouselProps{Index: &index, Width: 336, Height: 172, Visible: 2
         demo="carousel/orientation"
         source={orientationSrc}
         height={420}
-        preview={
-          <div className="flex flex-col items-center gap-3">
-            <Arrow disabled>⌃</Arrow>
-            <div className="flex flex-col">
-              <NumberSlide n={1} className="h-32 w-64 text-3xl" />
-              <NumberSlide n={2} className="h-32 w-64 text-3xl" />
-            </div>
-            <Arrow>⌄</Arrow>
-          </div>
-        }
       />
       <CodeBlock
         lang="go"
-        code={`p := components.CarouselProps{Index: &index, Width: 260, Height: 270, Visible: 2, Vertical: true}`}
+        code={`p := components.CarouselProps{Index: index, Width: 260, Height: 270, Visible: 2, Vertical: true}`}
       />
 
       <DocHeading id="options">Options</DocHeading>
@@ -191,61 +133,44 @@ p := components.CarouselProps{Index: &index, Width: 336, Height: 172, Visible: 2
       </p>
       <CodeBlock
         lang="go"
-        code={`p := components.CarouselProps{Index: &index, Loop: true}`}
+        code={`p := components.CarouselProps{Index: index, Loop: true}`}
       />
 
       <DocHeading id="api">API</DocHeading>
       <p>
-        The caller&apos;s <code>Index</code> is the API state: read it for the selected
+        The caller&apos;s <code>Index</code> signal is the API state: read it with <code>.Get()</code> for the selected
         snap, as <code>api.selectedScrollSnap()</code>.
       </p>
       <Example
         id="api-example"
         demo="carousel/api"
         source={apiSrc}
-        height={380}
-        preview={
-          <div className="flex flex-col items-center gap-2">
-            <div className="flex items-center gap-3">
-              <Arrow disabled>‹</Arrow>
-              <NumberSlide n={1} />
-              <Arrow>›</Arrow>
-            </div>
-            <p className="py-2 text-sm text-muted-foreground">Slide 1 of 5</p>
-          </div>
-        }
+        height={460}
       />
 
       <DocHeading id="events">Events</DocHeading>
       <p>
-        The second result of <code>CarouselPrev</code> / <code>CarouselNext</code> reports
-        a step in this frame, as Embla&apos;s <code>select</code> event: react to it where
-        the arrows are built.
+        The arrows write to <code>Index</code>; react to a change with{" "}
+        <code>ui.Watch</code> or <code>ui.Dynamic</code>, as without Embla&apos;s{" "}
+        <code>select</code> event.
       </p>
       <CodeBlock
         lang="go"
-        code={`if _, stepped := components.CarouselNext(c, p, len(slides)); stepped {
+        code={`ui.Watch(func() int { return index.Get() }, func(next, prev int) {
     // Do something on select.
-}`}
+})`}
       />
 
       <DocHeading id="plugins">Plugins</DocHeading>
       <p>
         Drive the index from a timer to autoplay, as the Autoplay plugin: step every 2 s
-        with <code>c.After</code>, pausing while the pointer rests on the carousel.
+        with <code>ui.Current().After(d, fn)</code>, pausing while the pointer rests on the carousel.
       </p>
       <Example
         id="plugins-example"
         demo="carousel/plugin"
         source={pluginSrc}
-        height={340}
-        preview={
-          <div className="flex items-center gap-3">
-            <Arrow>‹</Arrow>
-            <NumberSlide n={1} />
-            <Arrow>›</Arrow>
-          </div>
-        }
+        height={432}
       />
 
       <DocHeading id="rtl">RTL</DocHeading>
@@ -258,14 +183,7 @@ p := components.CarouselProps{Index: &index, Width: 336, Height: 172, Visible: 2
         id="rtl-example"
         demo="carousel/rtl"
         source={rtlSrc}
-        height={340}
-        preview={
-          <div dir="rtl" className="flex items-center gap-3">
-            <Arrow disabled>›</Arrow>
-            <NumberSlide n={1} className="size-64 text-4xl" />
-            <Arrow>‹</Arrow>
-          </div>
-        }
+        height={432}
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
@@ -276,7 +194,7 @@ p := components.CarouselProps{Index: &index, Width: 336, Height: 172, Visible: 2
       </p>
       <ApiTable
         rows={[
-          ["Index", "*int", "—"],
+          ["Index", "*ui.Signal[int]", "—"],
           ["Width", "float32", "320"],
           ["Height", "float32", "180"],
           ["Visible", "int", "0 (1)"],

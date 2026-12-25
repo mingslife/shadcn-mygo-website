@@ -1,9 +1,7 @@
-import { ChevronDown, ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
 import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
-import { cn } from "@/lib/utils"
 import demoSrc from "@catalog/pagination/demos.go?raw"
 
 const toc: TocItem[] = [
@@ -17,64 +15,6 @@ const toc: TocItem[] = [
   ["api-reference", "API Reference"],
   ["changelog", "Changelog"],
 ]
-
-function PgLink({ children, active = false }: { children: React.ReactNode; active?: boolean }) {
-  return (
-    <a
-      href="#"
-      onClick={(e) => e.preventDefault()}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-medium transition-colors",
-        active ? "border border-input bg-background" : "hover:bg-muted"
-      )}
-    >
-      {children}
-    </a>
-  )
-}
-
-function PgPrevious({ children = "Previous", rtl = false }: { children?: React.ReactNode; rtl?: boolean }) {
-  return (
-    <a
-      href="#"
-      onClick={(e) => e.preventDefault()}
-      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg pl-1.5 pr-2.5 text-sm font-medium transition-colors hover:bg-muted"
-    >
-      <ChevronLeft className={cn("size-4", rtl && "rotate-180")} />
-      {children}
-    </a>
-  )
-}
-
-function PgNext({ children = "Next", rtl = false }: { children?: React.ReactNode; rtl?: boolean }) {
-  return (
-    <a
-      href="#"
-      onClick={(e) => e.preventDefault()}
-      className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg pl-2.5 pr-1.5 text-sm font-medium transition-colors hover:bg-muted"
-    >
-      {children}
-      <ChevronRight className={cn("size-4", rtl && "rotate-180")} />
-    </a>
-  )
-}
-
-function PgEllipsis() {
-  return (
-    <span aria-hidden className="flex size-8 shrink-0 items-center justify-center">
-      <MoreHorizontal className="size-4" />
-    </span>
-  )
-}
-
-function Pg({ children }: { children: React.ReactNode }) {
-  return (
-    <nav role="navigation" aria-label="pagination" className="mx-auto flex w-full justify-center">
-      <div className="flex items-center gap-0.5">{children}</div>
-    </nav>
-  )
-}
 
 export function PaginationPage() {
   return (
@@ -90,16 +30,6 @@ export function PaginationPage() {
         demo="pagination/demo"
         source={demoSrc}
         height={160}
-        preview={
-          <Pg>
-            <PgPrevious />
-            <PgLink>1</PgLink>
-            <PgLink active>2</PgLink>
-            <PgLink>3</PgLink>
-            <PgEllipsis />
-            <PgNext />
-          </Pg>
-        }
       />
 
       <DocHeading id="installation">Installation</DocHeading>
@@ -109,25 +39,25 @@ export function PaginationPage() {
       <CodeBlock lang="go" code={`import "github.com/mingslife/shadcn-mygo/components"`} />
       <CodeBlock
         lang="go"
-        code={`components.PaginationRoot(c, func() {
-    components.PaginationContent(c, func() {
-        components.PaginationItem(c, func() {
-            components.PaginationPrevious(c, "Previous")
+        code={`components.PaginationRoot(func() {
+    components.PaginationContent(func() {
+        components.PaginationItem(func() {
+            components.PaginationPrevious("Previous")
         })
-        components.PaginationItem(c, func() {
-            components.PaginationLink(c, "1", components.PaginationLinkProps{})
+        components.PaginationItem(func() {
+            components.PaginationLink("1", components.PaginationLinkProps{})
         })
-        components.PaginationItem(c, func() {
-            components.PaginationLink(c, "2", components.PaginationLinkProps{Active: true})
+        components.PaginationItem(func() {
+            components.PaginationLink("2", components.PaginationLinkProps{Active: true})
         })
-        components.PaginationItem(c, func() {
-            components.PaginationLink(c, "3", components.PaginationLinkProps{})
+        components.PaginationItem(func() {
+            components.PaginationLink("3", components.PaginationLinkProps{})
         })
-        components.PaginationItem(c, func() {
-            components.PaginationEllipsis(c)
+        components.PaginationItem(func() {
+            components.PaginationEllipsis()
         })
-        components.PaginationItem(c, func() {
-            components.PaginationNext(c, "Next")
+        components.PaginationItem(func() {
+            components.PaginationNext("Next")
         })
     })
 })`}
@@ -158,15 +88,6 @@ export function PaginationPage() {
         demo="pagination/simple"
         source={demoSrc}
         height={160}
-        preview={
-          <Pg>
-            <PgLink>1</PgLink>
-            <PgLink active>2</PgLink>
-            <PgLink>3</PgLink>
-            <PgLink>4</PgLink>
-            <PgLink>5</PgLink>
-          </Pg>
-        }
       />
 
       <DocHeading id="icons-only">Icons Only</DocHeading>
@@ -181,31 +102,15 @@ export function PaginationPage() {
         height={320}
         // The rows-per-page popup may need to scroll: keep the wheel in the demo.
         scroll
-        preview={
-          <div className="flex w-full items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-medium">Rows per page</span>
-              <span className="flex h-8 w-20 items-center justify-between rounded-lg border border-input px-2.5 text-sm">
-                25
-                <ChevronDown className="size-4 text-muted-foreground" />
-              </span>
-            </div>
-            <Pg>
-              <PgPrevious />
-              <PgNext />
-            </Pg>
-          </div>
-        }
       />
 
       <DocHeading id="link-component">Link component</DocHeading>
       <p>
-        Set <code>Href</code> on a link to open a url from your routing library, as the <code>render</code> prop on{" "}
-        <code>PaginationLink</code>.
+        Set <code>Href</code> on a link to open a URL. Integrating a client-side router requires application-specific handling.
       </p>
       <CodeBlock
         lang="go"
-        code={`components.PaginationLink(c, "1", components.PaginationLinkProps{
+        code={`components.PaginationLink("1", components.PaginationLinkProps{
     Href: "/invoices?page=1",
 })`}
       />
@@ -219,30 +124,18 @@ export function PaginationPage() {
         id="rtl-example"
         demo="pagination/rtl"
         source={demoSrc}
-        height={160}
-        preview={
-          <div dir="rtl">
-            <Pg>
-              <PgPrevious rtl>السابق</PgPrevious>
-              <PgLink>١</PgLink>
-              <PgLink active>٢</PgLink>
-              <PgLink>٣</PgLink>
-              <PgEllipsis />
-              <PgNext rtl>التالي</PgNext>
-            </Pg>
-          </div>
-        }
+        height={288}
+
       />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
       <h3>PaginationRoot / PaginationContent / PaginationItem</h3>
       <p>
-        <code>PaginationRoot(c, content func())</code> draws the centered navigation bar, <code>PaginationContent(c,
-        content func())</code> the row of items, and <code>PaginationItem(c, content func())</code> wraps one entry.
+        <code>PaginationRoot(content func())</code> draws the centered navigation bar, <code>PaginationContent(content func())</code> the row of items, and <code>PaginationItem(content func())</code> wraps one entry.
       </p>
       <h3>PaginationLink</h3>
       <p>
-        <code>PaginationLink(c, label string, PaginationLinkProps) ui.Element</code> draws one page link: a ghost icon
+        <code>PaginationLink(label string, PaginationLinkProps) ui.Element</code> draws one page link: a ghost icon
         button, outlined and marked current when <code>Active</code>.
       </p>
       <ApiTable
@@ -254,21 +147,21 @@ export function PaginationPage() {
       />
       <h3>PaginationPrevious / PaginationNext</h3>
       <p>
-        <code>PaginationPrevious(c, text string)</code> and <code>PaginationNext(c, text string)</code> draw the step
+        <code>PaginationPrevious(text string)</code> and <code>PaginationNext(text string)</code> draw the step
         controls with their chevrons. An empty text uses "Previous" and "Next"; the chevrons mirror in RTL.
       </p>
       <h3>PaginationEllipsis</h3>
       <p>
-        <code>PaginationEllipsis(c)</code> draws the dots between page links, hidden from assistive technology.
+        <code>PaginationEllipsis()</code> draws the dots between page links, hidden from assistive technology.
       </p>
       <h3>Pagination</h3>
       <p>
-        <code>Pagination(c, page *int, count int, PaginationProps)</code> composes the controls from a 1-based page
-        flag and page count, writing the page clicked back into <code>page</code>.
+        <code>Pagination(page *ui.Signal[int], count int, PaginationProps)</code> composes the controls from a 1-based page
+        signal and page count, writing the page clicked back into <code>page</code>.
       </p>
       <ApiTable
         rows={[
-          ["page", "*int", "—"],
+          ["page", "*ui.Signal[int]", "—"],
           ["count", "int", "—"],
           ["Siblings", "int", "1"],
         ]}
@@ -283,8 +176,8 @@ export function PaginationPage() {
       </p>
       <CodeBlock
         lang="go"
-        code={`components.PaginationPrevious(c, "السابق")
-components.PaginationNext(c, "التالي")`}
+        code={`components.PaginationPrevious("السابق")
+components.PaginationNext("التالي")`}
       />
     </DocsPage>
   )

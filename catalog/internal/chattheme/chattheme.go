@@ -19,9 +19,12 @@ var (
 	a03 []byte
 	//go:embed avatars/10.png
 	a10 []byte
+	//go:embed avatars/shadcn.jpg
+	shadcnJPG []byte
 )
 
 var portraits = map[string]ui.ImageSource{}
+var shadcnPortrait ui.ImageSource
 
 func photo(data []byte) ui.ImageSource {
 	bmp, err := ui.DecodeBitmap(data)
@@ -29,6 +32,14 @@ func photo(data []byte) ui.ImageSource {
 		panic(err)
 	}
 	return bmp
+}
+
+// ShadcnPortrait returns the official documentation avatar.
+func ShadcnPortrait() ui.ImageSource {
+	if shadcnPortrait == nil {
+		shadcnPortrait = photo(shadcnJPG)
+	}
+	return shadcnPortrait
 }
 
 // Portrait returns the docs' avatar by number, as /avatars/NN.png:
@@ -54,7 +65,8 @@ func Portrait(id string) ui.ImageSource {
 }
 
 // Tokens recolors the neutral tokens with the docs' theme-blue primary.
-func Tokens(c *ui.Context) theme.Tokens {
+func Tokens() theme.Tokens {
+	c := ui.Current()
 	t := theme.Light()
 	if c.Theme().Dark {
 		t = theme.Dark()
@@ -72,6 +84,6 @@ func Tokens(c *ui.Context) theme.Tokens {
 }
 
 // With builds content under the blue tokens.
-func With(c *ui.Context, content func()) ui.Element {
-	return theme.WithTokens(c, Tokens(c), content)
+func With(content func()) ui.Element {
+	return theme.WithTokens(Tokens(), content)
 }

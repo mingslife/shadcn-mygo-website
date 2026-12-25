@@ -11,6 +11,6 @@ var (
 )
 
 // Demo presents the completed example conversation, with replay.
-func Demo(c *ui.Context) {
-	conversation(c, "demo")
+func Demo() {
+	conversation("demo")
 }

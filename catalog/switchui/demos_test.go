@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -18,14 +19,14 @@ func tester(t *testing.T, name string, width, height int) *ui.Tester {
 	if !ok {
 		t.Fatalf("switch/%s not registered", name)
 	}
-	return ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		container := ui.Column(c).Fill()
+	return ui.NewTester(func() {
+		theme.Apply()
+		container := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill))
 		if name != "rtl" {
-			container.Center().Padding(20)
+			container.Style(s.Align(s.Center), s.Justify(s.Center)).Style(s.Padding(20))
 		}
-		container.Children(func() { view(c) })
-	}, width, height)
+		container.Children(func() { view() })
+	}, float32(width), float32(height))
 }
 
 func switchInfo(t *testing.T, tt *ui.Tester, name string) ui.AccessInfo {
@@ -47,7 +48,7 @@ func clickText(t *testing.T, tt *ui.Tester, text string) {
 
 func clickSwitch(tt *ui.Tester, info ui.AccessInfo) {
 	b := info.Bounds
-	tt.ClickAt(b.X+b.W/2, b.Y+b.H/2)
+	tt.ClickAt(ui.Point{X: b.X + b.W/2, Y: b.Y + b.H/2})
 	tt.Advance(200 * time.Millisecond)
 }
 
@@ -55,7 +56,7 @@ func clickSwitch(tt *ui.Tester, info ui.AccessInfo) {
 // switch first. Click just inside the separate label to exercise the binding.
 func clickTrailingLabel(tt *ui.Tester, info ui.AccessInfo) {
 	b := info.Bounds
-	tt.ClickAt(b.X+b.W+10, b.Y+b.H/2)
+	tt.ClickAt(ui.Point{X: b.X + b.W + 10, Y: b.Y + b.H/2})
 	tt.Advance(200 * time.Millisecond)
 }
 
@@ -90,12 +91,12 @@ func TestExamplesFitAndAreCentered(t *testing.T) {
 				}
 				if example.name == "demo" || example.name == "disabled" {
 					control := switchInfo(t, tt, example.text[0]).Bounds
-					labelTester := ui.NewTester(func(c *ui.Context) {
-						theme.Apply(c)
-						ui.Row(c).Children(func() {
-							ui.Text(c, example.text[0]).FontSize(14).FontWeight(500)
+					labelTester := ui.NewTester(func() {
+						theme.Apply()
+						ui.Row().Children(func() {
+							ui.Text(example.text[0]).Style(s.FontSize(14), s.FontWeight(500))
 						})
-					}, width, 100)
+					}, float32(width), float32(100))
 					label, _ := labelTester.Find(example.text[0])
 					center := control.X + (control.W+8+label.W)/2
 					if math.Abs(float64(center-float32(width)/2)) > 1 {
@@ -191,7 +192,7 @@ func TestChoiceCardActivation(t *testing.T) {
 	}
 	// Click card padding, outside its title, description and switch.
 	share = switchInfo(t, tt, shareLabel)
-	tt.ClickAt((638-384)/2+4, share.Bounds.Y+share.Bounds.H/2)
+	tt.ClickAt(ui.Point{X: (638-384)/2 + 4, Y: share.Bounds.Y + share.Bounds.H/2})
 	tt.Advance(200 * time.Millisecond)
 	if !switchInfo(t, tt, shareLabel).Checked || switchInfo(t, tt, notifyLabel).Checked {
 		t.Fatal("card padding did not toggle only its switch")
@@ -206,13 +207,13 @@ func TestChoiceCardActivation(t *testing.T) {
 }
 
 func TestSeparateDemoInstancesHaveIndependentState(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Gap(24).Children(func() {
-			Demo(c)
-			Demo(c)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Gap(24)).Children(func() {
+			Demo()
+			Demo()
 		})
-	}, 320, 300)
+	}, float32(320), float32(300))
 	switches := func() []ui.AccessInfo {
 		var found []ui.AccessInfo
 		for _, info := range tt.AccessAll() {

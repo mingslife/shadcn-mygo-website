@@ -1,12 +1,15 @@
 package navigationmenu
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
+	"github.com/mingslife/shadcn-mygo/viewport"
 )
 
 var (
-	gettingStarted, componentMenu, withIcon bool
+	gettingStarted, componentMenu, withIcon = ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)
+	viewportWidth                           = viewport.Width
 )
 
 var (
@@ -28,17 +31,18 @@ var componentLinks = []demoLink{
 	{"Tooltip", "A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.", "/docs/primitives/tooltip"},
 }
 
-func link(c *ui.Context, icon *ui.SVG, item demoLink, open *bool) {
-	if _, clicked := components.NavigationMenuLink(c, icon, item.title, item.description); clicked {
-		*open = false
+func link(icon *ui.SVG, item demoLink, open *ui.Signal[bool]) {
+	el := components.NavigationMenuLink(icon, item.title, item.description)
+	el.OnClick(func() {
+		open.Set(false)
 		if item.href != "#" {
-			c.OpenURL("https://ui.shadcn.com" + item.href)
+			ui.Current().OpenURL("https://ui.shadcn.com" + item.href)
 		}
-	}
+	})
 }
 
-func Demo(c *ui.Context) {
-	menu(c,
+func Demo() {
+	menu(
 		[4]string{"Getting started", "Components", "With Icon", "Docs"},
 		[]demoLink{
 			{"Introduction", "Re-usable components built with Tailwind CSS.", "/docs"},
@@ -46,42 +50,59 @@ func Demo(c *ui.Context) {
 			{"Typography", "Styles for headings, paragraphs, lists...etc", "/docs/primitives/typography"},
 		},
 		componentLinks, [3]string{"Backlog", "To Do", "Done"},
-		&gettingStarted, &componentMenu, &withIcon)
+		gettingStarted, componentMenu, withIcon)
 }
 
-func menu(c *ui.Context, labels [4]string, starting, entries []demoLink, icons [3]string, startOpen, componentsOpen, iconsOpen *bool) {
-	if _, chosen := components.NavigationMenu(c, []components.NavigationMenuItem{
-		{Label: labels[0], Open: startOpen, Panel: func() {
-			ui.Column(c).Width(384).Children(func() {
-				for _, item := range starting {
-					link(c, nil, item, startOpen)
-				}
-			})
-		}},
-		{Label: labels[1], Open: componentsOpen, Panel: func() {
-			ui.Column(c).Width(500).Gap(8).Children(func() {
-				for i := 0; i < len(entries); i += 2 {
-					i := i
-					ui.Row(c).Gap(8).AlignItems(ui.Start).Children(func() {
-						for _, item := range entries[i : i+2] {
-							item := item
-							ui.Column(c).Width(246).Children(func() {
-								link(c, nil, item, componentsOpen)
-							})
-						}
-					})
-				}
-			})
-		}},
-		{Label: labels[2], Open: iconsOpen, Panel: func() {
-			ui.Column(c).Width(200).Children(func() {
-				link(c, alert, demoLink{title: icons[0], href: "#"}, iconsOpen)
-				link(c, dashed, demoLink{title: icons[1], href: "#"}, iconsOpen)
-				link(c, check, demoLink{title: icons[2], href: "#"}, iconsOpen)
-			})
-		}},
-		{Label: labels[3]},
-	}); chosen >= 0 {
-		c.OpenURL("https://ui.shadcn.com/docs")
-	}
+func menu(labels [4]string, starting, entries []demoLink, icons [3]string, startOpen, componentsOpen, iconsOpen *ui.Signal[bool]) {
+	readViewportWidth := viewportWidth()
+	ui.Dynamic(func() {
+		width := readViewportWidth()
+		canvasWidth := ui.Current().Size().Get().Width
+		startWidth := min(float32(384), max(float32(0), canvasWidth-16))
+		componentWidth := float32(500)
+		if width >= 1024 {
+			componentWidth = 600
+		}
+		componentWidth = min(componentWidth, max(float32(0), canvasWidth-8))
+		if width < 768 && componentsOpen.Peek() {
+			componentsOpen.Set(false)
+		}
+		items := []components.NavigationMenuItem{
+			{Label: labels[0], Open: startOpen, Panel: func() {
+				ui.Column().Style(s.Width(startWidth)).Children(func() {
+					for _, item := range starting {
+						link(nil, item, startOpen)
+					}
+				})
+			}},
+		}
+		if width >= 768 {
+			items = append(items, components.NavigationMenuItem{Label: labels[1], Open: componentsOpen, Panel: func() {
+				ui.Column().Style(s.Width(componentWidth), s.Gap(8)).Children(func() {
+					for i := 0; i < len(entries); i += 2 {
+						i := i
+						ui.Row().Style(s.Gap(8), s.Align(s.Start)).Children(func() {
+							for _, item := range entries[i : i+2] {
+								item := item
+								ui.Column().Style(s.Width((componentWidth - 8) / 2)).Children(func() {
+									link(nil, item, componentsOpen)
+								})
+							}
+						})
+					}
+				})
+			}})
+		}
+		items = append(items,
+			components.NavigationMenuItem{Label: labels[2], Open: iconsOpen, Panel: func() {
+				ui.Column().Style(s.Width(200)).Children(func() {
+					link(alert, demoLink{title: icons[0], href: "#"}, iconsOpen)
+					link(dashed, demoLink{title: icons[1], href: "#"}, iconsOpen)
+					link(check, demoLink{title: icons[2], href: "#"}, iconsOpen)
+				})
+			}},
+			components.NavigationMenuItem{Label: labels[3], OnClick: func() { ui.Current().OpenURL("https://ui.shadcn.com/docs") }},
+		)
+		components.NavigationMenu(items)
+	})
 }

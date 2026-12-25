@@ -2,7 +2,6 @@ import { CodeBlock } from "@/components/code-block"
 import { ApiTable } from "@/components/component-page"
 import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 import { Example } from "@/components/example"
-import { Button } from "@/components/ui/button"
 import demoSrc from "@catalog/popover/demos.go?raw"
 
 const toc: TocItem[] = [
@@ -25,7 +24,7 @@ export function PopoverPage() {
       prev={{ title: "Pagination", to: "/docs/components/pagination" }}
       next={{ title: "Progress", to: "/docs/components/progress" }}
     >
-      <Example id="demo" demo="popover/demo" source={demoSrc} height={560} scroll preview={<Button variant="outline">Open popover</Button>} />
+      <Example id="demo" demo="popover/demo" source={demoSrc} height={560} scroll />
 
       <DocHeading id="installation">Installation</DocHeading>
       <CodeBlock lang="bash" code="go get github.com/mingslife/shadcn-mygo" />
@@ -36,13 +35,12 @@ export function PopoverPage() {
     "github.com/mingslife/shadcn-mygo/components"
 )
 
-// Keep this state across frames.
-var open bool
+open := ui.NewSignal(false)
 
-trigger := components.Button(c, "Open Popover", components.ButtonProps{Variant: components.ButtonOutline})
-components.Popover(c, trigger, &open, components.PopoverProps{Width: 256}, func() {
-    ui.Text(c, "Dimensions")
-    ui.Text(c, "Set the dimensions for the layer.")
+trigger := components.Button("Open Popover", components.ButtonProps{Variant: components.ButtonOutline})
+components.Popover(trigger, open, components.PopoverProps{Width: 256}, func() {
+    ui.Text("Dimensions")
+    ui.Text("Set the dimensions for the layer.")
 })`} />
 
       <DocHeading id="composition">Composition</DocHeading>
@@ -53,22 +51,22 @@ components.Popover(c, trigger, &open, components.PopoverProps{Width: 256}, func(
 
       <DocHeading id="basic">Basic</DocHeading>
       <p>A simple popover with a header, title, and description.</p>
-      <Example id="basic-example" demo="popover/basic" source={demoSrc} height={320} scroll preview={<Button variant="outline">Open Popover</Button>} />
+      <Example id="basic-example" demo="popover/basic" source={demoSrc} height={320} scroll />
 
       <DocHeading id="align">Align</DocHeading>
       <p>Use <code>Align</code> to control the panel's alignment with its trigger.</p>
-      <Example id="align-example" demo="popover/alignments" source={demoSrc} height={320} scroll preview={<div className="flex gap-6">{["Start", "Center", "End"].map((item) => <Button key={item} variant="outline" size="sm">{item}</Button>)}</div>} />
+      <Example id="align-example" demo="popover/alignments" source={demoSrc} height={320} scroll />
 
       <DocHeading id="with-form">With Form</DocHeading>
       <p>A popover with form fields inside.</p>
-      <Example id="with-form-example" demo="popover/form" source={demoSrc} height={360} scroll preview={<Button variant="outline">Open Popover</Button>} />
+      <Example id="with-form-example" demo="popover/form" source={demoSrc} height={360} scroll />
 
       <DocHeading id="rtl">RTL</DocHeading>
       <p>Use <code>DirectionProvider</code> to support right-to-left layouts.</p>
-      <Example id="rtl-example" demo="popover/rtl" source={demoSrc} height={360} scroll preview={<div dir="rtl" className="flex flex-wrap justify-center gap-2">{["يسار", "أعلى", "أسفل", "يمين", "بداية السطر", "نهاية السطر"].map((item) => <Button key={item} variant="outline">{item}</Button>)}</div>} />
+      <Example id="rtl-example" demo="popover/rtl" source={demoSrc} height={360} scroll />
 
       <DocHeading id="api-reference">API Reference</DocHeading>
-      <p>Clicking the trigger toggles <code>open</code>; clicking outside or pressing Escape closes it.</p>
+      <p>Clicking the trigger toggles the <code>open</code> signal; clicking outside or pressing Escape closes it.</p>
       <p>Use <code>popover.Header</code>, <code>popover.Title</code>, and <code>popover.Description</code> to compose a header.</p>
       <ApiTable rows={[
         ["Width", "float32", "0 (fits content)"],

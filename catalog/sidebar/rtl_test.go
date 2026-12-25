@@ -15,14 +15,12 @@ func TestRTLLanguagesAndLayout(t *testing.T) {
 	if !ok {
 		t.Fatal("sidebar/rtl is not registered")
 	}
-	// 638x560 is the documentation preview; 720x300 is the catalog's
-	// default desktop window size.
-	for _, size := range [][2]int{{638, 560}, {720, 300}, {320, 560}} {
+	for _, size := range [][2]int{{800, 560}, {800, 300}} {
 		t.Run(fmt.Sprint(size), func(t *testing.T) {
-			tt := ui.NewTester(func(c *ui.Context) {
-				theme.Apply(c)
-				view(c)
-			}, size[0], size[1])
+			tt := ui.NewTester(func() {
+				theme.Apply()
+				view()
+			}, float32(size[0]), float32(size[1]))
 			for i, index := range []int{1, 0, 2, 1} {
 				if i > 0 {
 					click(t, tt, rtlLanguages[[]int{1, 0, 2, 1}[i-1]])
@@ -53,10 +51,10 @@ func TestRTLLanguagesAndLayout(t *testing.T) {
 
 func TestRTLInteractions(t *testing.T) {
 	view, _ := registry.Get("sidebar/rtl")
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		view(c)
-	}, 638, 560)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		view()
+	}, float32(800), float32(560))
 	click(t, tt, "ملعب")
 	if tt.HasText("السجل") {
 		t.Fatal("Playground did not close")
@@ -79,7 +77,7 @@ func TestRTLInteractions(t *testing.T) {
 		t.Fatal("missing project action")
 	}
 	b := action.Bounds
-	tt.ClickAt(b.X+b.W/2, b.Y+b.H/2)
+	tt.ClickAt(ui.Point{X: b.X + b.W/2, Y: b.Y + b.H/2})
 	tt.Advance(200 * time.Millisecond)
 	menu, ok := tt.AccessByRole(ui.RoleMenu, "")
 	if !ok || menu.Bounds.X >= b.X {
@@ -96,10 +94,10 @@ func TestRTLInteractions(t *testing.T) {
 func TestCollapsedIconAlignment(t *testing.T) {
 	for _, language := range []int{1, 0, 2} {
 		t.Run(rtlLanguages[language], func(t *testing.T) {
-			tt := ui.NewTester(func(c *ui.Context) {
-				theme.Apply(c)
-				RTL(c)
-			}, 638, 560)
+			tt := ui.NewTester(func() {
+				theme.Apply()
+				RTL()
+			}, float32(800), float32(560))
 			if language != 1 {
 				click(t, tt, rtlLanguages[1])
 				click(t, tt, rtlLanguages[language])
@@ -117,11 +115,11 @@ func TestCollapsedIconAlignment(t *testing.T) {
 			if delta < -1 || delta > 1 {
 				t.Fatalf("brand and navigation are not centered on the same axis: brand=%+v item=%+v delta=%v", brand.Bounds, item.Bounds, delta)
 			}
-			avatar, ok := tt.Find("CN")
+			avatar, ok := tt.AccessByRole(ui.RoleButton, "Open account menu")
 			if !ok {
 				t.Fatal("account avatar not found")
 			}
-			delta = avatar.X + avatar.W/2 - item.Bounds.X - item.Bounds.W/2
+			delta = avatar.Bounds.X + avatar.Bounds.W/2 - item.Bounds.X - item.Bounds.W/2
 			if delta < -1 || delta > 1 {
 				t.Fatalf("avatar and navigation are not centered on the same axis: avatar=%+v item=%+v delta=%v", avatar, item.Bounds, delta)
 			}
@@ -131,10 +129,10 @@ func TestCollapsedIconAlignment(t *testing.T) {
 
 func TestRTLSwitchWhileCollapsedAndLTRMenu(t *testing.T) {
 	view, _ := registry.Get("sidebar/rtl")
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		view(c)
-	}, 638, 560)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		view()
+	}, float32(800), float32(560))
 	click(t, tt, "Toggle sidebar")
 	click(t, tt, rtlLanguages[1])
 	click(t, tt, rtlLanguages[0])
@@ -150,7 +148,7 @@ func TestRTLSwitchWhileCollapsedAndLTRMenu(t *testing.T) {
 		t.Fatal("missing LTR project action")
 	}
 	b := action.Bounds
-	tt.ClickAt(b.X+b.W/2, b.Y+b.H/2)
+	tt.ClickAt(ui.Point{X: b.X + b.W/2, Y: b.Y + b.H/2})
 	tt.Advance(200 * time.Millisecond)
 	menu, ok := tt.AccessByRole(ui.RoleMenu, "")
 	if !ok || menu.Bounds.X < b.X+b.W-1 {
@@ -166,14 +164,118 @@ func TestRTLSwitchWhileCollapsedAndLTRMenu(t *testing.T) {
 
 func TestRTLAccountMenuInShortWindow(t *testing.T) {
 	view, _ := registry.Get("sidebar/rtl")
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		view(c)
-	}, 720, 300)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		view()
+	}, float32(800), float32(300))
 	click(t, tt, "shadcn")
 	logout, ok := tt.Find("تسجيل الخروج")
 	if !ok || logout.Y < 0 || logout.Y+logout.H > 300 {
 		t.Fatalf("logout is not visible in the short window: %+v", logout)
 	}
 	click(t, tt, "تسجيل الخروج")
+}
+
+func TestRTLMobileDrawer(t *testing.T) {
+	for _, index := range []int{0, 1, 2} {
+		t.Run(rtlLanguages[index], func(t *testing.T) {
+			tt := ui.NewTester(func() {
+				theme.Apply()
+				RTL()
+			}, float32(400), float32(560))
+			if index != 1 {
+				click(t, tt, rtlLanguages[1])
+				click(t, tt, rtlLanguages[index])
+			}
+			if tt.HasText(rtlCopy[index].teamName) {
+				t.Fatal("drawer should initially be closed")
+			}
+			click(t, tt, "Toggle sidebar")
+			panel, ok := tt.AccessByRole(ui.RoleDialog, "Sidebar")
+			if !ok || panel.Bounds.W != 288 {
+				t.Fatalf("missing 288 DIP drawer: %+v", panel)
+			}
+			wantX := float32(112)
+			if index == 0 {
+				wantX = 0
+			}
+			if panel.Bounds.X != wantX || !tt.HasText(rtlCopy[index].history) {
+				t.Fatalf("wrong drawer side or content: %+v, %q", panel.Bounds, tt.Texts())
+			}
+			tt.Key(0, ui.KeyEscape)
+			tt.Advance(300 * time.Millisecond)
+			if tt.HasText(rtlCopy[index].teamName) {
+				t.Fatal("Escape did not close the drawer")
+			}
+			tt.Key(ui.Cmd, ui.KeyB)
+			tt.Advance(300 * time.Millisecond)
+			if !tt.HasText(rtlCopy[index].teamName) {
+				t.Fatal("shortcut did not reopen the drawer")
+			}
+			action, ok := tt.AccessByRole(ui.RoleButton, rtlCopy[index].more+" "+rtlCopy[index].design)
+			if !ok {
+				t.Fatal("mobile project menu action missing")
+			}
+			tt.ClickAt(ui.Point{X: action.Bounds.X + action.Bounds.W/2, Y: action.Bounds.Y + action.Bounds.H/2})
+			tt.Advance(200 * time.Millisecond)
+			if !tt.HasText(rtlCopy[index].share) {
+				t.Fatal("mobile project menu did not open")
+			}
+			click(t, tt, rtlCopy[index].share)
+		})
+	}
+}
+
+func TestRTLMobileEscapeAfterMenu(t *testing.T) {
+	copy := rtlCopy[1]
+	for _, project := range []string{copy.design, copy.sales, copy.travel} {
+		for _, item := range []string{copy.view, copy.share, copy.delete} {
+			t.Run(project+"/"+item, func(t *testing.T) {
+				tt := ui.NewTester(func() {
+					theme.Apply()
+					RTL()
+				}, 400, 560)
+				click(t, tt, "Toggle sidebar")
+				action, ok := tt.AccessByRole(ui.RoleButton, copy.more+" "+project)
+				if !ok {
+					t.Fatal("mobile project menu action missing")
+				}
+				tt.ClickAt(ui.Point{X: action.Bounds.X + action.Bounds.W/2, Y: action.Bounds.Y + action.Bounds.H/2})
+				tt.Advance(200 * time.Millisecond)
+				click(t, tt, item)
+				if tt.HasText(item) {
+					t.Fatal("project menu remained open after selection")
+				}
+				tt.Key(0, ui.KeyEscape)
+				tt.Advance(300 * time.Millisecond)
+				if tt.HasText(copy.teamName) {
+					t.Fatal("Escape did not close the drawer after selecting a menu item")
+				}
+			})
+		}
+	}
+}
+
+func TestRTLMobileEscapeClosesNestedMenuFirst(t *testing.T) {
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		RTL()
+	}, 400, 560)
+	click(t, tt, "Toggle sidebar")
+	action, ok := tt.AccessByRole(ui.RoleButton, rtlCopy[1].more+" "+rtlCopy[1].design)
+	if !ok {
+		t.Fatal("mobile project menu action missing")
+	}
+	tt.ClickAt(ui.Point{X: action.Bounds.X + action.Bounds.W/2, Y: action.Bounds.Y + action.Bounds.H/2})
+	tt.Advance(200 * time.Millisecond)
+	tt.Key(0, ui.KeyEscape)
+	tt.Advance(300 * time.Millisecond)
+	if tt.HasText(rtlCopy[1].share) || !tt.HasText(rtlCopy[1].teamName) {
+		t.Fatal("first Escape should close the menu but keep the drawer open")
+	}
+	tt.Key(0, ui.KeyEscape)
+	tt.Advance(300 * time.Millisecond)
+	if tt.HasText(rtlCopy[1].teamName) {
+		t.Fatal("second Escape should close the drawer")
+	}
 }

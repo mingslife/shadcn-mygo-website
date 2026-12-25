@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo-website/catalog/registry"
 	"github.com/mingslife/shadcn-mygo/components"
@@ -21,10 +22,10 @@ func TestRegisteredExamples(t *testing.T) {
 			if !ok {
 				t.Fatal("example is not registered")
 			}
-			tt := ui.NewTester(func(c *ui.Context) {
-				theme.Apply(c)
-				ui.Column(c).Fill().Center().Padding(20).Children(func() { view(c) })
-			}, 600, 700)
+			tt := ui.NewTester(func() {
+				theme.Apply()
+				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { view() })
+			}, float32(600), float32(700))
 			if len(tt.Texts()) == 0 {
 				t.Fatal("example rendered no text")
 			}
@@ -36,7 +37,7 @@ func TestCardsAreCentered(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
 		title string
-		view  func(*ui.Context)
+		view  func()
 	}{
 		{"anchoring", "Anchoring Turns", Anchoring},
 		{"group-chat", "Group Chat", GroupChat},
@@ -45,10 +46,10 @@ func TestCardsAreCentered(t *testing.T) {
 	} {
 		for _, width := range []float32{400, 600} {
 			t.Run(tc.name+strconv.Itoa(int(width)), func(t *testing.T) {
-				tt := ui.NewTester(func(c *ui.Context) {
-					theme.Apply(c)
-					ui.Column(c).Fill().Center().Padding(20).Children(func() { tc.view(c) })
-				}, int(width), 700)
+				tt := ui.NewTester(func() {
+					theme.Apply()
+					ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { tc.view() })
+				}, float32(int(width)), float32(700))
 				title, ok := tt.Find(tc.title)
 				if !ok {
 					t.Fatalf("%s title not found", tc.title)
@@ -64,22 +65,22 @@ func TestCardsAreCentered(t *testing.T) {
 }
 
 func TestCenteredOutlineTriggerRemainsUsable(t *testing.T) {
-	saved := visOutline
-	visOutline = false
-	defer func() { visOutline = saved }()
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { Visibility(c) })
-	}, 600, 700)
+	saved := visOutline.Peek()
+	visOutline.Set(false)
+	defer func() { visOutline.Set(saved) }()
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { Visibility() })
+	}, float32(600), float32(700))
 	title, ok := tt.Find("Transcript Outline")
 	if !ok {
 		t.Fatal("outline card title not found")
 	}
 	// The trigger is 12px to the right of the centered 384px card.
-	tt.Move((600-384)/2+384+12+18, title.Y-20+280)
+	tt.MoveTo(ui.Point{X: (600-384)/2 + 384 + 12 + 18, Y: title.Y - 20 + 280})
 	tt.Frame()
 	tt.Advance(200 * time.Millisecond)
-	if !visOutline {
+	if !visOutline.Get() {
 		t.Fatal("outline trigger did not open on hover")
 	}
 }
@@ -90,7 +91,7 @@ func TestChatInitializationAndReset(t *testing.T) {
 		t.Fatalf("initial transcript: %#v, next %d", st.turns, st.next)
 	}
 	oldFeed := st.feed
-	st.preset = "Slide Side"
+	st.preset.Set("Slide Side")
 	st.send(time.Now())
 	if !st.waiting || st.next != 4 || st.turns[2].entrance != "Slide Side" || st.canSend() {
 		t.Fatalf("send did not begin a scripted turn: %#v", st)
@@ -111,19 +112,99 @@ func TestDemoSendShowsScriptedPrompt(t *testing.T) {
 	saved := demoChat
 	demoChat = newChat(scrollScript, 0)
 	defer func() { demoChat = saved }()
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { Demo(c) })
-	}, 600, 700)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { Demo() })
+	}, float32(600), float32(700))
 	send, ok := tt.AccessByRole(ui.RoleButton, "Send")
 	if !ok {
 		t.Fatal("send button not found")
 	}
 	r := send.Bounds
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Advance(50 * time.Millisecond)
 	if len(demoChat.turns) != 1 || demoChat.turns[0].text != scrollScript[0].text || !demoChat.busy() {
 		t.Fatalf("send did not submit the first prompt: %#v", demoChat)
+	}
+}
+
+func TestSendButtonRetainsBlueAcrossStates(t *testing.T) {
+	saved := demoChat
+	demoChat = newChat([]scriptMsg{{true, "Question"}, {false, "Answer"}, {true, "Next"}, {false, "Done"}}, 0)
+	defer func() {
+		components.MessageScrollerRelease(demoChat.feed)
+		demoChat = saved
+	}()
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(Demo)
+	}, float32(600), float32(700))
+	assertBlue := func(state string) ui.Rect {
+		t.Helper()
+		send, ok := tt.AccessByRole(ui.RoleButton, "Send")
+		if !ok {
+			t.Fatal("send button not found")
+		}
+		r := send.Bounds
+		img := tt.Image()
+		scale := float32(img.Bounds().Dx()) / 600
+		c := img.RGBAAt(int((r.X+r.W*0.25)*scale), int((r.Y+r.H*0.5)*scale))
+		if int(c.B) < int(c.R)+35 {
+			t.Fatalf("%s send button is not blue: %v", state, c)
+		}
+		return r
+	}
+	r := assertBlue("initial")
+	tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
+	tt.Advance(100 * time.Millisecond)
+	assertBlue("disabled while sending")
+	tt.Advance(time.Second)
+	r = assertBlue("enabled after reply")
+	tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
+	tt.Advance(time.Second)
+	assertBlue("disabled after conversation")
+}
+
+func TestOtherSendButtonsStayBlueAfterClick(t *testing.T) {
+	savedChat, savedProgress := animChat, animProgress
+	animChat = newChat(animScript, 0)
+	animProgress = map[string]*ui.Animated{}
+	defer func() {
+		components.MessageScrollerRelease(animChat.feed)
+		animChat, animProgress = savedChat, savedProgress
+	}()
+	for _, tc := range []struct {
+		name string
+		view func()
+	}{
+		{"anchoring", Anchoring},
+		{"animation", Animation},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tt := ui.NewTester(func() {
+				theme.Apply()
+				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(tc.view)
+			}, float32(600), float32(700))
+			assertBlue := func() ui.Rect {
+				t.Helper()
+				send, ok := tt.AccessByRole(ui.RoleButton, "Send Message")
+				if !ok {
+					t.Fatal("send button not found")
+				}
+				r := send.Bounds
+				img := tt.Image()
+				scale := float32(img.Bounds().Dx()) / 600
+				c := img.RGBAAt(int((r.X+r.W*0.25)*scale), int((r.Y+r.H*0.5)*scale))
+				if int(c.B) < int(c.R)+35 {
+					t.Fatalf("send button is not blue: %v", c)
+				}
+				return r
+			}
+			r := assertBlue()
+			tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
+			tt.Advance(100 * time.Millisecond)
+			assertBlue()
+		})
 	}
 }
 
@@ -134,16 +215,16 @@ func TestDemoStreamsReply(t *testing.T) {
 		components.MessageScrollerRelease(demoChat.feed)
 		demoChat = saved
 	}()
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { Demo(c) })
-	}, 600, 700)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { Demo() })
+	}, float32(600), float32(700))
 	send, ok := tt.AccessByRole(ui.RoleButton, "Send")
 	if !ok {
 		t.Fatal("send button not found")
 	}
 	r := send.Bounds
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Advance(100 * time.Millisecond)
 	if len(demoChat.turns) != 1 {
 		t.Fatal("reply started before the waiting delay")
@@ -172,10 +253,10 @@ func TestAnimationPresets(t *testing.T) {
 }
 
 func TestCommandsMenuStaysOpen(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { Commands(c) })
-	}, 600, 700)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { Commands() })
+	}, float32(600), float32(700))
 	if err := tt.Click("Jump to..."); err != nil {
 		t.Fatal(err)
 	}
@@ -186,16 +267,18 @@ func TestCommandsMenuStaysOpen(t *testing.T) {
 }
 
 func TestOpeningPositionTabsFillFooterAndSwitch(t *testing.T) {
-	savedPos, savedFeed := openPos, openFeed
-	openPos, openFeed = 2, &ui.ScrollState{}
+	savedPos, savedFeed := openPos.Peek(), openFeed
+	openPos.Set(2)
+	openFeed = ui.NewScrollState()
 	defer func() {
 		components.MessageScrollerRelease(openFeed)
-		openPos, openFeed = savedPos, savedFeed
+		openPos.Set(savedPos)
+		openFeed = savedFeed
 	}()
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { OpeningPosition(c) })
-	}, 600, 700)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { OpeningPosition() })
+	}, float32(600), float32(700))
 	start, ok := tt.AccessByRole(ui.RoleTab, "start")
 	if !ok {
 		t.Fatal("start tab not found")
@@ -215,25 +298,27 @@ func TestOpeningPositionTabsFillFooterAndSwitch(t *testing.T) {
 		t.Fatalf("tabs should fill the track height: %v, %v, %v", start.Bounds, end.Bounds, last.Bounds)
 	}
 	r := start.Bounds
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
-	if openPos != 0 {
-		t.Fatalf("start tab did not change opening position: %d", openPos)
+	tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
+	if openPos.Get() != 0 {
+		t.Fatalf("start tab did not change opening position: %d", openPos.Get())
 	}
 }
 
 func TestOpeningPositionTabsPreserveSelectedPosition(t *testing.T) {
-	savedPos, savedFeed := openPos, openFeed
-	openPos, openFeed = 2, &ui.ScrollState{}
+	savedPos, savedFeed := openPos.Peek(), openFeed
+	openPos.Set(2)
+	openFeed = ui.NewScrollState()
 	defer func() {
 		components.MessageScrollerRelease(openFeed)
-		openPos, openFeed = savedPos, savedFeed
+		openPos.Set(savedPos)
+		openFeed = savedFeed
 	}()
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { OpeningPosition(c) })
-	}, 600, 700)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { OpeningPosition() })
+	}, float32(600), float32(700))
 	tt.Advance(time.Second)
-	initialAnchorY := openFeed.Y
+	initialAnchorY := openFeed.Y()
 	for _, step := range []struct {
 		name string
 		pos  int
@@ -245,50 +330,52 @@ func TestOpeningPositionTabsPreserveSelectedPosition(t *testing.T) {
 			t.Fatalf("%s tab not found", step.name)
 		}
 		r := tab.Bounds
-		tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+		tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 		tt.Advance(2 * time.Second)
-		if openPos != step.pos || openFeed.MaxY <= 1 {
-			t.Fatalf("%s: selected %d, y=%v max=%v", step.name, openPos, openFeed.Y, openFeed.MaxY)
+		if openPos.Get() != step.pos || openFeed.MaxY() <= 1 {
+			t.Fatalf("%s: selected %d, y=%v max=%v", step.name, openPos.Get(), openFeed.Y(), openFeed.MaxY())
 		}
 		switch step.pos {
 		case 0:
-			if openFeed.Y > 1 {
-				t.Errorf("start drifted to %v (max %v)", openFeed.Y, openFeed.MaxY)
+			if openFeed.Y() > 1 {
+				t.Errorf("start drifted to %v (max %v)", openFeed.Y(), openFeed.MaxY())
 			}
 		case 1:
-			if openFeed.Y < openFeed.MaxY-1 {
-				t.Errorf("end stopped at %v (max %v)", openFeed.Y, openFeed.MaxY)
+			if openFeed.Y() < openFeed.MaxY()-1 {
+				t.Errorf("end stopped at %v (max %v)", openFeed.Y(), openFeed.MaxY())
 			}
 		case 2:
 			visible := components.MessageScrollerVisible(openFeed)
-			if len(visible) == 0 || visible[0] == "open-1" || openFeed.Y < initialAnchorY-1 || openFeed.Y > initialAnchorY+1 {
-				t.Errorf("last-anchor y=%v, initial=%v, visible=%v", openFeed.Y, initialAnchorY, visible)
+			if len(visible) == 0 || visible[0] == "open-1" || openFeed.Y() < initialAnchorY-1 || openFeed.Y() > initialAnchorY+1 {
+				t.Errorf("last-anchor y=%v, initial=%v, visible=%v", openFeed.Y(), initialAnchorY, visible)
 			}
 		}
 	}
 }
 
 func TestAnchorRoleSwitch(t *testing.T) {
-	savedTurns, savedFeed, savedOnUser, savedIdx := anchorTurns, anchorFeed, anchorOnUser, anchorIdx
-	anchorTurns, anchorFeed, anchorOnUser, anchorIdx = nil, &ui.ScrollState{}, true, 0
+	savedTurns, savedFeed, savedOnUser, savedIdx := anchorTurns, anchorFeed, anchorOnUser.Peek(), anchorIdx
+	anchorTurns, anchorFeed, anchorIdx = nil, ui.NewScrollState(), 0
+	anchorOnUser.Set(true)
 	defer func() {
 		components.MessageScrollerRelease(anchorFeed)
-		anchorTurns, anchorFeed, anchorOnUser, anchorIdx = savedTurns, savedFeed, savedOnUser, savedIdx
+		anchorTurns, anchorFeed, anchorIdx = savedTurns, savedFeed, savedIdx
+		anchorOnUser.Set(savedOnUser)
 	}()
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { Anchoring(c) })
-	}, 600, 700)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { Anchoring() })
+	}, float32(600), float32(700))
 	if err := tt.Click("Assistant"); err != nil {
 		t.Fatal(err)
 	}
-	if anchorOnUser {
+	if anchorOnUser.Peek() {
 		t.Fatal("assistant toggle did not change the anchor role")
 	}
 	if err := tt.Click("User"); err != nil {
 		t.Fatal(err)
 	}
-	if !anchorOnUser {
+	if !anchorOnUser.Peek() {
 		t.Fatal("user toggle did not change the anchor role")
 	}
 }
@@ -296,25 +383,25 @@ func TestAnchorRoleSwitch(t *testing.T) {
 func TestAnimationPresetSelect(t *testing.T) {
 	saved := animChat
 	animChat = newChat(animScript, 0)
-	animChat.preset = "Fade"
+	animChat.preset.Set("Fade")
 	defer func() {
 		components.MessageScrollerRelease(animChat.feed)
 		animChat = saved
 	}()
-	tt := ui.NewTester(func(c *ui.Context) {
-		theme.Apply(c)
-		ui.Column(c).Fill().Center().Padding(20).Children(func() { Animation(c) })
-	}, 600, 700)
+	tt := ui.NewTester(func() {
+		theme.Apply()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(20)).Children(func() { Animation() })
+	}, float32(600), float32(700))
 	trigger, ok := tt.AccessByRole(ui.RolePopUpButton, "Animation preset")
 	if !ok {
 		t.Fatal("animation preset selector not found")
 	}
 	r := trigger.Bounds
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	if err := tt.Click("Slide Up"); err != nil {
 		t.Fatal(err)
 	}
-	if animChat.preset != "Slide Up" {
-		t.Fatalf("animation preset did not change: %q", animChat.preset)
+	if animChat.preset.Get() != "Slide Up" {
+		t.Fatalf("animation preset did not change: %q", animChat.preset.Get())
 	}
 }

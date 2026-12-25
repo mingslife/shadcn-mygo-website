@@ -1,6 +1,7 @@
 package alert
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/mingslife/shadcn-mygo/components"
 	"github.com/mingslife/shadcn-mygo/theme"
@@ -15,60 +16,66 @@ var info = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width
 var triangle = ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 20h16a2 2 0 0 0 1.73-2"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`))
 
 // Demo shows the two stacked callouts of the docs hero.
-func Demo(c *ui.Context) {
-	ui.Column(c).Gap(16).Children(func() {
-		components.Alert(c, "Payment successful",
+func Demo() {
+	ui.Column().Style(s.Gap(16)).Children(func() {
+		components.Alert("Payment successful",
 			"Your payment of $29.99 has been processed. A receipt has been sent to your email address.",
-			components.AlertProps{Icon: checkCircle}).Width(448)
-		components.Alert(c, "New feature available",
+			components.AlertProps{Icon: checkCircle}).Style(s.Width(448))
+		components.Alert("New feature available",
 			"We've added dark mode support. You can enable it in your account settings.",
-			components.AlertProps{Icon: info}).Width(448)
+			components.AlertProps{Icon: info}).Style(s.Width(448))
 	})
 }
 
-func Basic(c *ui.Context) {
-	components.Alert(c, "Account updated successfully",
+func Basic() {
+	components.Alert("Account updated successfully",
 		"Your profile information has been saved. Changes will be reflected immediately.",
-		components.AlertProps{Icon: checkCircle}).Width(448)
+		components.AlertProps{Icon: checkCircle}).Style(s.Width(448))
 }
 
-func Destructive(c *ui.Context) {
-	components.Alert(c, "Payment failed",
+func Destructive() {
+	components.Alert("Payment failed",
 		"Your payment could not be processed. Please check your payment method and try again.",
-		components.AlertProps{Variant: components.AlertDestructive, Icon: alertCircle}).Width(448)
+		components.AlertProps{Variant: components.AlertDestructive, Icon: alertCircle}).Style(s.Width(448))
 }
 
-func Action(c *ui.Context) {
-	components.Alert(c, "Dark mode is now available",
+func Action() {
+	components.Alert("Dark mode is now available",
 		"Enable it under your profile settings to get started.",
 		components.AlertProps{Action: func() {
-			components.Button(c, "Enable", components.ButtonProps{Size: components.ButtonSizeXS})
-		}}).Width(448)
+			components.Button("Enable", components.ButtonProps{Size: components.ButtonSizeXS})
+		}}).Style(s.Width(448))
 }
 
 // Colors restyles the returned element with amber colors, as the docs'
 // bg-amber-50 dark:bg-amber-950 override: a tinted surface of its own.
-func Colors(c *ui.Context) {
-	tk := theme.TokensOf(c)
-	bg, fg, border := ui.Hex("#FFFBEB"), ui.Hex("#78350F"), ui.Hex("#FDE68A")
-	if tk.Dark {
-		bg, fg, border = ui.Hex("#451A03"), ui.Hex("#FFFBEB"), ui.Hex("#78350F")
+func Colors() {
+	pure := func(light, dark string) s.Color {
+		return theme.Adaptive(func(t *theme.Tokens) s.Color {
+			if t.Dark {
+				return s.Hex(dark)
+			}
+			return s.Hex(light)
+		})
 	}
-	e := components.Alert(c, "Your subscription will expire in 3 days.",
+	bg := pure("#FFFBEB", "#451A03")     // amber-50 / amber-950
+	fg := pure("#78350F", "#FFFBEB")     // amber-900 / amber-50
+	border := pure("#FDE68A", "#78350F") // amber-200 / amber-900
+	e := components.Alert("Your subscription will expire in 3 days.",
 		"Renew now to avoid service interruption or upgrade to a paid plan to continue using the service.",
 		components.AlertProps{Icon: triangle})
-	e.Background(bg).BorderColor(border).TextColor(fg).Width(448)
+	e.Style(s.Background(bg)).Style(s.BorderColor(border)).Style(s.TextColor(fg)).Style(s.Width(448))
 }
 
-func RTL(c *ui.Context) {
-	components.DirectionProvider(c, components.DirectionRightToLeft, func() {
-		ui.Column(c).Gap(16).Children(func() {
-			components.Alert(c, "تم الدفع بنجاح",
+func RTL() {
+	components.DirectionProvider(components.DirectionRightToLeft, func() {
+		ui.Column().Style(s.Gap(16)).Children(func() {
+			components.Alert("تم الدفع بنجاح",
 				"تمت معالجة دفعتك البالغة 29.99 دولارًا. تم إرسال إيصال إلى عنوان بريدك الإلكتروني.",
-				components.AlertProps{Icon: checkCircle}).Width(448)
-			components.Alert(c, "ميزة جديدة متاحة",
+				components.AlertProps{Icon: checkCircle}).Style(s.Width(448))
+			components.Alert("ميزة جديدة متاحة",
 				"لقد أضفنا دعم الوضع الداكن. يمكنك تفعيله في إعدادات حسابك.",
-				components.AlertProps{Icon: info}).Width(448)
+				components.AlertProps{Icon: info}).Style(s.Width(448))
 		})
 	})
 }
