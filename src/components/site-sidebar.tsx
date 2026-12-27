@@ -17,6 +17,14 @@ export const components = [
   "toggle-group", "tooltip", "trace", "typography",
 ]
 
+// The shadcn/ui AI Elements patterns, in the same order as ui.shadcn.com.
+export const aiElements = [
+  "chain-of-thought", "chat", "checkpoint", "confirmation", "context",
+  "file-tree", "inline-citation", "message", "model-selector", "plan",
+  "prompt-input", "queue", "reasoning", "sources", "stack-trace",
+  "subagent", "suggestion", "task", "terminal", "test-results", "tool",
+]
+
 export function componentTitle(slug: string) {
   if (slug === "input-otp") return "Input OTP"
   return slug
@@ -25,50 +33,48 @@ export function componentTitle(slug: string) {
     .join(" ")
 }
 
+export function aiElementTitle(slug: string) {
+  if (slug === "chain-of-thought") return "Chain of Thought"
+  return componentTitle(slug)
+}
+
 const sections = [
   { title: "Introduction", to: "/docs", end: true },
   { title: "Components", to: "/docs/components", prefix: "/docs/components" },
+  { title: "AI Elements", to: "/docs/ai-elements", prefix: "/docs/ai-elements" },
   { title: "Installation", to: "/docs/installation" },
   { title: "Theming", to: "/docs/theming" },
   { title: "Dark Mode", to: "/docs/dark-mode" },
 ]
 
-const SCROLL_KEY = "docs-sidebar-scroll"
-
 export function SiteSidebar() {
   const { pathname } = useLocation()
   const contentRef = React.useRef<HTMLDivElement>(null)
 
-  // Restore the remembered scroll position, or bring the active item into view.
+  // The sidebar stays mounted across navigations, so its scroll position is
+  // kept as is, as on ui.shadcn.com. Only when the active link is out of view
+  // (a direct load, or the pager at the foot of a page) does it scroll, to
+  // center that link.
   React.useLayoutEffect(() => {
     const container = contentRef.current
     if (!container) return
-    let saved: { pathname: string; scrollTop: number } | null = null
-    try {
-      saved = JSON.parse(sessionStorage.getItem(SCROLL_KEY) ?? "")
-    } catch {}
-    if (saved?.pathname === pathname) {
-      container.scrollTop = saved.scrollTop
-    } else {
-      const active = container.querySelector<HTMLElement>('[data-active="true"]')
-      if (active) {
-        const c = container.getBoundingClientRect()
-        const a = active.getBoundingClientRect()
-        if (a.top < c.top || a.bottom > c.bottom) {
-          container.scrollTop += a.top - c.top - (container.clientHeight - a.height) / 2
-        }
-      }
+    // A section link stays active for every page under its prefix
+    // (Components, AI Elements), so take the last link whose href is this
+    // page's own: the section links come first in the list, and scrolling to
+    // one of them would jump back to the top.
+    let active: HTMLElement | undefined
+    for (const link of container.querySelectorAll<HTMLElement>(
+      `[data-active="true"][href="${pathname}"]`
+    )) {
+      active = link
     }
-    save(container)
+    if (!active) return
+    const c = container.getBoundingClientRect()
+    const a = active.getBoundingClientRect()
+    if (a.top < c.top || a.bottom > c.bottom) {
+      container.scrollTop += a.top - c.top - (container.clientHeight - a.height) / 2
+    }
   }, [pathname])
-
-  React.useEffect(() => {
-    const container = contentRef.current
-    if (!container) return
-    const onScroll = () => save(container)
-    container.addEventListener("scroll", onScroll, { passive: true })
-    return () => container.removeEventListener("scroll", onScroll)
-  }, [])
 
   return (
     <aside
@@ -109,18 +115,23 @@ export function SiteSidebar() {
             </SidebarLink>
           ))}
         </SidebarGroup>
+        <SidebarGroup label="AI Elements">
+          <SidebarLink to="/docs/ai-elements" active={pathname === "/docs/ai-elements"}>
+            Introduction
+          </SidebarLink>
+          {aiElements.map((slug) => (
+            <SidebarLink
+              key={slug}
+              to={`/docs/ai-elements/${slug}`}
+              active={pathname === `/docs/ai-elements/${slug}`}
+            >
+              {aiElementTitle(slug)}
+            </SidebarLink>
+          ))}
+        </SidebarGroup>
       </div>
     </aside>
   )
-}
-
-function save(container: HTMLElement) {
-  try {
-    sessionStorage.setItem(
-      SCROLL_KEY,
-      JSON.stringify({ pathname: location.pathname, scrollTop: container.scrollTop })
-    )
-  } catch {}
 }
 
 function SidebarGroup({

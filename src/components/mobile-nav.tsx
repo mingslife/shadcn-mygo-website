@@ -1,12 +1,18 @@
 import * as React from "react"
 import { Link, useLocation } from "react-router-dom"
-import { components, componentTitle } from "@/components/site-sidebar"
+import {
+  aiElementTitle,
+  aiElements,
+  components,
+  componentTitle,
+} from "@/components/site-sidebar"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 const sections = [
   { label: "Introduction", to: "/docs" },
   { label: "Components", to: "/docs/components" },
+  { label: "AI Elements", to: "/docs/ai-elements" },
   { label: "Installation", to: "/docs/installation" },
   { label: "Theming", to: "/docs/theming" },
   { label: "Dark Mode", to: "/docs/dark-mode" },
@@ -133,6 +139,25 @@ export function MobileNav({
                     onOpenChange={() => setOpenAt(null)}
                   >
                     {componentTitle(slug)}
+                  </MobileLink>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-col gap-4">
+              <div className="text-sm font-medium text-muted-foreground">
+                AI Elements
+              </div>
+              <div className="flex flex-col gap-3">
+                <MobileLink to="/docs/ai-elements" onOpenChange={() => setOpenAt(null)}>
+                  Introduction
+                </MobileLink>
+                {aiElements.map((slug) => (
+                  <MobileLink
+                    key={slug}
+                    to={`/docs/ai-elements/${slug}`}
+                    onOpenChange={() => setOpenAt(null)}
+                  >
+                    {aiElementTitle(slug)}
                   </MobileLink>
                 ))}
               </div>

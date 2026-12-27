@@ -1,4 +1,5 @@
 import * as React from "react"
+import { shellUrl } from "virtual:mygo-assets"
 
 // Every demo runs a full Go WASM runtime with its own wasm32 linear memory.
 // Chrome only keeps a bounded number of live wasm memories per page and does
@@ -259,6 +260,8 @@ export function usePreviewSlot(
 // The persistent frame layer, mounted once beside the app's routes.
 export function PreviewLayer() {
   const layerRef = React.useRef<HTMLDivElement>(null)
+  // Null before build:wasm has run, when no frame is mounted at all.
+  const shell = shellUrl ?? undefined
   React.useLayoutEffect(() => {
     layer = layerRef.current
     if (!layer) return
@@ -319,26 +322,27 @@ export function PreviewLayer() {
 
   return (
     <div ref={layerRef} data-slot="preview-layer" className="pointer-events-none absolute inset-0 z-20 overflow-clip">
-      {runners.map((runner) => (
-        <iframe
-          key={runner.index}
-          ref={(frame) => {
-            runner.frame = frame
-          }}
-          src="/mygo/index.html"
-          title=""
-          tabIndex={-1}
-          onLoad={() => markReady(runner)}
-          style={{
-            position: "absolute",
-            display: "none",
-            border: 0,
-            background: "var(--background)",
-            opacity: 0,
-            pointerEvents: "none",
-          }}
-        />
-      ))}
+      {shell &&
+        runners.map((runner) => (
+          <iframe
+            key={runner.index}
+            ref={(frame) => {
+              runner.frame = frame
+            }}
+            src={shell}
+            title=""
+            tabIndex={-1}
+            onLoad={() => markReady(runner)}
+            style={{
+              position: "absolute",
+              display: "none",
+              border: 0,
+              background: "var(--background)",
+              opacity: 0,
+              pointerEvents: "none",
+            }}
+          />
+        ))}
     </div>
   )
 }

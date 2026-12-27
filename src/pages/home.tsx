@@ -6,6 +6,10 @@ import { SiteHeader } from "@/components/site-header"
 import { Button } from "@/components/ui/button"
 
 export function HomePage() {
+  React.useEffect(() => {
+    document.title = "shadcn-mygo - The Foundation for your Design System"
+  }, [])
+
   return (
     <div data-slot="layout" className="relative flex min-h-svh flex-col bg-background">
       <SiteHeader />

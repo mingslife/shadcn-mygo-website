@@ -31,6 +31,11 @@ export function DocsPage({
   next?: DocLink
   children: React.ReactNode
 }) {
+  // The tab names the page, as "Inline Citation - shadcn/ui" on ui.shadcn.com.
+  React.useEffect(() => {
+    document.title = `${title} - shadcn-mygo`
+  }, [title])
+
   return (
     <div
       data-slot="docs"
