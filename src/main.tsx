@@ -79,6 +79,7 @@ import { ComponentsPage } from "@/pages/components"
 import { InstallationPage } from "@/pages/installation"
 import { DarkModePage } from "@/pages/dark-mode"
 import { ThemingPage } from "@/pages/theming"
+import { AIElementsPage } from "@/pages/ai-elements/introduction"
 import { AIChainOfThoughtPage } from "@/pages/ai-elements/chain-of-thought"
 import { AIChatPage } from "@/pages/ai-elements/chat"
 import { AICheckpointPage } from "@/pages/ai-elements/checkpoint"
@@ -204,10 +205,6 @@ function ComponentPage() {
   return <EmptyPage title={title || "Components"} />
 }
 
-function AiElementsPage() {
-  return <EmptyPage title="AI Elements" />
-}
-
 function AiElementPage() {
   const { slug } = useParams()
   const Page = aiElementPages[slug ?? ""]
@@ -252,7 +249,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="dark-mode" element={<DarkModePage />} />
             <Route path="components" element={<ComponentsPage />} />
             <Route path="components/:slug" element={<ComponentPage />} />
-            <Route path="ai-elements" element={<AiElementsPage />} />
+            <Route path="ai-elements" element={<AIElementsPage />} />
             <Route path="ai-elements/:slug" element={<AiElementPage />} />
           </Route>
           <Route element={<SiteShell />}>
