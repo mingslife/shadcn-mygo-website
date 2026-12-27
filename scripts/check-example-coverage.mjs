@@ -16,6 +16,13 @@ const pages = [
   "radio-group", "resizable", "scroll-area", "select", "separator",
   "sheet", "sidebar", "skeleton", "slider", "spinner", "switch",
   "table", "tabs", "textarea", "toast", "toggle", "toggle-group", "tooltip", "trace", "typography",
+  "ai-elements/chat", "ai-elements/message", "ai-elements/model-selector",
+  "ai-elements/prompt-input", "ai-elements/reasoning", "ai-elements/tool",
+  "ai-elements/chain-of-thought", "ai-elements/plan", "ai-elements/queue",
+  "ai-elements/task", "ai-elements/terminal", "ai-elements/stack-trace",
+  "ai-elements/test-results", "ai-elements/subagent",
+  "ai-elements/checkpoint", "ai-elements/confirmation", "ai-elements/context", "ai-elements/file-tree",
+  "ai-elements/inline-citation", "ai-elements/sources", "ai-elements/suggestion",
 ]
 
 function literal(node) {

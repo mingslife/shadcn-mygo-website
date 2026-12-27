@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/accordion"
+	_ "github.com/mingslife/shadcn-mygo-website/catalog/aielements"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/alert"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/alertdialog"
 	_ "github.com/mingslife/shadcn-mygo-website/catalog/aspectratio"
@@ -104,7 +105,7 @@ func TestRejectsUnknownRegistration(t *testing.T) {
 import "github.com/mingslife/shadcn-mygo-website/catalog/registry"
 func init() { registry.Add(makeName(), Demo) }
 `
-	if err := os.WriteFile(path, []byte(text), 0600); err != nil {
+	if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := parseRegister("p", path); err == nil {

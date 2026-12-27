@@ -5,20 +5,23 @@ import { usePreviewSlot } from "@/components/preview-pool"
 import { Button } from "@/components/ui/button"
 import { requiresExampleSource, resolveExampleSource } from "@/lib/example-source"
 import { cn } from "@/lib/utils"
+import { wasmUrl } from "virtual:mygo-assets"
 
 // Whether the Go WASM build exists (pnpm build:wasm). Until it does, examples
 // show their React preview instead of a broken iframe.
 let wasmReady = false
 const waiters = new Set<() => void>()
-fetch("/mygo/catalog.wasm", { method: "HEAD" })
-  .then((r) => {
-    // The dev server's SPA fallback answers 200 with HTML for missing files;
-    // only a real wasm response counts.
-    const type = r.headers.get("content-type") ?? ""
-    wasmReady = r.ok && !type.includes("text/html")
-    waiters.forEach((f) => f())
-  })
-  .catch(() => {})
+if (wasmUrl) {
+  fetch(wasmUrl, { method: "HEAD" })
+    .then((r) => {
+      // The dev server's SPA fallback answers 200 with HTML for missing files;
+      // only a real wasm response counts.
+      const type = r.headers.get("content-type") ?? ""
+      wasmReady = r.ok && !type.includes("text/html")
+      waiters.forEach((f) => f())
+    })
+    .catch(() => {})
+}
 
 export function useWasmReady() {
   return React.useSyncExternalStore(
