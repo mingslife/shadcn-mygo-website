@@ -7,6 +7,7 @@ import { DocsLayout } from "@/components/docs-layout"
 import { PreviewLayer } from "@/components/preview-pool"
 import { EmptyPage } from "@/components/docs-bits"
 import { SiteHeader } from "@/components/site-header"
+import { aiElementTitle } from "@/components/site-sidebar"
 import { ButtonPage } from "@/pages/button"
 import { ButtonGroupPage } from "@/pages/button-group"
 import { LabelPage } from "@/pages/label"
@@ -78,6 +79,51 @@ import { ComponentsPage } from "@/pages/components"
 import { InstallationPage } from "@/pages/installation"
 import { DarkModePage } from "@/pages/dark-mode"
 import { ThemingPage } from "@/pages/theming"
+import { AIChainOfThoughtPage } from "@/pages/ai-elements/chain-of-thought"
+import { AIChatPage } from "@/pages/ai-elements/chat"
+import { AICheckpointPage } from "@/pages/ai-elements/checkpoint"
+import { AIConfirmationPage } from "@/pages/ai-elements/confirmation"
+import { AIContextPage } from "@/pages/ai-elements/context"
+import { AIFileTreePage } from "@/pages/ai-elements/file-tree"
+import { AIInlineCitationPage } from "@/pages/ai-elements/inline-citation"
+import { AIMessagePage } from "@/pages/ai-elements/message"
+import { AIModelSelectorPage } from "@/pages/ai-elements/model-selector"
+import { AIPlanPage } from "@/pages/ai-elements/plan"
+import { AIPromptInputPage } from "@/pages/ai-elements/prompt-input"
+import { AIQueuePage } from "@/pages/ai-elements/queue"
+import { AIReasoningPage } from "@/pages/ai-elements/reasoning"
+import { AISourcesPage } from "@/pages/ai-elements/sources"
+import { AIStackTracePage } from "@/pages/ai-elements/stack-trace"
+import { AISubagentPage } from "@/pages/ai-elements/subagent"
+import { AISuggestionPage } from "@/pages/ai-elements/suggestion"
+import { AITaskPage } from "@/pages/ai-elements/task"
+import { AITerminalPage } from "@/pages/ai-elements/terminal"
+import { AITestResultsPage } from "@/pages/ai-elements/test-results"
+import { AIToolPage } from "@/pages/ai-elements/tool"
+
+const aiElementPages: Record<string, () => React.ReactElement> = {
+  "chain-of-thought": AIChainOfThoughtPage,
+  chat: AIChatPage,
+  checkpoint: AICheckpointPage,
+  confirmation: AIConfirmationPage,
+  context: AIContextPage,
+  "file-tree": AIFileTreePage,
+  "inline-citation": AIInlineCitationPage,
+  message: AIMessagePage,
+  "model-selector": AIModelSelectorPage,
+  plan: AIPlanPage,
+  "prompt-input": AIPromptInputPage,
+  queue: AIQueuePage,
+  reasoning: AIReasoningPage,
+  sources: AISourcesPage,
+  "stack-trace": AIStackTracePage,
+  subagent: AISubagentPage,
+  suggestion: AISuggestionPage,
+  task: AITaskPage,
+  terminal: AITerminalPage,
+  "test-results": AITestResultsPage,
+  tool: AIToolPage,
+}
 
 const pages: Record<string, () => React.ReactElement> = {
   button: ButtonPage,
@@ -158,6 +204,17 @@ function ComponentPage() {
   return <EmptyPage title={title || "Components"} />
 }
 
+function AiElementsPage() {
+  return <EmptyPage title="AI Elements" />
+}
+
+function AiElementPage() {
+  const { slug } = useParams()
+  const Page = aiElementPages[slug ?? ""]
+  if (Page) return <Page />
+  return <EmptyPage title={slug ? aiElementTitle(slug) : "AI Elements"} />
+}
+
 // Header-only shell for pages outside the docs sidebar.
 function SiteShell() {
   return (
@@ -195,6 +252,8 @@ createRoot(document.getElementById("root")!).render(
             <Route path="dark-mode" element={<DarkModePage />} />
             <Route path="components" element={<ComponentsPage />} />
             <Route path="components/:slug" element={<ComponentPage />} />
+            <Route path="ai-elements" element={<AiElementsPage />} />
+            <Route path="ai-elements/:slug" element={<AiElementPage />} />
           </Route>
           <Route element={<SiteShell />}>
             <Route path="/blocks" element={<EmptyPage title="Blocks" />} />

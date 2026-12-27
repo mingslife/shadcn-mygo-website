@@ -18,7 +18,7 @@ import (
 )
 
 var targets = []string{
-	"accordion", "alert", "alertdialog", "aspectratio", "attachment",
+	"accordion", "aielements", "alert", "alertdialog", "aspectratio", "attachment",
 	"avatar", "badge", "breadcrumb", "bubble", "button", "buttongroup",
 	"calendar", "card", "carousel", "chart", "checkbox", "codeblock",
 	"collapsible", "combobox", "command", "contextmenu", "datatable",

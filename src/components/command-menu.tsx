@@ -2,13 +2,18 @@ import * as React from "react"
 import { useNavigate } from "react-router-dom"
 import { ArrowRight, CornerDownLeft, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { components, componentTitle } from "@/components/site-sidebar"
+import {
+  aiElementTitle,
+  aiElements,
+  components,
+  componentTitle,
+} from "@/components/site-sidebar"
 import { cn } from "@/lib/utils"
 
 type SearchItem = {
   title: string
   url: string
-  group: "Pages" | "Components"
+  group: "Pages" | "Components" | "AI Elements"
   keywords: string[]
   isComponent: boolean
 }
@@ -24,6 +29,7 @@ const pageItems: SearchItem[] = [
   { title: "Theming", url: "/docs/theming", keywords: ["theme", "colors", "css variables", "tokens"] },
   { title: "Dark Mode", url: "/docs/dark-mode", keywords: ["dark", "theme", "toggle"] },
   { title: "Components", url: "/docs/components", keywords: ["all components", "overview", "list"] },
+  { title: "AI Elements", url: "/docs/ai-elements", keywords: ["ai", "ai elements", "agent", "patterns"] },
 ].map((item) => ({ ...item, group: "Pages" as const, isComponent: false }))
 
 const componentItems: SearchItem[] = components.map((slug) => ({
@@ -34,7 +40,15 @@ const componentItems: SearchItem[] = components.map((slug) => ({
   isComponent: true,
 }))
 
-const allItems = [...pageItems, ...componentItems]
+const aiElementItems: SearchItem[] = aiElements.map((slug) => ({
+  title: aiElementTitle(slug),
+  url: `/docs/ai-elements/${slug}`,
+  group: "AI Elements",
+  keywords: [slug, "ai element", "pattern"],
+  isComponent: true,
+}))
+
+const allItems = [...pageItems, ...componentItems, ...aiElementItems]
 
 function matches(item: SearchItem, query: string) {
   const tokens = query.toLowerCase().split(/\s+/).filter(Boolean)
@@ -61,6 +75,8 @@ export function CommandMenu() {
   const groups = React.useMemo(() => {
     const pages = results.filter((item) => item.group === "Pages")
     const componentResults = results.filter((item) => item.group === "Components")
+    const aiElementResults = results.filter((item) => item.group === "AI Elements")
+    const offset = pages.length + componentResults.length
     return [
       {
         heading: "Pages",
@@ -71,6 +87,13 @@ export function CommandMenu() {
         items: componentResults.map((item, i) => ({
           item,
           index: pages.length + i,
+        })),
+      },
+      {
+        heading: "AI Elements",
+        items: aiElementResults.map((item, i) => ({
+          item,
+          index: offset + i,
         })),
       },
     ].filter((group) => group.items.length > 0)

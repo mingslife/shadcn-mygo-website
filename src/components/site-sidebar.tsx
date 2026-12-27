@@ -17,6 +17,14 @@ export const components = [
   "toggle-group", "tooltip", "trace", "typography",
 ]
 
+// The shadcn/ui AI Elements patterns, in the same order as ui.shadcn.com.
+export const aiElements = [
+  "chain-of-thought", "chat", "checkpoint", "confirmation", "context",
+  "file-tree", "inline-citation", "message", "model-selector", "plan",
+  "prompt-input", "queue", "reasoning", "sources", "stack-trace",
+  "subagent", "suggestion", "task", "terminal", "test-results", "tool",
+]
+
 export function componentTitle(slug: string) {
   if (slug === "input-otp") return "Input OTP"
   return slug
@@ -25,9 +33,15 @@ export function componentTitle(slug: string) {
     .join(" ")
 }
 
+export function aiElementTitle(slug: string) {
+  if (slug === "chain-of-thought") return "Chain of Thought"
+  return componentTitle(slug)
+}
+
 const sections = [
   { title: "Introduction", to: "/docs", end: true },
   { title: "Components", to: "/docs/components", prefix: "/docs/components" },
+  { title: "AI Elements", to: "/docs/ai-elements", prefix: "/docs/ai-elements" },
   { title: "Installation", to: "/docs/installation" },
   { title: "Theming", to: "/docs/theming" },
   { title: "Dark Mode", to: "/docs/dark-mode" },
@@ -106,6 +120,20 @@ export function SiteSidebar() {
               active={pathname === `/docs/components/${slug}`}
             >
               {componentTitle(slug)}
+            </SidebarLink>
+          ))}
+        </SidebarGroup>
+        <SidebarGroup label="AI Elements">
+          <SidebarLink to="/docs/ai-elements" active={pathname === "/docs/ai-elements"}>
+            Introduction
+          </SidebarLink>
+          {aiElements.map((slug) => (
+            <SidebarLink
+              key={slug}
+              to={`/docs/ai-elements/${slug}`}
+              active={pathname === `/docs/ai-elements/${slug}`}
+            >
+              {aiElementTitle(slug)}
             </SidebarLink>
           ))}
         </SidebarGroup>
