@@ -389,6 +389,5270 @@ func RTL() {
 }
 
 func ExampleView() { RTL() }
+`,"ai-elements/chain-of-thought-demo":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	time "time"
+)
+
+const (
+	cotUser     = "Why is the checkout deploy so slow?"
+	cotReply    = "Image optimization takes almost four minutes because its cache key includes the commit hash. Key it on the image directory instead."
+	cotBuildLog = "install    41s\\ncompile    38s\\nimages   3m 52s"
+	cotSummary  = "Researched in 3 steps"
+	cotRunning  = "Researching"
+)
+
+var cotWebResults = []struct{ title, url string }{
+	{"Image component | nextjs.org", "https://nextjs.org/docs/app/api-reference/components/image"},
+	{"Build cache | vercel.com", "https://vercel.com/docs/deployments/troubleshoot-a-build"},
+}
+
+var cotFiles = []string{"next.config.ts", "scripts/optimize-images.ts"}
+
+var cotSteps = []struct {
+	run, done string
+	subject   string
+}{
+	{"Reading", "Read", "the build log for dpl_8Kx2"},
+	{"Searching", "Searched", "the web for next.js image cache key"},
+	{"Searching", "Searched", "the code for cacheKey"},
+}
+
+// ChainOfThoughtDemo plays the research summary: a line that opens while the
+// steps run, then closes to "Researched in 3 steps" with its fold-away steps.
+func ChainOfThoughtDemo() {
+	c := ui.Current()
+	running := ui.NewSignal(false)
+	done := ui.NewSignal(len(cotSteps))
+	answered := ui.NewSignal(true)
+	summary := ui.NewSignal(false)
+	stepOpen := []*ui.Signal[bool]{ui.NewSignal(true), ui.NewSignal(false), ui.NewSignal(false)}
+	gen := 0
+	replay := func() {
+		gen++
+		run := gen
+		running.Set(true)
+		done.Set(0)
+		answered.Set(false)
+		summary.Set(true)
+		for _, open := range stepOpen[1:] {
+			open.Set(false)
+		}
+		for i := range cotSteps {
+			i := i
+			c.After(time.Duration(900*(i+1))*time.Millisecond, func() {
+				if gen != run {
+					return
+				}
+				done.Set(i + 1)
+				if i == len(cotSteps)-1 {
+
+					running.Set(false)
+					answered.Set(true)
+					summary.Set(false)
+				}
+			})
+		}
+	}
+	conversation().Children(func() {
+		userTurn(cotUser)
+		assistantTurn(func() {
+			ui.Dynamic(func() {
+				live := running.Get()
+				status := components.TraceDone
+				title := cotSummary
+				if live {
+					status, title = components.TraceRunning, cotRunning
+				}
+				components.Trace(func() {
+					components.TraceCollapsible(summary, statusGlyph(status, circleCheck), title, "", status, func() {
+						ui.Dynamic(func() {
+							n := done.Get()
+							components.Trace(func() {
+								for i := range cotSteps {
+									if i > n || (i == n && !live) {
+										continue
+									}
+									stepStatus := components.TraceDone
+									verb := cotSteps[i].done
+									if i == n && live {
+										stepStatus, verb = components.TraceRunning, cotSteps[i].run
+									}
+									lineTitle := verb + " " + cotSteps[i].subject
+									icon := statusGlyph(stepStatus, circleCheck)
+									if stepStatus == components.TraceRunning {
+										components.TraceLine(icon, lineTitle, "", stepStatus)
+										continue
+									}
+									var content func()
+									switch i {
+									case 0:
+										content = func() { codeSmall(cotBuildLog) }
+									case 1:
+										content = func() {
+											components.Trace(func() {
+												for _, r := range cotWebResults {
+													traceLink(globeIcon, r.title, r.url)
+												}
+											})
+										}
+									case 2:
+										content = func() {
+											badges(func() {
+												for _, file := range cotFiles {
+													components.Badge(file, components.BadgeProps{Variant: components.BadgeSecondary}).
+														Style(s.Font("Geist Mono"))
+												}
+											})
+										}
+									}
+									components.TraceCollapsible(stepOpen[i], icon, lineTitle, "", stepStatus, content)
+								}
+							})
+						})
+					})
+				})
+				if answered.Get() {
+					paragraph(cotReply)
+				}
+			})
+		})
+		ui.Dynamic(func() {
+			if running.Get() {
+				return
+			}
+			replayButton("Replay", replay)
+		})
+	})
+}
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var circleCheck = svg(\`<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>\`)
+
+var circleAlert = svg(\`<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>\`)
+
+var globeIcon = svg(\`<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+// conversation is the docs' message column: max-w-sm, gap 4, vertical padding
+// and the min-height the preview leaves around the replay button.
+func conversation() ui.Element {
+	return ui.Column().Style(
+		s.Width(previewWidth(384)), s.Gap(16), s.PaddingY(24), s.MinHeight(288),
+	)
+}
+
+// userTurn draws the person's turn as an end-aligned muted bubble.
+func userTurn(text string) {
+	components.Message(components.MessageEnd, nil, func() {
+		components.MessageContent(components.MessageEnd, func() {
+			components.Bubble(components.BubbleProps{
+				Align: components.BubbleEnd, Variant: components.BubbleMuted,
+			}, text)
+		})
+	})
+}
+
+// assistantTurn draws the agent's turn with the docs' gap-4 content column.
+func assistantTurn(content func()) {
+	components.Message(components.MessageStart, nil, func() {
+		components.MessageContent(components.MessageStart, content).Style(s.Gap(16))
+	})
+}
+
+// replayButton is the outline sm button pinned to the foot of a scripted
+// conversation, as the docs' Replay. The docs' rhea buttons are rounded-2xl,
+// which reads as a pill at sm height.
+func replayButton(label string, action func()) ui.Element {
+	b := components.Button(label, components.ButtonProps{
+		Variant: components.ButtonOutline, Size: components.ButtonSizeSM,
+	}).Style(s.AlignSelf(s.Start), s.MarginTop(s.AutoMargin), s.Radius(999))
+	if action != nil {
+		b.OnClick(action)
+	}
+	return b
+}
+
+// statusGlyph picks a step's glyph from its status: the spinner while running
+// (a nil icon asks Trace for one), an alert on error, and settled otherwise.
+func statusGlyph(status components.TraceStatus, settled *ui.SVG) *ui.SVG {
+	switch status {
+	case components.TraceRunning:
+		return nil
+	case components.TraceError:
+		return circleAlert
+	}
+	return settled
+}
+
+// linkRow is a trace line inside an anchor-styled row that opens a url, as
+// <a href> around a TraceLine.
+func linkRow(icon *ui.SVG, title, desc, url string) ui.Element {
+	b := ui.ButtonBase().Style(
+		s.AlignSelf(s.Start), s.Justify(s.Start), s.MaxWidth(s.Percent(100)), s.MinWidth(0), s.Shrink(1),
+		s.Cursor(s.CursorPointer), s.Radius(theme.TokensOf().Radius),
+	).Role(ui.RoleLink).Label(title).Focusable().FocusRing(false)
+	b.Children(func() { components.TraceLine(icon, title, desc, components.TraceDone) })
+	b.OnClick(func() { ui.Current().OpenURL(url) })
+	return b
+}
+
+// traceLink wraps a trace line with a leading glyph in an anchor-styled row
+// that opens a url.
+func traceLink(icon *ui.SVG, title, url string) ui.Element {
+	return linkRow(icon, title, "", url)
+}
+
+// badges lays badges eight apart in a wrapping row, as flex flex-wrap gap-1.5.
+func badges(content func()) ui.Element {
+	e := ui.Row().Style(s.Gap(6), s.Wrap(true), s.Align(s.Center), s.Width(s.Fill))
+	e.Children(content)
+	return e
+}
+
+func codeSmall(text string) {
+	components.CodeBlockWith(components.CodeBlockProps{Small: true}, func() {
+		components.CodeBlockContent(text, components.CodeBlockContentProps{Wrap: true, MaxHeight: 256})
+	})
+}
+
+func ExampleView() { ChainOfThoughtDemo() }
+`,"ai-elements/chat-demo":`package example
+
+import (
+	fmt "fmt"
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	group "github.com/mingslife/shadcn-mygo/components/inputgroup"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	_ "image/jpeg"
+	_ "image/png"
+	strings "strings"
+	time "time"
+)
+
+func __catalog_flat_6769746875622e636f6d2f6d696e67736c6966652f73686164636e2d6d79676f2d776562736974652f636174616c6f672f696e7465726e616c2f636861747468656d65_Tokens() theme.Tokens {
+	c := ui.Current()
+	t := theme.Light()
+	if c.Theme().Dark {
+		t = theme.Dark()
+	}
+	t.PrimaryForeground = theme.OKLCH(0.97, 0.014, 254.604)
+	if t.Dark {
+		t.Primary = theme.OKLCH(0.424, 0.199, 265.638)
+		t.Secondary = theme.OKLCH(0.274, 0.006, 286.033)
+	} else {
+		t.Primary = theme.OKLCH(0.488, 0.243, 264.376)
+		t.Secondary = theme.OKLCH(0.967, 0.001, 286.375)
+		t.SecondaryForeground = theme.OKLCH(0.21, 0.006, 285.885)
+	}
+	return t
+}
+
+func __catalog_flat_6769746875622e636f6d2f6d696e67736c6966652f73686164636e2d6d79676f2d776562736974652f636174616c6f672f696e7465726e616c2f636861747468656d65_With(content func()) ui.Element {
+	return theme.WithTokens(__catalog_flat_6769746875622e636f6d2f6d696e67736c6966652f73686164636e2d6d79676f2d776562736974652f636174616c6f672f696e7465726e616c2f636861747468656d65_Tokens(), content)
+}
+
+type chatTurn struct {
+	user, reasoning, command, output, reply string
+}
+
+var chatScript = []chatTurn{
+	{
+		user:      "Add a dark mode toggle to the settings page.",
+		reasoning: "I need to know how themes are set up before I add a toggle. If next-themes is already in the layout, the toggle only has to call setTheme.",
+		command:   "rg -l ThemeProvider app",
+		output:    "app/layout.tsx",
+		reply: "next-themes is already set up in \`app/layout.tsx\`, so the toggle only has to call \`setTheme\`.\\n\\n" +
+			"**Changes**\\n\\n" +
+			"- Added \`components/mode-toggle.tsx\` with a Light and Dark option.\\n" +
+			"- Put \`<ModeToggle />\` next to the Appearance heading in \`app/settings/page.tsx\`.\\n\\n" +
+			"\`\`\`tsx\\nconst { setTheme } = useTheme()\\n\`\`\`",
+	},
+	{
+		user:      "Make it follow the system setting by default.",
+		reasoning: "The default theme lives on the ThemeProvider. I should check what it is set to now.",
+		command:   "rg -n defaultTheme app/layout.tsx",
+		output:    \`12:  <ThemeProvider attribute="class" defaultTheme="light">\`,
+		reply: "It was set to \`light\`. I updated the \`ThemeProvider\` in \`app/layout.tsx\`:\\n\\n" +
+			"\`\`\`tsx\\n<ThemeProvider attribute=\\"class\\" defaultTheme=\\"system\\" enableSystem>\\n\`\`\`\\n\\n" +
+			"New visitors now get the theme from their OS. The toggle also has a **System** option, so anyone who picked Light or Dark can switch back.",
+	},
+	{
+		user:    "Run the build before I ship it.",
+		command: "pnpm build",
+		output:  "▲ Next.js 16.0.0\\n\\n✓ Compiled successfully in 4.2s\\n✓ Linting and checking validity of types\\n✓ Generating static pages (12/12)",
+		reply: "The build passes, so it is ready to ship.\\n\\n" +
+			"- Compiled in **4.2s**.\\n" +
+			"- No lint or type errors.\\n" +
+			"- Generated all **12** static pages.",
+	},
+}
+
+type chatRow struct {
+	id               string
+	own              bool
+	text             string
+	reasoning        string
+	reasoningRunning bool
+	reasoningOpen    *ui.Signal[bool]
+	command          string
+	output           string
+	toolRunning      bool
+	toolOpen         *ui.Signal[bool]
+}
+
+type chatState struct {
+	feed  *ui.ScrollState
+	rev   *ui.Signal[int]
+	draft *ui.Signal[string]
+	busy  *ui.Signal[bool]
+	rows  []*chatRow
+	next  int
+	seq   int
+	gen   int
+}
+
+func newChatState() *chatState {
+	return &chatState{
+		feed:  ui.NewScrollState(),
+		rev:   ui.NewSignal(0),
+		draft: ui.NewSignal(chatScript[0].user),
+		busy:  ui.NewSignal(false),
+	}
+}
+
+func (st *chatState) bump() { st.rev.Set(st.rev.Peek() + 1) }
+
+func (st *chatState) reset() {
+	st.gen++
+	st.rows = nil
+	st.next = 0
+	st.busy.Set(false)
+	st.draft.Set(chatScript[0].user)
+	components.MessageScrollerReset(st.feed)
+	st.bump()
+}
+
+func (st *chatState) appendOwn(text string) *chatRow {
+	st.seq++
+	r := &chatRow{id: fmt.Sprintf("m%d", st.seq), own: true, text: text}
+	st.rows = append(st.rows, r)
+	return r
+}
+
+func (st *chatState) appendAssistant() *chatRow {
+	st.seq++
+	r := &chatRow{
+		id:            fmt.Sprintf("m%d", st.seq),
+		reasoningOpen: ui.NewSignal(false),
+		toolOpen:      ui.NewSignal(false),
+	}
+	st.rows = append(st.rows, r)
+	return r
+}
+
+func (st *chatState) prefill() {
+	if st.next < len(chatScript) {
+		st.draft.Set(chatScript[st.next].user)
+	}
+}
+
+func (st *chatState) send(c *ui.Context) {
+	if st.busy.Peek() {
+		return
+	}
+	text := strings.TrimSpace(st.draft.Peek())
+	if text == "" {
+		return
+	}
+	st.draft.Set("")
+	st.gen++
+	gen := st.gen
+	st.busy.Set(true)
+	st.appendOwn(text)
+	if st.next < len(chatScript) && text == chatScript[st.next].user {
+		turn := chatScript[st.next]
+		st.next++
+		st.prefill()
+		row := st.appendAssistant()
+		row.reasoning = turn.reasoning
+		if row.reasoning != "" {
+			row.reasoningRunning = true
+			row.reasoningOpen.Set(true)
+		}
+		if row.reasoning == "" && turn.command != "" {
+			row.command = turn.command
+			row.toolRunning = true
+		}
+		st.bump()
+		st.play(c, gen, row, turn)
+		return
+	}
+	st.prefill()
+	row := st.appendAssistant()
+	row.text = "This demo only knows the scripted turns. Press reset to start over."
+	st.busy.Set(false)
+	st.bump()
+}
+
+func (st *chatState) play(c *ui.Context, gen int, row *chatRow, turn chatTurn) {
+	finish := func() {
+		if st.gen != gen {
+			return
+		}
+		if row.toolRunning {
+			row.toolRunning = false
+			row.output = turn.output
+		}
+		row.text = turn.reply
+		st.busy.Set(false)
+		st.bump()
+	}
+	startTool := func() {
+		if turn.command == "" {
+			finish()
+			return
+		}
+		row.command = turn.command
+		row.toolRunning = true
+		st.bump()
+		c.After(800*time.Millisecond, finish)
+	}
+	if row.reasoning != "" {
+		c.After(600*time.Millisecond, func() {
+			if st.gen != gen {
+				return
+			}
+			row.reasoningRunning = false
+			row.reasoningOpen.Set(false)
+			st.bump()
+			startTool()
+		})
+		return
+	}
+	startTool()
+}
+
+func chatRowContent(r *chatRow) {
+	if r.own {
+		components.Message(components.MessageEnd, nil, func() {
+			components.MessageContent(components.MessageEnd, func() {
+				components.Bubble(components.BubbleProps{Align: components.BubbleEnd, Variant: components.BubbleMuted}, r.text)
+			})
+		})
+		return
+	}
+	components.Message(components.MessageStart, nil, func() {
+		components.MessageContent(components.MessageStart, func() {
+			if r.reasoning != "" || r.command != "" {
+				components.Trace(func() {
+					if r.reasoning != "" {
+						title := "Thought"
+						status := components.TraceDone
+						if r.reasoningRunning {
+							title, status = "Thinking", components.TraceRunning
+						}
+						components.TraceCollapsible(r.reasoningOpen, nil, title, "", status, func() {
+							paragraph(r.reasoning)
+						})
+					}
+					if r.command != "" {
+						if r.toolRunning {
+							components.TraceLine(terminalIcon, "Running "+r.command, "", components.TraceRunning)
+						} else {
+							components.TraceCollapsible(r.toolOpen, terminalIcon, "Ran "+r.command, "", components.TraceDone, func() {
+								codeSmall(r.output)
+							})
+						}
+					}
+				})
+			}
+			if r.text != "" {
+				markdown(r.text)
+			}
+		}).Style(s.Gap(12))
+	})
+}
+
+func chatComposer(st *chatState, c *ui.Context) {
+	plusOpen := ui.NewSignal(false)
+	props := group.Props{
+		Textarea:  true,
+		MinHeight: 56,
+		BlockEnd: func() {
+			plus := components.Button("", components.ButtonProps{
+				Variant: components.ButtonOutline, Size: components.ButtonSizeIcon, Icon: plusIcon, Title: "Add context",
+			}).Style(s.Radius(999))
+			components.DropdownMenu(plus, plusOpen, components.DropdownMenuProps{Width: 176}, func() {
+				components.DropdownMenuItem("Add Photos & Files", components.DropdownMenuItemProps{Icon: paperclip}).OnClick(func() {
+					plusOpen.Set(false)
+				})
+				components.DropdownMenuSeparator()
+				components.DropdownMenuItem("Deep Research", components.DropdownMenuItemProps{Icon: telescope}).OnClick(func() {
+					plusOpen.Set(false)
+				})
+				components.DropdownMenuItem("Web Search", components.DropdownMenuItemProps{Icon: globeIcon}).OnClick(func() {
+					plusOpen.Set(false)
+				})
+			})
+			ui.Box().Style(s.Grow(1), s.Height(1))
+			ui.Dynamic(func() {
+				themed(func() {
+					can := strings.TrimSpace(st.draft.Get()) != "" && !st.busy.Get()
+					components.Button("", components.ButtonProps{
+						Variant: components.ButtonDefault, Size: components.ButtonSizeIcon, Icon: arrowUpIcon, Title: "Send", Disabled: !can,
+					}).Style(s.Radius(999)).OnClick(func() { st.send(c) })
+				})
+			})
+		},
+	}
+	composerGroup(props, func() ui.Element {
+		return composerTextarea(st.draft, "Ask the agent...", "Message", 56, 0, func() { st.send(c) })
+	})
+}
+
+func themed(content func()) {
+	e := __catalog_flat_6769746875622e636f6d2f6d696e67736c6966652f73686164636e2d6d79676f2d776562736974652f636174616c6f672f696e7465726e616c2f636861747468656d65_With(content)
+	e.Style(s.Background(s.Transparent))
+}
+
+func ChatDemo() {
+	c := ui.Current()
+	st := newChatState()
+	// Themed sizes to its content; give it the window so the transcript's
+	// scroller gets a definite height to scroll in.
+	chat := __catalog_flat_6769746875622e636f6d2f6d696e67736c6966652f73686164636e2d6d79676f2d776562736974652f636174616c6f672f696e7465726e616c2f636861747468656d65_With(func() {
+		tk := theme.TokensOf()
+		ui.Column().Style(
+			s.Width(s.Fill), s.Height(s.Fill), s.Gap(16),
+			s.Background(tk.Background),
+		).Children(func() {
+			ui.Row().Style(s.Width(s.Fill), s.Align(s.Start), s.Justify(s.SpaceBetween), s.Gap(16), s.Padding(32, 32, 16, 32)).Children(func() {
+				ui.Column().Style(s.Gap(4)).Children(func() {
+					ui.Text("New Thread").Style(s.FontSize(14), s.FontWeight(500), s.TextColor(tk.Foreground))
+					ui.Text("Ask the agent to change your code.").Style(s.FontSize(14), s.TextColor(tk.MutedForeground))
+				})
+				ui.Dynamic(func() {
+					themed(func() {
+						btn := components.Button("", components.ButtonProps{
+							Variant: components.ButtonOutline, Size: components.ButtonSizeIcon, Icon: rotateCw, Title: "Reset conversation", Disabled: st.busy.Get(),
+						}).Style(s.Radius(999))
+						components.Tooltip(btn, "Reset").OnClick(st.reset)
+					})
+				})
+			})
+			ui.Column().Style(s.Grow(1), s.MinHeight(0), s.Width(s.Fill)).Children(func() {
+				ui.Show(func() bool {
+					_ = st.rev.Get()
+					return len(st.rows) > 0
+				}, func() {
+					components.MessageScrollerWith(st.feed, components.MessageScrollerProps{Count: st.rev, AutoScroll: true}, func() {
+						ui.Dynamic(func() {
+							_ = st.rev.Get()
+							themed(func() {
+								ui.Column().Style(s.Width(s.Fill), s.Gap(24), s.Padding(0, 32, 0, 32)).Children(func() {
+									for _, r := range st.rows {
+										r := r
+										components.MessageScrollerItem(r.id, r.own, func() { chatRowContent(r) })
+									}
+								})
+							})
+						})
+					})
+				}, func() {
+					themed(func() {
+						components.EmptyRoot(func() {
+							components.EmptyHeader(func() {
+								components.EmptyMedia(components.EmptyMediaIcon, func() {
+									ui.Icon(messageDashed).Style(s.FontSize(16), s.TextColor(theme.TokensOf().Foreground))
+								})
+								components.EmptyTitle("What should we build?")
+								components.EmptyDescription("The agent can read your code, run commands and make changes. Press send to start.")
+							})
+						}).Style(s.Height(s.Fill))
+					})
+				})
+			})
+			ui.Column().Style(s.Width(s.Fill), s.Padding(0, 32, 32, 32)).Children(func() {
+				chatComposer(st, c)
+			})
+		})
+	})
+	chat.Style(s.Width(s.Fill), s.Height(s.Fill))
+}
+
+func composerTextarea(text *ui.Signal[string], placeholder, label string, minHeight, pad float32, onEnter func()) ui.Element {
+	tk := theme.TokensOf()
+	ta := ui.TextAreaBase(text)
+	ta.Lines(3, 1<<20)
+	ta.Placeholder(placeholder)
+	ta.OnTextKey(func(k ui.TextKey) bool {
+		if k.Key == ui.KeyEnter && k.Mods == 0 {
+			if onEnter != nil {
+				onEnter()
+			}
+			return true
+		}
+		return false
+	})
+	attrs := []s.Attr{
+		s.MinHeight(minHeight), s.Width(s.Fill), s.FontSize(14), s.TextColor(tk.Foreground),
+		s.BorderWidth(0), s.BorderColor(s.Transparent), s.Background(s.Transparent),
+	}
+	if pad > 0 {
+		attrs = append(attrs, s.Padding(pad))
+	} else {
+		attrs = append(attrs, s.Padding(8, 10))
+	}
+	return ta.Style(attrs...).FocusRing(false).Label(label)
+}
+
+func composerGroup(props group.Props, control func() ui.Element) ui.Element {
+	props.Radius = 16
+	e := group.Custom(props, control)
+	return e.Style(s.Background(theme.Adaptive(func(t *theme.Tokens) s.Color {
+		if t.Dark {
+			return theme.Over(t.Background, t.Input.Alpha(0.3))
+		}
+		return theme.Over(t.Background, t.Input.Alpha(0.5))
+	})))
+}
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var terminalIcon = svg(\`<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>\`)
+
+var plusIcon = svg(\`<path d="M5 12h14"/><path d="M12 5v14"/>\`)
+
+var arrowUpIcon = svg(\`<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>\`)
+
+var messageDashed = svg(\`<path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.72a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.28 17.61a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="m6.163 21.117-2.906.85a1 1 0 0 1-1.236-1.169l.965-2.98"/>\`)
+
+var rotateCw = svg(\`<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>\`)
+
+var paperclip = svg(\`<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>\`)
+
+var telescope = svg(\`<path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44"/><path d="m13.56 11.747 4.332-.924"/><path d="m16 21-3.105-6.21"/><path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z"/><path d="m6.158 8.633 1.114 4.456"/><path d="m8 21 3.105-6.21"/><circle cx="12" cy="13" r="2"/>\`)
+
+var globeIcon = svg(\`<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>\`)
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+func codeSmall(text string) {
+	components.CodeBlockWith(components.CodeBlockProps{Small: true}, func() {
+		components.CodeBlockContent(text, components.CodeBlockContentProps{Wrap: true, MaxHeight: 256})
+	})
+}
+
+func richText(text string) ui.Element {
+	tk := theme.TokensOf()
+	e := ui.RichText(func() {
+		for len(text) > 0 {
+			bi := strings.Index(text, "**")
+			ci := strings.Index(text, "\`")
+			next := -1
+			var kind byte
+			if bi >= 0 && (ci < 0 || bi < ci) {
+				next, kind = bi, '*'
+			} else if ci >= 0 {
+				next, kind = ci, '\`'
+			}
+			if next < 0 {
+				ui.Text(text)
+				return
+			}
+			if next > 0 {
+				ui.Text(text[:next])
+			}
+			rest := text[next+1:]
+			if kind == '*' {
+				rest = text[next+2:]
+				end := strings.Index(rest, "**")
+				if end < 0 {
+					ui.Text(text[next:])
+					return
+				}
+				ui.Text(rest[:end]).Style(s.FontWeight(600))
+				text = rest[end+2:]
+				continue
+			}
+			end := strings.Index(rest, "\`")
+			if end < 0 {
+				ui.Text(text[next:])
+				return
+			}
+			ui.Text(rest[:end]).Style(
+				s.Font("Geist Mono"), s.FontSize(12.6), s.Background(tk.Muted), s.Radius(6), s.Padding(2, 4),
+			)
+			text = rest[end+1:]
+		}
+	})
+	e.Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+	return e
+}
+
+func markdown(text string) ui.Element {
+	e := ui.Column().Style(s.Gap(10), s.Width(s.Fill))
+	e.Children(func() {
+		lines := strings.Split(strings.TrimSpace(text), "\\n")
+		var para []string
+		flush := func() {
+			if len(para) == 0 {
+				return
+			}
+			join := ""
+			for i, line := range para {
+				if i > 0 {
+					join += " "
+				}
+				join += line
+			}
+			richText(join)
+			para = nil
+		}
+		for i := 0; i < len(lines); i++ {
+			line := lines[i]
+			trim := strings.TrimSpace(line)
+			switch {
+			case strings.HasPrefix(trim, "\`\`\`"):
+				flush()
+				var code []string
+				for i++; i < len(lines) && !strings.HasPrefix(strings.TrimSpace(lines[i]), "\`\`\`"); i++ {
+					code = append(code, lines[i])
+				}
+				components.CodeBlockWith(components.CodeBlockProps{}, func() {
+					components.CodeBlockContent(strings.Join(code, "\\n"), components.CodeBlockContentProps{Wrap: true})
+				})
+			case strings.HasPrefix(trim, "- "):
+				flush()
+				ui.Row().Style(s.Gap(8), s.Width(s.Fill), s.Align(s.Start)).Children(func() {
+					ui.Text("•").Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(theme.TokensOf().MutedForeground))
+					richText(strings.TrimPrefix(trim, "- "))
+				})
+			case trim == "":
+				flush()
+			default:
+				para = append(para, trim)
+			}
+		}
+		flush()
+	})
+	return e
+}
+
+func ExampleView() { ChatDemo() }
+`,"ai-elements/checkpoint-demo":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	time "time"
+)
+
+const checkpointLabel = "Button renamed"
+
+// CheckpointDemo splits the conversation with a checkpoint marker: Restore
+// cuts the transcript back to it, and Continue replays the dropped turn.
+func CheckpointDemo() {
+	c := ui.Current()
+	count := ui.NewSignal(4)
+	gen := 0
+	restore := func() {
+		gen++
+		count.Set(2)
+	}
+	cont := func() {
+		gen++
+		run := gen
+		count.Set(3)
+		c.After(700*time.Millisecond, func() {
+			if gen != run {
+				return
+			}
+			count.Set(4)
+		})
+	}
+	conversation().Children(func() {
+		ui.Dynamic(func() {
+			n := count.Get()
+			userTurn("Rename the button component to action.")
+			assistantTurn(func() { paragraph("Renamed Button to Action in components/ui/button.tsx.") })
+			if n >= 2 {
+				tk := theme.TokensOf()
+				canRestore := n > 2
+				components.Marker(components.MarkerSeparator, func() {
+					ui.Text(checkpointLabel).Style(s.FontSize(14), s.Shrink(0), s.TextColor(tk.MutedForeground))
+					if canRestore {
+						components.Button("Restore", components.ButtonProps{
+							Variant: components.ButtonOutline, Size: components.ButtonSizeXS,
+							Title: "Restore to " + checkpointLabel,
+						}).Style(s.Radius(999)).OnClick(restore)
+					}
+				})
+			}
+			if n >= 3 {
+				userTurn("Update the docs to match.")
+			}
+			if n >= 4 {
+				assistantTurn(func() { paragraph("Updated the Button page to say Action.") })
+			}
+		})
+		ui.Dynamic(func() {
+			if count.Get() != 2 {
+				return
+			}
+			replayButton("Continue", cont)
+		})
+	})
+}
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+// conversation is the docs' message column: max-w-sm, gap 4, vertical padding
+// and the min-height the preview leaves around the replay button.
+func conversation() ui.Element {
+	return ui.Column().Style(
+		s.Width(previewWidth(384)), s.Gap(16), s.PaddingY(24), s.MinHeight(288),
+	)
+}
+
+// userTurn draws the person's turn as an end-aligned muted bubble.
+func userTurn(text string) {
+	components.Message(components.MessageEnd, nil, func() {
+		components.MessageContent(components.MessageEnd, func() {
+			components.Bubble(components.BubbleProps{
+				Align: components.BubbleEnd, Variant: components.BubbleMuted,
+			}, text)
+		})
+	})
+}
+
+// assistantTurn draws the agent's turn with the docs' gap-4 content column.
+func assistantTurn(content func()) {
+	components.Message(components.MessageStart, nil, func() {
+		components.MessageContent(components.MessageStart, content).Style(s.Gap(16))
+	})
+}
+
+// replayButton is the outline sm button pinned to the foot of a scripted
+// conversation, as the docs' Replay. The docs' rhea buttons are rounded-2xl,
+// which reads as a pill at sm height.
+func replayButton(label string, action func()) ui.Element {
+	b := components.Button(label, components.ButtonProps{
+		Variant: components.ButtonOutline, Size: components.ButtonSizeSM,
+	}).Style(s.AlignSelf(s.Start), s.MarginTop(s.AutoMargin), s.Radius(999))
+	if action != nil {
+		b.OnClick(action)
+	}
+	return b
+}
+
+func ExampleView() { CheckpointDemo() }
+`,"ai-elements/confirmation-demo":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	time "time"
+)
+
+const confirmationCommand = "rm -rf dist"
+
+// ConfirmationDemo asks before a destructive command, then folds the call
+// into a trace line with the outcome.
+func ConfirmationDemo() {
+	c := ui.Current()
+	stage := ui.NewSignal(0)
+	approved := ui.NewSignal(false)
+	openReasoning := ui.NewSignal(true)
+	gen := 0
+	start := func() {
+		gen++
+		run := gen
+		stage.Set(1)
+		openReasoning.Set(true)
+		c.After(600*time.Millisecond, func() {
+			if gen != run {
+				return
+			}
+			openReasoning.Set(false)
+			stage.Set(2)
+		})
+	}
+	respond := func(ok bool) {
+		if stage.Peek() != 2 {
+			return
+		}
+		run := gen
+		approved.Set(ok)
+		stage.Set(3)
+		if ok {
+			c.After(500*time.Millisecond, func() {
+				if gen != run {
+					return
+				}
+				stage.Set(4)
+			})
+		}
+		c.After(1100*time.Millisecond, func() {
+			if gen != run {
+				return
+			}
+			stage.Set(5)
+		})
+	}
+	reset := func() {
+		gen++
+		stage.Set(0)
+		approved.Set(false)
+		openReasoning.Set(true)
+	}
+	conversation().Children(func() {
+		ui.Dynamic(func() {
+			n := stage.Get()
+			if n == 0 {
+				return
+			}
+			userTurn("Clean up the build folder.")
+			assistantTurn(func() {
+				components.Trace(func() {
+					status, title, icon := components.TraceRunning, "Thinking", (*ui.SVG)(nil)
+					if n >= 2 {
+						status, title, icon = components.TraceDone, "Thought", circleCheck
+					}
+					components.TraceCollapsible(openReasoning, icon, title, "", status, func() {
+						paragraph("The build output lives in dist. Deleting it cannot be undone, so I should ask before I run the command.")
+					})
+				})
+				if n == 2 {
+					components.Item(components.ItemProps{Variant: components.ItemOutline, Size: components.ItemSizeSM}, func() {
+						components.ItemMediaWith(components.ItemMediaProps{Variant: components.ItemMediaIcon}, func() {
+							ui.Icon(terminalIcon).Style(s.FontSize(16))
+						})
+						components.ItemContent(func() {
+							components.ItemTitle("Run " + confirmationCommand + "?")
+							components.ItemDescription("The command runs in this project.")
+						})
+						components.ItemActions(func() {
+							components.Button("Deny", components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeSM}).
+								Style(s.Radius(999)).OnClick(func() { respond(false) })
+							components.Button("Approve", components.ButtonProps{Size: components.ButtonSizeSM}).
+								Style(s.Radius(999)).OnClick(func() { respond(true) })
+						})
+					})
+				}
+				if n >= 3 {
+					components.Trace(func() {
+						title, status := "Running "+confirmationCommand, components.TraceRunning
+						switch {
+						case !approved.Get():
+							title, status = "Denied "+confirmationCommand, components.TraceDone
+						case n >= 4:
+							title, status = "Ran "+confirmationCommand, components.TraceDone
+						}
+						components.TraceLine(terminalIcon, title, "", status)
+					})
+				}
+				if n >= 5 {
+					reply := "Okay, I left the dist folder in place."
+					if approved.Get() {
+						reply = "Removed the dist folder."
+					}
+					paragraph(reply)
+				}
+			})
+		})
+		ui.Dynamic(func() {
+			n := stage.Get()
+			if n >= 1 && n < 5 {
+				return
+			}
+			label, action := "Send message", start
+			if n == 5 {
+				label, action = "Reset", reset
+			}
+			replayButton(label, action)
+		})
+	})
+}
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var terminalIcon = svg(\`<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>\`)
+
+var circleCheck = svg(\`<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+// conversation is the docs' message column: max-w-sm, gap 4, vertical padding
+// and the min-height the preview leaves around the replay button.
+func conversation() ui.Element {
+	return ui.Column().Style(
+		s.Width(previewWidth(384)), s.Gap(16), s.PaddingY(24), s.MinHeight(288),
+	)
+}
+
+// userTurn draws the person's turn as an end-aligned muted bubble.
+func userTurn(text string) {
+	components.Message(components.MessageEnd, nil, func() {
+		components.MessageContent(components.MessageEnd, func() {
+			components.Bubble(components.BubbleProps{
+				Align: components.BubbleEnd, Variant: components.BubbleMuted,
+			}, text)
+		})
+	})
+}
+
+// assistantTurn draws the agent's turn with the docs' gap-4 content column.
+func assistantTurn(content func()) {
+	components.Message(components.MessageStart, nil, func() {
+		components.MessageContent(components.MessageStart, content).Style(s.Gap(16))
+	})
+}
+
+// replayButton is the outline sm button pinned to the foot of a scripted
+// conversation, as the docs' Replay. The docs' rhea buttons are rounded-2xl,
+// which reads as a pill at sm height.
+func replayButton(label string, action func()) ui.Element {
+	b := components.Button(label, components.ButtonProps{
+		Variant: components.ButtonOutline, Size: components.ButtonSizeSM,
+	}).Style(s.AlignSelf(s.Start), s.MarginTop(s.AutoMargin), s.Radius(999))
+	if action != nil {
+		b.OnClick(action)
+	}
+	return b
+}
+
+func ExampleView() { ConfirmationDemo() }
+`,"ai-elements/context-demo":`package example
+
+import (
+	fmt "fmt"
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	math "math"
+	strconv "strconv"
+	strings "strings"
+	time "time"
+)
+
+// formatTokens shortens a count to one decimal of thousands, dropping a
+// trailing .0: 980 -> "980", 10660 -> "10.7k", 128000 -> "128k".
+func formatTokens(v int) string {
+	if v < 1000 {
+		return strconv.Itoa(v)
+	}
+	out := strconv.FormatFloat(float64(v)/1000, 'f', 1, 64)
+	return strings.TrimSuffix(out, ".0") + "k"
+}
+
+// ContextDemo shows the context window as one hover card: the used share, a
+// progress bar and the input, output and reasoning counts.
+func ContextDemo() {
+	const (
+		input, output, reasoning, limit = 8420, 1260, 980, 128000
+	)
+	used := input + output + reasoning
+	percent := int(math.Round(float64(used) / float64(limit) * 100))
+	open := ui.NewSignal(false)
+	trigger := components.Button(fmt.Sprintf("%d%% context", percent), components.ButtonProps{
+		Variant: components.ButtonOutline, Size: components.ButtonSizeSM,
+	}).Style(s.Radius(999))
+	ui.Column().Style(s.Width(previewWidth(384)), s.PaddingY(48), s.Align(s.Center)).Children(func() {
+		components.HoverCard(trigger, open, components.HoverCardProps{
+			Delay: 10 * time.Millisecond, CloseDelay: 100 * time.Millisecond,
+		}, func() {
+			tk := theme.TokensOf()
+			ui.Column().Style(s.Gap(12), s.Width(s.Fill)).Children(func() {
+				ui.Row().Style(s.Align(s.Center), s.Justify(s.SpaceBetween), s.Gap(12), s.Width(s.Fill)).Children(func() {
+					ui.Text("Context").Style(s.FontSize(14), s.FontWeight(500), s.TextColor(tk.Foreground))
+					ui.Text(formatTokens(used)+" / "+formatTokens(limit)).Style(s.FontSize(14), s.TextColor(tk.MutedForeground))
+				})
+				components.Progress(float64(percent)).Style(s.Width(s.Fill))
+				ui.Column().Style(s.Gap(4), s.Width(s.Fill)).Children(func() {
+					for _, row := range []struct {
+						label string
+						value int
+					}{{"Input", input}, {"Output", output}, {"Reasoning", reasoning}} {
+						ui.Row().Style(s.Justify(s.SpaceBetween), s.Gap(12), s.Width(s.Fill)).Children(func() {
+							ui.Text(row.label).Style(s.FontSize(14), s.TextColor(tk.MutedForeground))
+							ui.Text(formatTokens(row.value)).Style(s.FontSize(14), s.TextColor(tk.Foreground))
+						})
+					}
+				})
+			})
+		})
+	})
+}
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func ExampleView() { ContextDemo() }
+`,"ai-elements/file-tree-demo":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+)
+
+type fileNode struct {
+	name, path string
+	folder     bool
+	children   []fileNode
+}
+
+var fileTree = []fileNode{
+	{name: "app", path: "app", folder: true, children: []fileNode{
+		{name: "layout.tsx", path: "app/layout.tsx"},
+		{name: "page.tsx", path: "app/page.tsx"},
+	}},
+	{name: "components", path: "components", folder: true, children: []fileNode{
+		{name: "ui", path: "components/ui", folder: true, children: []fileNode{
+			{name: "button.tsx", path: "components/ui/button.tsx"},
+		}},
+		{name: "login-form.tsx", path: "components/login-form.tsx"},
+	}},
+}
+
+// fileTreeFrame pads a row by one pixel: the row box is 28 tall and 2 wider
+// than its pill, as the docs' button clips its background to the padding box
+// inside its transparent border, leaving a 2px gap between neighbouring pills.
+func fileTreeFrame(content func()) ui.Element {
+	e := ui.Column().Style(s.Width(s.Fill), s.Padding(1))
+	e.Children(content)
+	return e
+}
+
+// styleFileTreeRow dresses a row's ghost sm button as the docs' rhea one: 26
+// inside the frame, 12 px sides, 4 gap, 14 text, pill radius, and the accent
+// foreground when selected.
+func styleFileTreeRow(b ui.Element, label string, on bool) {
+	tk := theme.TokensOf()
+	fg := tk.Foreground
+	if on {
+		fg = tk.AccentForeground
+	}
+	b.Style(
+		s.Height(26), s.Width(s.Fill), s.Radius(999),
+		s.Justify(s.Start), s.Align(s.Center), s.Gap(4),
+		s.PaddingStart(12), s.PaddingEnd(12),
+		s.FontSize(14), s.FontWeight(400), s.TextColor(fg),
+	).Label(label)
+}
+
+func fileTreeFolder(node fileNode, selected *ui.Signal[string]) {
+	open := ui.NewSignal(true)
+	ui.Column().Style(s.Width(s.Fill)).Children(func() {
+		// New builds the trigger under the frame, so the trigger sits inside it.
+		var parts components.CollapsibleParts
+		fileTreeFrame(func() {
+			parts = components.CollapsibleNew(open)
+			trigger := components.StyleButton(parts.Trigger(), "", components.ButtonProps{
+				Variant: components.ButtonGhost, Size: components.ButtonSizeSM,
+			})
+			styleFileTreeRow(trigger, node.name, false)
+			trigger.Children(func() {
+				ui.Icon(chevronRight).Style(s.FontSize(16), s.NoShrink(true), s.Rotate(func() float32 { return 90 * parts.Progress() }))
+				ui.Icon(folderIcon).Style(s.FontSize(16), s.NoShrink(true))
+				ui.Text(node.name).Style(s.SingleLine(true), s.FontSize(14), s.FontWeight(400))
+			})
+		})
+		parts.Content(func() {
+
+			ui.Column().Style(s.Width(s.Fill), s.PaddingStart(16)).Children(func() {
+				for _, child := range node.children {
+					fileTreeNode(child, selected)
+				}
+			})
+		}, s.Width(s.Fill))
+	})
+}
+
+func fileTreeNode(node fileNode, selected *ui.Signal[string]) {
+	if node.folder {
+		fileTreeFolder(node, selected)
+		return
+	}
+	ui.Dynamic(func() {
+		tk := theme.TokensOf()
+		on := selected.Get() == node.path
+		fileTreeFrame(func() {
+			row := components.Button("", components.ButtonProps{
+				Variant: components.ButtonGhost, Size: components.ButtonSizeSM,
+			})
+			styleFileTreeRow(row, node.name, on)
+			if on {
+				row.Style(s.Background(tk.Accent))
+			}
+			row.Children(func() {
+				fg := tk.Foreground
+				if on {
+					fg = tk.AccentForeground
+				}
+				ui.Icon(fileIcon).Style(s.FontSize(16), s.NoShrink(true), s.TextColor(fg))
+				ui.Text(node.name).Style(s.SingleLine(true), s.FontSize(14), s.FontWeight(400), s.TextColor(fg))
+			})
+			row.OnClick(func() { selected.Set(node.path) })
+		})
+	})
+}
+
+// FileTreeDemo is the explorer of two folders: folders collapse, files pick
+// a row and the selected file keeps the accent fill.
+func FileTreeDemo() {
+	selected := ui.NewSignal("components/ui/button.tsx")
+	ui.Column().Style(s.Width(previewWidth(320)), s.PaddingY(24)).Children(func() {
+		for _, node := range fileTree {
+			fileTreeNode(node, selected)
+		}
+	})
+}
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var chevronRight = svg(\`<path d="m9 18 6-6-6-6"/>\`)
+
+var folderIcon = svg(\`<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>\`)
+
+var fileIcon = svg(\`<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func ExampleView() { FileTreeDemo() }
+`,"ai-elements/inline-citation-demo":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	strings "strings"
+	time "time"
+)
+
+type citationSource struct {
+	URL, Title, Description string
+}
+
+var srcStreaming = citationSource{
+	URL:         "https://nextjs.org/docs/app/getting-started/linking-and-navigating#streaming",
+	Title:       "Linking and Navigating",
+	Description: "How the App Router streams a route to the browser.",
+}
+
+var srcSuspense = citationSource{
+	URL:         "https://react.dev/reference/react/Suspense",
+	Title:       "<Suspense>",
+	Description: "Display a fallback until its children have finished loading.",
+}
+
+var srcServerComponents = citationSource{
+	URL:         "https://react.dev/reference/rsc/server-components",
+	Title:       "Server Components",
+	Description: "Components that render ahead of time, on the server.",
+}
+
+var srcLoading = citationSource{
+	URL:         "https://nextjs.org/docs/app/api-reference/file-conventions/loading",
+	Title:       "loading.js",
+	Description: "Show an instant loading state for a route segment.",
+}
+
+var srcChunked = citationSource{
+	URL:         "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Transfer-Encoding",
+	Title:       "Transfer-Encoding",
+	Description: "Send a response as a series of chunks.",
+}
+
+// citationHost is the url's host without a www. prefix, as new URL().hostname.
+func citationHost(raw string) string {
+	rest := strings.TrimPrefix(strings.TrimPrefix(raw, "https://"), "http://")
+	host, _, _ := strings.Cut(rest, "/")
+	return strings.TrimPrefix(host, "www.")
+}
+
+// citation is the inline source pill: a secondary xs button whose hover card
+// previews the page.
+func citation(src citationSource) ui.Element {
+	host := citationHost(src.URL)
+	open := ui.NewSignal(false)
+	trigger := components.Button(host, components.ButtonProps{
+		Variant: components.ButtonSecondary, Size: components.ButtonSizeXS,
+	}).Style(s.Radius(999))
+	components.HoverCard(trigger, open, components.HoverCardProps{
+		Delay: 10 * time.Millisecond, CloseDelay: 100 * time.Millisecond,
+	}, func() {
+		tk := theme.TokensOf()
+		ui.Column().Style(s.Gap(4), s.Width(s.Fill)).Children(func() {
+			ui.Text(src.Title).Style(s.FontSize(14), s.FontWeight(500), s.TextColor(tk.Foreground))
+			ui.Text(src.Description).Style(s.FontSize(14), s.TextColor(tk.MutedForeground))
+			ui.Link(host, src.URL).Label(host+" (opens in a new tab)").Style(
+				s.FontSize(12), s.TextColor(tk.MutedForeground), s.UnderlineOffset(4),
+			)
+		})
+	})
+	return trigger
+}
+
+// citationParagraph lays a sentence with inline citations in the prose flow.
+func citationParagraph(lead string, first citationSource, mid string, second *citationSource, tail string) {
+	ui.RichText(func() {
+		ui.Text(lead)
+		citation(first)
+		if second != nil {
+			ui.Text(mid)
+			citation(*second)
+			ui.Text(tail)
+		}
+	}).Style(s.FontSize(14), s.LineHeight(1.625))
+}
+
+// InlineCitationDemo cites its sources inline: each pill opens a hover card
+// with the page's title, description and link.
+func InlineCitationDemo() {
+	ui.Column().Style(s.Width(previewWidth(384)), s.Gap(12), s.PaddingY(24)).Children(func() {
+		citationParagraph("Next.js streams a route in chunks, so the page shows up before every request finishes. ", srcStreaming, "", nil, "")
+		citationParagraph("Wrap a slow part of the page in a Suspense boundary and React sends the fallback first. When the data resolves, the finished HTML streams into the same response and replaces the fallback, with no extra request from the browser. ", srcSuspense, " Server Components help here, because their code never ships to the browser. ", &srcServerComponents, "")
+		citationParagraph("A loading.tsx file does the same for a whole route segment. ", srcLoading, " It all runs over chunked transfer encoding, so there is nothing extra to set up. ", &srcChunked, "")
+	})
+}
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func ExampleView() { InlineCitationDemo() }
+`,"ai-elements/message-pattern":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	strings "strings"
+	time "time"
+)
+
+const messageReply = "Install Dialog, then open it from the gear button in \`site-header.tsx\`.\\n\\n\`\`\`bash\\nnpx shadcn@latest add dialog\\n\`\`\`\\n\\nWrap the button in a \`DialogTrigger\` and put the settings form in \`DialogContent\`. Focus moves into the dialog when it opens, and **Esc** closes it."
+
+// MessagePattern is one user turn and one agent reply, each with its footer
+// actions: copy, edit, feedback and retry.
+func MessagePattern() {
+	c := ui.Current()
+	userCopied := ui.NewSignal(false)
+	copied := ui.NewSignal(false)
+	feedback := ui.NewSignal("")
+	userText := "How do I add a settings dialog? It should open from the gear icon in the header."
+	ui.Column().Style(s.Width(previewWidth(448)), s.Gap(32), s.PaddingY(24)).Children(func() {
+		components.Message(components.MessageEnd, nil, func() {
+			components.MessageContent(components.MessageEnd, func() {
+				components.Bubble(components.BubbleProps{Align: components.BubbleEnd, Variant: components.BubbleMuted}, userText)
+				components.MessageFooterWith(func() {
+					ui.Dynamic(func() {
+						if userCopied.Get() {
+							actionButton("Copied", checkIcon, nil)
+							return
+						}
+						actionButton("Copy", copyIcon, func() {
+							c.WriteClipboard(userText)
+							userCopied.Set(true)
+							c.After(2*time.Second, func() { userCopied.Set(false) })
+						})
+					})
+					actionButton("Edit", pencilIcon, nil)
+				})
+			}).Style(s.Gap(8))
+		})
+		components.Message(components.MessageStart, nil, func() {
+			components.MessageContent(components.MessageStart, func() {
+				markdown(messageReply)
+				components.MessageFooterWith(func() {
+					ui.Dynamic(func() {
+						if copied.Get() {
+							actionButton("Copied", checkIcon, nil)
+							return
+						}
+						actionButton("Copy", copyIcon, func() {
+							c.WriteClipboard(messageReply)
+							copied.Set(true)
+							c.After(2*time.Second, func() { copied.Set(false) })
+						})
+					})
+					ui.Dynamic(func() {
+						active := feedback.Get() == "like"
+						icon := thumbUp
+						if active {
+							icon = thumbUpFilled
+						}
+						actionButton("Good response", icon, func() {
+							if active {
+								feedback.Set("")
+							} else {
+								feedback.Set("like")
+							}
+						})
+					})
+					ui.Dynamic(func() {
+						active := feedback.Get() == "dislike"
+						icon := thumbDown
+						if active {
+							icon = thumbDownFilled
+						}
+						actionButton("Bad response", icon, func() {
+							if active {
+								feedback.Set("")
+							} else {
+								feedback.Set("dislike")
+							}
+						})
+					})
+					actionButton("Retry", refreshIcon, nil)
+				}).Style(s.PaddingX(0))
+			}).Style(s.Gap(8))
+		})
+	})
+}
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+func svgFilled(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var copyIcon = svg(\`<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>\`)
+
+var checkIcon = svg(\`<path d="M20 6 9 17l-5-5"/>\`)
+
+var pencilIcon = svg(\`<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>\`)
+
+var refreshIcon = svg(\`<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>\`)
+
+var thumbUp = svg(\`<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>\`)
+
+var thumbDown = svg(\`<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>\`)
+
+var thumbUpFilled = svgFilled(\`<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>\`)
+
+var thumbDownFilled = svgFilled(\`<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func actionButton(label string, icon *ui.SVG, onClick func()) ui.Element {
+	b := components.Button("", components.ButtonProps{
+		Variant: components.ButtonGhost, Size: components.ButtonSizeIconSM, Icon: icon, Title: label,
+	}).Style(s.Radius(999))
+	if onClick != nil {
+		b.OnClick(onClick)
+	}
+	return components.Tooltip(b, label)
+}
+
+// richText parses inline code and bold spans in a prose paragraph.
+func richText(text string) ui.Element {
+	tk := theme.TokensOf()
+	e := ui.RichText(func() {
+		for len(text) > 0 {
+			bi := strings.Index(text, "**")
+			ci := strings.Index(text, "\`")
+			next := -1
+			var kind byte
+			if bi >= 0 && (ci < 0 || bi < ci) {
+				next, kind = bi, '*'
+			} else if ci >= 0 {
+				next, kind = ci, '\`'
+			}
+			if next < 0 {
+				ui.Text(text)
+				return
+			}
+			if next > 0 {
+				ui.Text(text[:next])
+			}
+			rest := text[next+1:]
+			if kind == '*' {
+				rest = text[next+2:]
+				end := strings.Index(rest, "**")
+				if end < 0 {
+					ui.Text(text[next:])
+					return
+				}
+				ui.Text(rest[:end]).Style(s.FontWeight(600))
+				text = rest[end+2:]
+				continue
+			}
+			end := strings.Index(rest, "\`")
+			if end < 0 {
+				ui.Text(text[next:])
+				return
+			}
+			ui.Text(rest[:end]).Style(
+				s.Font("Geist Mono"), s.FontSize(12.6), s.Background(tk.Muted), s.Radius(6), s.Padding(2, 4),
+			)
+			text = rest[end+1:]
+		}
+	})
+	e.Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+	return e
+}
+
+// markdown renders prose paragraphs, bullets and fenced code blocks.
+func markdown(text string) ui.Element {
+	e := ui.Column().Style(s.Gap(10), s.Width(s.Fill))
+	e.Children(func() {
+		lines := strings.Split(strings.TrimSpace(text), "\\n")
+		var para []string
+		flush := func() {
+			if len(para) == 0 {
+				return
+			}
+			join := ""
+			for i, line := range para {
+				if i > 0 {
+					join += " "
+				}
+				join += line
+			}
+			richText(join)
+			para = nil
+		}
+		for i := 0; i < len(lines); i++ {
+			line := lines[i]
+			trim := strings.TrimSpace(line)
+			switch {
+			case strings.HasPrefix(trim, "\`\`\`"):
+				flush()
+				var code []string
+				for i++; i < len(lines) && !strings.HasPrefix(strings.TrimSpace(lines[i]), "\`\`\`"); i++ {
+					code = append(code, lines[i])
+				}
+				components.CodeBlockWith(components.CodeBlockProps{}, func() {
+					components.CodeBlockContent(strings.Join(code, "\\n"), components.CodeBlockContentProps{Wrap: true})
+				})
+			case strings.HasPrefix(trim, "- "):
+				flush()
+				ui.Row().Style(s.Gap(8), s.Width(s.Fill), s.Align(s.Start)).Children(func() {
+					ui.Text("•").Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(theme.TokensOf().MutedForeground))
+					richText(strings.TrimPrefix(trim, "- "))
+				})
+			case trim == "":
+				flush()
+			default:
+				para = append(para, trim)
+			}
+		}
+		flush()
+	})
+	return e
+}
+
+func ExampleView() { MessagePattern() }
+`,"ai-elements/model-selector-demo":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	group "github.com/mingslife/shadcn-mygo/components/inputgroup"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	strings "strings"
+)
+
+// composerTextarea is the borderless text area inside an InputGroup, sending
+// on plain Enter while Shift+Enter breaks the line. A positive pad gives it
+// uniform padding (p-3); zero keeps the field's 8/10 padding.
+func composerTextarea(text *ui.Signal[string], placeholder, label string, minHeight, pad float32, onEnter func()) ui.Element {
+	tk := theme.TokensOf()
+	ta := ui.TextAreaBase(text)
+	ta.Lines(3, 1<<20)
+	ta.Placeholder(placeholder)
+	ta.OnTextKey(func(k ui.TextKey) bool {
+		if k.Key == ui.KeyEnter && k.Mods == 0 {
+			if onEnter != nil {
+				onEnter()
+			}
+			return true
+		}
+		return false
+	})
+	attrs := []s.Attr{
+		s.MinHeight(minHeight), s.Width(s.Fill), s.FontSize(14), s.TextColor(tk.Foreground),
+		s.BorderWidth(0), s.BorderColor(s.Transparent), s.Background(s.Transparent),
+	}
+	if pad > 0 {
+		attrs = append(attrs, s.Padding(pad))
+	} else {
+		attrs = append(attrs, s.Padding(8, 10))
+	}
+	return ta.Style(attrs...).FocusRing(false).Label(label)
+}
+
+// composerGroup wraps InputGroup.Custom with the rhea radius and fill.
+func composerGroup(props group.Props, control func() ui.Element) ui.Element {
+	props.Radius = 16
+	e := group.Custom(props, control)
+	return e.Style(s.Background(theme.Adaptive(func(t *theme.Tokens) s.Color {
+		if t.Dark {
+			return theme.Over(t.Background, t.Input.Alpha(0.3))
+		}
+		return theme.Over(t.Background, t.Input.Alpha(0.5))
+	})))
+}
+
+// modelMenu draws the InputGroupButton that opens the provider-grouped model
+// list, writing the chosen model ID to selected.
+func modelMenu(selected *ui.Signal[string], open *ui.Signal[bool]) {
+	ui.Dynamic(func() {
+		tk := theme.TokensOf()
+		id := selected.Get()
+		trigger := components.Button("", components.ButtonProps{
+			Variant: components.ButtonOutline, Size: components.ButtonSizeSM, Title: "Model: " + modelName(id),
+		})
+		trigger.Style(s.Gap(6), s.PaddingX(8), s.FontSize(14), s.Radius(999)).Children(func() {
+			ui.Text(modelName(id)).Style(s.SingleLine(true), s.FontSize(14), s.FontWeight(500), s.TextColor(tk.Foreground))
+			ui.Icon(chevronDown).Style(s.FontSize(16), s.TextColor(tk.MutedForeground))
+		})
+		components.DropdownMenu(trigger, open, components.DropdownMenuProps{Width: 192}, func() {
+			for i, provider := range modelProviders {
+				if i > 0 {
+					components.DropdownMenuSeparator()
+				}
+				components.DropdownMenuLabel(provider.Name)
+				for _, m := range provider.Models {
+					m := m
+					components.DropdownMenuRadioItem(m.Name, func() bool { return selected.Get() == m.ID }, components.DropdownMenuItemProps{}).OnClick(func() {
+						selected.Set(m.ID)
+						open.Set(false)
+					})
+				}
+			}
+		})
+	})
+}
+
+// effortMenu draws the InputGroupButton that opens the reasoning effort list.
+func effortMenu(selected *ui.Signal[string], open *ui.Signal[bool]) {
+	ui.Dynamic(func() {
+		tk := theme.TokensOf()
+		id := selected.Get()
+		trigger := components.Button("", components.ButtonProps{
+			Variant: components.ButtonOutline, Size: components.ButtonSizeSM, Title: "Effort: " + effortName(id),
+		})
+		trigger.Style(s.Gap(6), s.PaddingX(8), s.FontSize(14), s.Radius(999)).Children(func() {
+			ui.Text("Effort").Style(s.SingleLine(true), s.FontSize(14), s.TextColor(tk.MutedForeground))
+			ui.Text(effortName(id)).Style(s.SingleLine(true), s.FontSize(14), s.FontWeight(500), s.TextColor(tk.Foreground))
+			ui.Icon(chevronDown).Style(s.FontSize(16), s.TextColor(tk.MutedForeground))
+		})
+		components.DropdownMenu(trigger, open, components.DropdownMenuProps{Width: 144}, func() {
+			components.DropdownMenuLabel("Effort")
+			for _, e := range effortOptions {
+				e := e
+				components.DropdownMenuRadioItem(e.Name, func() bool { return selected.Get() == e.ID }, components.DropdownMenuItemProps{}).OnClick(func() {
+					selected.Set(e.ID)
+					open.Set(false)
+				})
+			}
+		})
+	})
+}
+
+// ModelSelectorDemo pairs the model and effort menus with a prompt field.
+func ModelSelectorDemo() {
+	text := ui.NewSignal("")
+	model := ui.NewSignal("gpt-5")
+	effort := ui.NewSignal("medium")
+	modelOpen := ui.NewSignal(false)
+	effortOpen := ui.NewSignal(false)
+	send := func() {
+		if strings.TrimSpace(text.Peek()) == "" {
+			return
+		}
+		text.Set("")
+	}
+	ui.Column().Style(s.Width(previewWidth(512)), s.PaddingY(24)).Children(func() {
+		composerGroup(group.Props{
+			Textarea: true,
+			BlockEnd: func() {
+				components.Button("", components.ButtonProps{
+					Variant: components.ButtonOutline, Size: components.ButtonSizeIconSM, Icon: plusIcon, Title: "Attach",
+				}).Style(s.Radius(999))
+				ui.Box().Style(s.Grow(1), s.Height(1))
+				modelMenu(model, modelOpen)
+				effortMenu(effort, effortOpen)
+				ui.Dynamic(func() {
+					can := strings.TrimSpace(text.Get()) != ""
+					components.Button("", components.ButtonProps{
+						Size: components.ButtonSizeIconSM, Icon: arrowUpIcon, Title: "Send", Disabled: !can,
+					}).Style(s.Radius(999)).OnClick(send)
+				})
+			},
+		}, func() ui.Element {
+			return composerTextarea(text, "Ask the agent to change your code...", "Prompt", 64, 12, send)
+		})
+	})
+}
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var chevronDown = svg(\`<path d="m6 9 6 6 6-6"/>\`)
+
+var plusIcon = svg(\`<path d="M5 12h14"/><path d="M12 5v14"/>\`)
+
+var arrowUpIcon = svg(\`<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func modelName(id string) string {
+	for _, p := range modelProviders {
+		for _, m := range p.Models {
+			if m.ID == id {
+				return m.Name
+			}
+		}
+	}
+	return id
+}
+
+func effortName(id string) string {
+	for _, e := range effortOptions {
+		if e.ID == id {
+			return e.Name
+		}
+	}
+	return id
+}
+
+type modelOption struct {
+	ID, Name string
+}
+
+type providerOption struct {
+	Name   string
+	Models []modelOption
+}
+
+var modelProviders = []providerOption{
+	{Name: "OpenAI", Models: []modelOption{{"gpt-5", "GPT-5"}, {"gpt-5-mini", "GPT-5 mini"}}},
+	{Name: "Anthropic", Models: []modelOption{{"claude-sonnet-4-5", "Claude Sonnet 4.5"}, {"claude-haiku-4-5", "Claude Haiku 4.5"}}},
+}
+
+var effortOptions = []modelOption{
+	{"low", "Low"}, {"medium", "Medium"}, {"high", "High"},
+}
+
+func ExampleView() { ModelSelectorDemo() }
+`,"ai-elements/plan-demo":`package example
+
+import (
+	fmt "fmt"
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	time "time"
+)
+
+const (
+	planUser  = "Migrate the dialog components to Base UI."
+	planTitle = "Plan: migrate to Base UI"
+	planReply = "Migrated Dialog and AlertDialog. The type checker passes."
+)
+
+var planSteps = []string{
+	"Install @base-ui/react",
+	"Replace the Radix imports",
+	"Rename asChild to render",
+	"Run the type checker",
+}
+
+// PlanDemo plays the plan: each step turns from running to done while the
+// title counts how many are done.
+func PlanDemo() {
+	c := ui.Current()
+	done := ui.NewSignal(len(planSteps))
+	streaming := ui.NewSignal(false)
+	answered := ui.NewSignal(true)
+	open := ui.NewSignal(true)
+	gen := 0
+	replay := func() {
+		gen++
+		run := gen
+		done.Set(0)
+		streaming.Set(true)
+		answered.Set(false)
+		for i := 0; i < len(planSteps); i++ {
+			at := time.Duration(700*(i+1)) * time.Millisecond
+			i := i
+			c.After(at, func() {
+				if gen != run {
+					return
+				}
+				done.Set(i + 1)
+				if i == len(planSteps)-1 {
+					streaming.Set(false)
+					answered.Set(true)
+				}
+			})
+		}
+	}
+	conversation().Children(func() {
+		userTurn(planUser)
+		assistantTurn(func() {
+			ui.Dynamic(func() {
+				n := done.Get()
+				live := streaming.Get()
+				status := components.TraceDone
+				if live && n < len(planSteps) {
+					status = components.TraceRunning
+				}
+				components.Trace(func() {
+					components.TraceCollapsible(open, routeIcon, planTitle,
+						fmt.Sprintf("%d of %d done", n, len(planSteps)), status, func() {
+							components.Trace(func() {
+								for i, title := range planSteps {
+									stepStatus := components.TraceDone
+									icon := circleCheck
+									switch {
+									case i < n:
+									case live && i == n:
+										stepStatus, icon = components.TraceRunning, circleDot
+									default:
+										stepStatus, icon = components.TracePending, circleIcon
+									}
+									components.TraceLine(icon, title, "", stepStatus)
+								}
+							})
+						})
+				})
+				if answered.Get() {
+					paragraph(planReply)
+				}
+			})
+		})
+		ui.Dynamic(func() {
+			if streaming.Get() {
+				return
+			}
+			replayButton("Replay", replay)
+		})
+	})
+}
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var circleCheck = svg(\`<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>\`)
+
+var circleIcon = svg(\`<circle cx="12" cy="12" r="10"/>\`)
+
+var circleDot = svg(\`<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/>\`)
+
+var routeIcon = svg(\`<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+// conversation is the docs' message column: max-w-sm, gap 4, vertical padding
+// and the min-height the preview leaves around the replay button.
+func conversation() ui.Element {
+	return ui.Column().Style(
+		s.Width(previewWidth(384)), s.Gap(16), s.PaddingY(24), s.MinHeight(288),
+	)
+}
+
+// userTurn draws the person's turn as an end-aligned muted bubble.
+func userTurn(text string) {
+	components.Message(components.MessageEnd, nil, func() {
+		components.MessageContent(components.MessageEnd, func() {
+			components.Bubble(components.BubbleProps{
+				Align: components.BubbleEnd, Variant: components.BubbleMuted,
+			}, text)
+		})
+	})
+}
+
+// assistantTurn draws the agent's turn with the docs' gap-4 content column.
+func assistantTurn(content func()) {
+	components.Message(components.MessageStart, nil, func() {
+		components.MessageContent(components.MessageStart, content).Style(s.Gap(16))
+	})
+}
+
+// replayButton is the outline sm button pinned to the foot of a scripted
+// conversation, as the docs' Replay. The docs' rhea buttons are rounded-2xl,
+// which reads as a pill at sm height.
+func replayButton(label string, action func()) ui.Element {
+	b := components.Button(label, components.ButtonProps{
+		Variant: components.ButtonOutline, Size: components.ButtonSizeSM,
+	}).Style(s.AlignSelf(s.Start), s.MarginTop(s.AutoMargin), s.Radius(999))
+	if action != nil {
+		b.OnClick(action)
+	}
+	return b
+}
+
+func ExampleView() { PlanDemo() }
+`,"ai-elements/plan-description":`package example
+
+import (
+	fmt "fmt"
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+)
+
+var planDescriptionSteps = []string{
+	"Add a dark variant to the theme tokens",
+	"Read the theme from a cookie on the server",
+	"Add a toggle to the settings page",
+	"Check contrast on the charts",
+}
+
+// PlanDescription is a settled plan with a sentence above its steps.
+func PlanDescription() {
+	open := ui.NewSignal(true)
+	ui.Column().Style(s.Width(previewWidth(384)), s.PaddingY(24)).Children(func() {
+		components.Trace(func() {
+			components.TraceCollapsible(open, routeIcon, "Plan: add dark mode",
+				fmt.Sprintf("1 of %d done", len(planDescriptionSteps)), components.TraceDone, func() {
+					ui.Column().Style(s.Gap(12), s.Width(s.Fill)).Children(func() {
+						paragraph("Store the theme in a cookie so the server renders the right one and the page does not flash on load.")
+						components.Trace(func() {
+							for i, title := range planDescriptionSteps {
+								status, icon := components.TracePending, circleIcon
+								if i == 0 {
+									status, icon = components.TraceDone, circleCheck
+								}
+								components.TraceLine(icon, title, "", status)
+							}
+						})
+					})
+				})
+		})
+	})
+}
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var circleCheck = svg(\`<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>\`)
+
+var circleIcon = svg(\`<circle cx="12" cy="12" r="10"/>\`)
+
+var routeIcon = svg(\`<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+func ExampleView() { PlanDescription() }
+`,"ai-elements/prompt-input-demo":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	group "github.com/mingslife/shadcn-mygo/components/inputgroup"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	strings "strings"
+)
+
+// composerTextarea is the borderless text area inside an InputGroup, sending
+// on plain Enter while Shift+Enter breaks the line. A positive pad gives it
+// uniform padding (p-3); zero keeps the field's 8/10 padding.
+func composerTextarea(text *ui.Signal[string], placeholder, label string, minHeight, pad float32, onEnter func()) ui.Element {
+	tk := theme.TokensOf()
+	ta := ui.TextAreaBase(text)
+	ta.Lines(3, 1<<20)
+	ta.Placeholder(placeholder)
+	ta.OnTextKey(func(k ui.TextKey) bool {
+		if k.Key == ui.KeyEnter && k.Mods == 0 {
+			if onEnter != nil {
+				onEnter()
+			}
+			return true
+		}
+		return false
+	})
+	attrs := []s.Attr{
+		s.MinHeight(minHeight), s.Width(s.Fill), s.FontSize(14), s.TextColor(tk.Foreground),
+		s.BorderWidth(0), s.BorderColor(s.Transparent), s.Background(s.Transparent),
+	}
+	if pad > 0 {
+		attrs = append(attrs, s.Padding(pad))
+	} else {
+		attrs = append(attrs, s.Padding(8, 10))
+	}
+	return ta.Style(attrs...).FocusRing(false).Label(label)
+}
+
+// composerGroup wraps InputGroup.Custom with the rhea radius and fill.
+func composerGroup(props group.Props, control func() ui.Element) ui.Element {
+	props.Radius = 16
+	e := group.Custom(props, control)
+	return e.Style(s.Background(theme.Adaptive(func(t *theme.Tokens) s.Color {
+		if t.Dark {
+			return theme.Over(t.Background, t.Input.Alpha(0.3))
+		}
+		return theme.Over(t.Background, t.Input.Alpha(0.5))
+	})))
+}
+
+// modelMenu draws the InputGroupButton that opens the provider-grouped model
+// list, writing the chosen model ID to selected.
+func modelMenu(selected *ui.Signal[string], open *ui.Signal[bool]) {
+	ui.Dynamic(func() {
+		tk := theme.TokensOf()
+		id := selected.Get()
+		trigger := components.Button("", components.ButtonProps{
+			Variant: components.ButtonOutline, Size: components.ButtonSizeSM, Title: "Model: " + modelName(id),
+		})
+		trigger.Style(s.Gap(6), s.PaddingX(8), s.FontSize(14), s.Radius(999)).Children(func() {
+			ui.Text(modelName(id)).Style(s.SingleLine(true), s.FontSize(14), s.FontWeight(500), s.TextColor(tk.Foreground))
+			ui.Icon(chevronDown).Style(s.FontSize(16), s.TextColor(tk.MutedForeground))
+		})
+		components.DropdownMenu(trigger, open, components.DropdownMenuProps{Width: 192}, func() {
+			for i, provider := range modelProviders {
+				if i > 0 {
+					components.DropdownMenuSeparator()
+				}
+				components.DropdownMenuLabel(provider.Name)
+				for _, m := range provider.Models {
+					m := m
+					components.DropdownMenuRadioItem(m.Name, func() bool { return selected.Get() == m.ID }, components.DropdownMenuItemProps{}).OnClick(func() {
+						selected.Set(m.ID)
+						open.Set(false)
+					})
+				}
+			}
+		})
+	})
+}
+
+// effortMenu draws the InputGroupButton that opens the reasoning effort list.
+func effortMenu(selected *ui.Signal[string], open *ui.Signal[bool]) {
+	ui.Dynamic(func() {
+		tk := theme.TokensOf()
+		id := selected.Get()
+		trigger := components.Button("", components.ButtonProps{
+			Variant: components.ButtonOutline, Size: components.ButtonSizeSM, Title: "Effort: " + effortName(id),
+		})
+		trigger.Style(s.Gap(6), s.PaddingX(8), s.FontSize(14), s.Radius(999)).Children(func() {
+			ui.Text("Effort").Style(s.SingleLine(true), s.FontSize(14), s.TextColor(tk.MutedForeground))
+			ui.Text(effortName(id)).Style(s.SingleLine(true), s.FontSize(14), s.FontWeight(500), s.TextColor(tk.Foreground))
+			ui.Icon(chevronDown).Style(s.FontSize(16), s.TextColor(tk.MutedForeground))
+		})
+		components.DropdownMenu(trigger, open, components.DropdownMenuProps{Width: 144}, func() {
+			components.DropdownMenuLabel("Effort")
+			for _, e := range effortOptions {
+				e := e
+				components.DropdownMenuRadioItem(e.Name, func() bool { return selected.Get() == e.ID }, components.DropdownMenuItemProps{}).OnClick(func() {
+					selected.Set(e.ID)
+					open.Set(false)
+				})
+			}
+		})
+	})
+}
+
+var sampleFiles = []string{"design-system.png", "api-notes.md", "sales-dashboard.pdf"}
+
+// PromptInputDemo composes attachments, the model and effort menus, and the
+// send button inside one field.
+func PromptInputDemo() {
+	text := ui.NewSignal("")
+	model := ui.NewSignal("gpt-5")
+	effort := ui.NewSignal("medium")
+	modelOpen := ui.NewSignal(false)
+	effortOpen := ui.NewSignal(false)
+	files := ui.NewSignalFunc([]string(nil), nil)
+	added := 0
+	removeFile := func(name string) {
+		cur := files.Peek()
+		next := make([]string, 0, len(cur))
+		for _, f := range cur {
+			if f != name {
+				next = append(next, f)
+			}
+		}
+		files.Set(next)
+	}
+	attach := func() {
+		cur := files.Peek()
+		if len(cur) >= 2 {
+			return
+		}
+		name := sampleFiles[added%len(sampleFiles)]
+		added++
+		files.Set(append(append([]string(nil), cur...), name))
+	}
+	send := func() {
+		if strings.TrimSpace(text.Peek()) == "" {
+			return
+		}
+		text.Set("")
+		files.Set(nil)
+	}
+	ui.Column().Style(s.Width(previewWidth(512)), s.PaddingY(24)).Children(func() {
+		ui.Dynamic(func() {
+			list := files.Get()
+			props := group.Props{Textarea: true}
+			if len(list) > 0 {
+				props.BlockStart = func() {
+					for _, name := range list {
+						name := name
+						components.Attachment(components.AttachmentProps{
+							Title: name, Icon: fileTextIcon, Size: components.AttachmentSizeSM,
+							Removable: true, OnRemove: func() { removeFile(name) },
+						})
+					}
+				}
+			}
+			props.BlockEnd = func() {
+				components.Button("", components.ButtonProps{
+					Variant: components.ButtonOutline, Size: components.ButtonSizeIconSM, Icon: plusIcon, Title: "Attach files",
+				}).Style(s.Radius(999)).OnClick(attach)
+				ui.Box().Style(s.Grow(1), s.Height(1))
+				modelMenu(model, modelOpen)
+				effortMenu(effort, effortOpen)
+				ui.Dynamic(func() {
+					can := strings.TrimSpace(text.Get()) != ""
+					components.Button("", components.ButtonProps{
+						Size: components.ButtonSizeIconSM, Icon: arrowUpIcon, Title: "Send", Disabled: !can,
+					}).Style(s.Radius(999)).OnClick(send)
+				})
+			}
+			composerGroup(props, func() ui.Element {
+				return composerTextarea(text, "Ask the agent to change your code...", "Prompt", 64, 12, send)
+			})
+		})
+	})
+}
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var fileTextIcon = svg(\`<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>\`)
+
+var chevronDown = svg(\`<path d="m6 9 6 6 6-6"/>\`)
+
+var plusIcon = svg(\`<path d="M5 12h14"/><path d="M12 5v14"/>\`)
+
+var arrowUpIcon = svg(\`<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func modelName(id string) string {
+	for _, p := range modelProviders {
+		for _, m := range p.Models {
+			if m.ID == id {
+				return m.Name
+			}
+		}
+	}
+	return id
+}
+
+func effortName(id string) string {
+	for _, e := range effortOptions {
+		if e.ID == id {
+			return e.Name
+		}
+	}
+	return id
+}
+
+type modelOption struct {
+	ID, Name string
+}
+
+type providerOption struct {
+	Name   string
+	Models []modelOption
+}
+
+var modelProviders = []providerOption{
+	{Name: "OpenAI", Models: []modelOption{{"gpt-5", "GPT-5"}, {"gpt-5-mini", "GPT-5 mini"}}},
+	{Name: "Anthropic", Models: []modelOption{{"claude-sonnet-4-5", "Claude Sonnet 4.5"}, {"claude-haiku-4-5", "Claude Haiku 4.5"}}},
+}
+
+var effortOptions = []modelOption{
+	{"low", "Low"}, {"medium", "Medium"}, {"high", "High"},
+}
+
+func ExampleView() { PromptInputDemo() }
+`,"ai-elements/queue-demo":`package example
+
+import (
+	fmt "fmt"
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	time "time"
+)
+
+const (
+	queueUser  = "Add dark mode to the settings page."
+	queueReply = "Dark mode is in. The toggle is under Settings, Appearance."
+)
+
+var queueTodos = []string{
+	"Add a dark variant to the theme tokens",
+	"Read the theme from a cookie",
+	"Add a toggle to the settings page",
+	"Check contrast on the charts",
+}
+
+type todoStatus int
+
+const (
+	todoPending todoStatus = iota
+	todoProgress
+	todoCompleted
+)
+
+// todoLine draws one todo: the icon shows its status, and the in-progress
+// todo shimmers while the reply streams.
+func todoLine(title string, status todoStatus, streaming bool) {
+	glyph := circleIcon
+	lineStatus := components.TraceDone
+	switch status {
+	case todoCompleted:
+		glyph = circleCheck
+	case todoProgress:
+		glyph = circleDot
+		if streaming {
+			lineStatus = components.TraceRunning
+		}
+	}
+	components.TraceLine(glyph, title, "", lineStatus)
+}
+
+func todoStatusAt(index, current int) todoStatus {
+	switch {
+	case index < current:
+		return todoCompleted
+	case index == current:
+		return todoProgress
+	}
+	return todoPending
+}
+
+// QueueDemo plays the todo list: todos move from "to do" to "completed" one at
+// a time as the agent works.
+func QueueDemo() {
+	c := ui.Current()
+	current := ui.NewSignal(len(queueTodos))
+	streaming := ui.NewSignal(false)
+	answered := ui.NewSignal(true)
+	pendingOpen := ui.NewSignal(true)
+	completedOpen := ui.NewSignal(true)
+	gen := 0
+	replay := func() {
+		gen++
+		run := gen
+		current.Set(0)
+		streaming.Set(true)
+		answered.Set(false)
+		for i := 0; i < len(queueTodos); i++ {
+			at := time.Duration(800*(i+1)) * time.Millisecond
+			i := i
+			c.After(at, func() {
+				if gen != run {
+					return
+				}
+				current.Set(i + 1)
+				if i == len(queueTodos)-1 {
+					streaming.Set(false)
+					answered.Set(true)
+				}
+			})
+		}
+	}
+	conversation().Children(func() {
+		userTurn(queueUser)
+		assistantTurn(func() {
+			ui.Dynamic(func() {
+				n := current.Get()
+				live := streaming.Get()
+				var pending, completed []int
+				for i := range queueTodos {
+					if todoStatusAt(i, n) == todoCompleted {
+						completed = append(completed, i)
+					} else {
+						pending = append(pending, i)
+					}
+				}
+				components.Trace(func() {
+					if len(pending) > 0 {
+						components.TraceCollapsible(pendingOpen, listTodoIcon,
+							fmt.Sprintf("%d to do", len(pending)), "", components.TraceDone, func() {
+								components.Trace(func() {
+									for _, i := range pending {
+										todoLine(queueTodos[i], todoStatusAt(i, n), live)
+									}
+								})
+							})
+					}
+					if len(completed) > 0 {
+						components.TraceCollapsible(completedOpen, listChecks,
+							fmt.Sprintf("%d completed", len(completed)), "", components.TraceDone, func() {
+								components.Trace(func() {
+									for _, i := range completed {
+										todoLine(queueTodos[i], todoStatusAt(i, n), live)
+									}
+								})
+							})
+					}
+				})
+				if answered.Get() {
+					paragraph(queueReply)
+				}
+			})
+		})
+		ui.Dynamic(func() {
+			if streaming.Get() {
+				return
+			}
+			replayButton("Replay", replay)
+		})
+	})
+}
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var circleCheck = svg(\`<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>\`)
+
+var circleIcon = svg(\`<circle cx="12" cy="12" r="10"/>\`)
+
+var circleDot = svg(\`<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/>\`)
+
+var listTodoIcon = svg(\`<rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>\`)
+
+var listChecks = svg(\`<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+// conversation is the docs' message column: max-w-sm, gap 4, vertical padding
+// and the min-height the preview leaves around the replay button.
+func conversation() ui.Element {
+	return ui.Column().Style(
+		s.Width(previewWidth(384)), s.Gap(16), s.PaddingY(24), s.MinHeight(288),
+	)
+}
+
+// userTurn draws the person's turn as an end-aligned muted bubble.
+func userTurn(text string) {
+	components.Message(components.MessageEnd, nil, func() {
+		components.MessageContent(components.MessageEnd, func() {
+			components.Bubble(components.BubbleProps{
+				Align: components.BubbleEnd, Variant: components.BubbleMuted,
+			}, text)
+		})
+	})
+}
+
+// assistantTurn draws the agent's turn with the docs' gap-4 content column.
+func assistantTurn(content func()) {
+	components.Message(components.MessageStart, nil, func() {
+		components.MessageContent(components.MessageStart, content).Style(s.Gap(16))
+	})
+}
+
+// replayButton is the outline sm button pinned to the foot of a scripted
+// conversation, as the docs' Replay. The docs' rhea buttons are rounded-2xl,
+// which reads as a pill at sm height.
+func replayButton(label string, action func()) ui.Element {
+	b := components.Button(label, components.ButtonProps{
+		Variant: components.ButtonOutline, Size: components.ButtonSizeSM,
+	}).Style(s.AlignSelf(s.Start), s.MarginTop(s.AutoMargin), s.Radius(999))
+	if action != nil {
+		b.OnClick(action)
+	}
+	return b
+}
+
+func ExampleView() { QueueDemo() }
+`,"ai-elements/queue-descriptions":`package example
+
+import (
+	fmt "fmt"
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+)
+
+type queueItem struct {
+	title       string
+	description string
+	done        bool
+}
+
+var queueDescriptionTodos = []queueItem{
+	{"Write the migration guide", "Cover the renamed props and the new data attributes.", true},
+	{"Add a changeset", "", true},
+	{"Fix the focus ring on the select trigger", "It is clipped by overflow-hidden on the field.", false},
+	{"Update the registry snapshots", "", false},
+	{"Add tests for the combobox", "Typing, clearing and keyboard selection.", false},
+}
+
+// QueueDescriptions is a settled queue whose todos that have a description
+// open to show it.
+func QueueDescriptions() {
+	pendingOpen := ui.NewSignal(true)
+	completedOpen := ui.NewSignal(false)
+	var pending, completed []queueItem
+	for _, todo := range queueDescriptionTodos {
+		if todo.done {
+			completed = append(completed, todo)
+		} else {
+			pending = append(pending, todo)
+		}
+	}
+	todoRow := func(todo queueItem) {
+		glyph := circleIcon
+		if todo.done {
+			glyph = circleCheck
+		}
+		if todo.description == "" {
+			components.TraceLine(glyph, todo.title, "", components.TraceDone)
+			return
+		}
+		open := ui.NewSignal(false)
+		components.TraceCollapsible(open, glyph, todo.title, "", components.TraceDone, func() {
+			paragraph(todo.description)
+		})
+	}
+	ui.Column().Style(s.Width(previewWidth(384)), s.PaddingY(24)).Children(func() {
+		components.Trace(func() {
+			components.TraceCollapsible(pendingOpen, listTodoIcon,
+				fmt.Sprintf("%d to do", len(pending)), "", components.TraceDone, func() {
+					components.Trace(func() {
+						for _, todo := range pending {
+							todoRow(todo)
+						}
+					})
+				})
+			components.TraceCollapsible(completedOpen, listChecks,
+				fmt.Sprintf("%d completed", len(completed)), "", components.TraceDone, func() {
+					components.Trace(func() {
+						for _, todo := range completed {
+							todoRow(todo)
+						}
+					})
+				})
+		})
+	})
+}
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var circleCheck = svg(\`<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>\`)
+
+var circleIcon = svg(\`<circle cx="12" cy="12" r="10"/>\`)
+
+var listTodoIcon = svg(\`<rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>\`)
+
+var listChecks = svg(\`<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+func ExampleView() { QueueDescriptions() }
+`,"ai-elements/reasoning-demo":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	time "time"
+)
+
+const (
+	reasoningText         = "The deploy log has three phases. Install takes 38s and next build takes 52s, both normal for this repo.\\n\\nImage optimization takes 3m 50s. It reruns on every deploy because its cache key includes the commit hash, so the cache never hits."
+	reasoningReply        = "Image optimization is the bottleneck. Key its cache on the lockfile and the image directory instead of the commit hash, and the deploy should take under two minutes."
+	reasoningDurationText = "The build log shows install and compile finish in under a minute. Image optimization takes almost four, and it reruns on every deploy because the cache key includes the commit hash."
+)
+
+// ReasoningDemo plays the streaming reasoning row: the line reads "Thinking"
+// while the model thinks, then closes and reads "Thought for 5s".
+func ReasoningDemo() {
+	c := ui.Current()
+	phase := ui.NewSignal(2)
+	open := ui.NewSignal(true)
+	start := func() {
+		phase.Set(1)
+		open.Set(true)
+		c.After(900*time.Millisecond, func() {
+			if phase.Peek() == 1 {
+				open.Set(false)
+				phase.Set(2)
+			}
+		})
+	}
+	ui.Column().Style(s.Width(previewWidth(384)), s.Gap(16), s.PaddingY(24)).Children(func() {
+		components.Message(components.MessageEnd, nil, func() {
+			components.MessageContent(components.MessageEnd, func() {
+				components.Bubble(components.BubbleProps{Align: components.BubbleEnd, Variant: components.BubbleMuted}, "Why is the checkout deploy so slow?")
+			})
+		})
+		ui.Dynamic(func() {
+			p := phase.Get()
+			if p == 1 {
+				components.Trace(func() {
+					components.TraceCollapsible(open, nil, "Thinking", "", components.TraceRunning, func() {
+						paragraph(reasoningText)
+					})
+				})
+				return
+			}
+			components.Trace(func() {
+				components.TraceCollapsible(open, nil, "Thought for 5s", "", components.TraceDone, func() {
+					paragraph(reasoningText)
+				})
+			})
+			paragraph(reasoningReply)
+		})
+		ui.Dynamic(func() {
+			if phase.Get() == 1 {
+				return
+			}
+			components.Button("Replay", components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeSM}).
+				Style(s.Radius(999)).OnClick(start)
+		})
+	})
+}
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+func ExampleView() { ReasoningDemo() }
+`,"ai-elements/reasoning-duration":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+)
+
+const (
+	reasoningText         = "The deploy log has three phases. Install takes 38s and next build takes 52s, both normal for this repo.\\n\\nImage optimization takes 3m 50s. It reruns on every deploy because its cache key includes the commit hash, so the cache never hits."
+	reasoningReply        = "Image optimization is the bottleneck. Key its cache on the lockfile and the image directory instead of the commit hash, and the deploy should take under two minutes."
+	reasoningDurationText = "The build log shows install and compile finish in under a minute. Image optimization takes almost four, and it reruns on every deploy because the cache key includes the commit hash."
+)
+
+// ReasoningDuration shows the settled reasoning row with its duration note,
+// as "Thought · 12s".
+func ReasoningDuration() {
+	open := ui.NewSignal(false)
+	ui.Column().Style(s.Width(previewWidth(384)), s.PaddingY(24)).Children(func() {
+		components.Trace(func() {
+			components.TraceCollapsible(open, circleCheck, "Thought", "12s", components.TraceDone, func() {
+				paragraph(reasoningDurationText)
+			})
+		})
+	})
+}
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var circleCheck = svg(\`<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+func ExampleView() { ReasoningDuration() }
+`,"ai-elements/sources-demo":`package example
+
+import (
+	fmt "fmt"
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	time "time"
+)
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var globeIcon = svg(\`<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+// conversation is the docs' message column: max-w-sm, gap 4, vertical padding
+// and the min-height the preview leaves around the replay button.
+func conversation() ui.Element {
+	return ui.Column().Style(
+		s.Width(previewWidth(384)), s.Gap(16), s.PaddingY(24), s.MinHeight(288),
+	)
+}
+
+// userTurn draws the person's turn as an end-aligned muted bubble.
+func userTurn(text string) {
+	components.Message(components.MessageEnd, nil, func() {
+		components.MessageContent(components.MessageEnd, func() {
+			components.Bubble(components.BubbleProps{
+				Align: components.BubbleEnd, Variant: components.BubbleMuted,
+			}, text)
+		})
+	})
+}
+
+// assistantTurn draws the agent's turn with the docs' gap-4 content column.
+func assistantTurn(content func()) {
+	components.Message(components.MessageStart, nil, func() {
+		components.MessageContent(components.MessageStart, content).Style(s.Gap(16))
+	})
+}
+
+// replayButton is the outline sm button pinned to the foot of a scripted
+// conversation, as the docs' Replay. The docs' rhea buttons are rounded-2xl,
+// which reads as a pill at sm height.
+func replayButton(label string, action func()) ui.Element {
+	b := components.Button(label, components.ButtonProps{
+		Variant: components.ButtonOutline, Size: components.ButtonSizeSM,
+	}).Style(s.AlignSelf(s.Start), s.MarginTop(s.AutoMargin), s.Radius(999))
+	if action != nil {
+		b.OnClick(action)
+	}
+	return b
+}
+
+// linkRow is a trace line inside an anchor-styled row that opens a url, as
+// <a href> around a TraceLine.
+func linkRow(icon *ui.SVG, title, desc, url string) ui.Element {
+	b := ui.ButtonBase().Style(
+		s.AlignSelf(s.Start), s.Justify(s.Start), s.MaxWidth(s.Percent(100)), s.MinWidth(0), s.Shrink(1),
+		s.Cursor(s.CursorPointer), s.Radius(theme.TokensOf().Radius),
+	).Role(ui.RoleLink).Label(title).Focusable().FocusRing(false)
+	b.Children(func() { components.TraceLine(icon, title, desc, components.TraceDone) })
+	b.OnClick(func() { ui.Current().OpenURL(url) })
+	return b
+}
+
+const (
+	sourcesQuestion = "How do I start an Astro project with pnpm?"
+	sourcesAnswer   = "Run pnpm create astro@latest and follow the prompts. It scaffolds the project and installs the dependencies."
+)
+
+type sourceRef struct {
+	Title, URL string
+}
+
+var sourceRefs = []sourceRef{
+	{"Install Astro | docs.astro.build", "https://docs.astro.build/en/install-and-setup/"},
+	{"create-astro | npmjs.com", "https://www.npmjs.com/package/create-astro"},
+	{"Install Astro | docs.astro.build", "https://docs.astro.build/en/install-and-setup/"},
+	{"pnpm create | pnpm.io", "https://pnpm.io/cli/create"},
+}
+
+// uniqueSources keeps the first result per url, as the docs' Sources does.
+func uniqueSources() []sourceRef {
+	seen := map[string]bool{}
+	var out []sourceRef
+	for _, ref := range sourceRefs {
+		if seen[ref.URL] {
+			continue
+		}
+		seen[ref.URL] = true
+		out = append(out, ref)
+	}
+	return out
+}
+
+// SourcesDemo answers the setup question with a collapsible source list that
+// replays the streaming answer.
+func SourcesDemo() {
+	c := ui.Current()
+	step := ui.NewSignal(3)
+	open := ui.NewSignal(true)
+	refs := uniqueSources()
+	gen := 0
+	replay := func() {
+		gen++
+		run := gen
+		step.Set(1)
+		open.Set(true)
+		c.After(500*time.Millisecond, func() {
+			if gen != run {
+				return
+			}
+			step.Set(2)
+		})
+		c.After(900*time.Millisecond, func() {
+			if gen != run {
+				return
+			}
+			step.Set(3)
+		})
+	}
+	conversation().Children(func() {
+		userTurn(sourcesQuestion)
+		assistantTurn(func() {
+			ui.Dynamic(func() {
+				n := step.Get()
+				if n < 2 {
+					return
+				}
+				paragraph(sourcesAnswer)
+				if n < 3 {
+					return
+				}
+				components.Trace(func() {
+					components.TraceCollapsible(open, globeIcon, fmt.Sprintf("Used %d sources", len(refs)), "", components.TraceDone, func() {
+						components.Trace(func() {
+							for _, ref := range refs {
+								linkRow(nil, ref.Title, "↗", ref.URL)
+							}
+						})
+					})
+				})
+			})
+		})
+		ui.Dynamic(func() {
+			if step.Get() < 3 {
+				return
+			}
+			replayButton("Replay", replay)
+		})
+	})
+}
+
+func ExampleView() { SourcesDemo() }
+`,"ai-elements/stack-trace-demo":`package example
+
+import (
+	fmt "fmt"
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	strings "strings"
+	time "time"
+)
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var terminalIcon = svg(\`<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>\`)
+
+var fileCodeIcon = svg(\`<path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/>\`)
+
+var layersIcon = svg(\`<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+// conversation is the docs' message column: max-w-sm, gap 4, vertical padding
+// and the min-height the preview leaves around the replay button.
+func conversation() ui.Element {
+	return ui.Column().Style(
+		s.Width(previewWidth(384)), s.Gap(16), s.PaddingY(24), s.MinHeight(288),
+	)
+}
+
+// userTurn draws the person's turn as an end-aligned muted bubble.
+func userTurn(text string) {
+	components.Message(components.MessageEnd, nil, func() {
+		components.MessageContent(components.MessageEnd, func() {
+			components.Bubble(components.BubbleProps{
+				Align: components.BubbleEnd, Variant: components.BubbleMuted,
+			}, text)
+		})
+	})
+}
+
+// assistantTurn draws the agent's turn with the docs' gap-4 content column.
+func assistantTurn(content func()) {
+	components.Message(components.MessageStart, nil, func() {
+		components.MessageContent(components.MessageStart, content).Style(s.Gap(16))
+	})
+}
+
+// replayButton is the outline sm button pinned to the foot of a scripted
+// conversation, as the docs' Replay. The docs' rhea buttons are rounded-2xl,
+// which reads as a pill at sm height.
+func replayButton(label string, action func()) ui.Element {
+	b := components.Button(label, components.ButtonProps{
+		Variant: components.ButtonOutline, Size: components.ButtonSizeSM,
+	}).Style(s.AlignSelf(s.Start), s.MarginTop(s.AutoMargin), s.Radius(999))
+	if action != nil {
+		b.OnClick(action)
+	}
+	return b
+}
+
+// descriptionCode is the muted monospace list the stack trace and framework
+// frames render their lines in.
+func descriptionCode(lines []string, dim func(i int) bool) ui.Element {
+	tk := theme.TokensOf()
+	e := ui.Column().Style(
+		s.Gap(4), s.Padding(12), s.Radius(tk.Radius-2), s.Background(tk.Muted),
+		s.Width(s.Fill), s.MinWidth(0), s.Overflow(s.ScrollX),
+	)
+	e.Children(func() {
+		for i, line := range lines {
+			fg := theme.Adaptive(func(t *theme.Tokens) s.Color {
+				if dim != nil && dim(i) {
+					return t.MutedForeground
+				}
+				return t.Foreground
+			})
+			ui.Text(line).Style(
+				s.Font("Geist Mono"), s.FontSize(12), s.LineHeight(1.5), s.SingleLine(true), s.Shrink(0), s.TextColor(fg),
+			)
+		}
+	})
+	return e
+}
+
+func codeSmall(text string) {
+	components.CodeBlockWith(components.CodeBlockProps{Small: true}, func() {
+		components.CodeBlockContent(text, components.CodeBlockContentProps{Wrap: true, MaxHeight: 256})
+	})
+}
+
+const (
+	stackUser  = "Reset the database and seed it."
+	stackReply = "The migrations ran, but the seed failed in seedUsers. One fixture has no profile, so profile.email is undefined."
+)
+
+const stackDemo = \`TypeError: Cannot read properties of undefined (reading 'email')
+    at seedUsers (prisma/seed.ts:27:34)
+    at main (prisma/seed.ts:51:9)
+    at Module._compile (node:internal/modules/cjs/loader:1554:14)
+    at Object.transformer (node_modules/tsx/dist/register.cjs:3:1104)
+    at Module.load (node:internal/modules/cjs/loader:1289:32)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\`
+
+const migrateOutput = \`Database reset successful
+
+The following migrations have been applied:
+
+migrations/
+  └─ 20260912_init/
+  └─ 20260920_add_profiles/\`
+
+type frame struct {
+	line     string
+	name     string
+	file     string
+	lineNo   string
+	internal bool
+}
+
+// parseStack splits a stack into its error line and frames. Frames from
+// node_modules or node: internals stay muted and fold under their own line.
+func parseStack(stack string) (errText string, app, internal []frame) {
+	lines := strings.Split(strings.TrimSpace(stack), "\\n")
+	for i, raw := range lines {
+		line := strings.TrimSpace(raw)
+		if i == 0 {
+			errText = line
+			continue
+		}
+		f := frame{line: line, internal: strings.Contains(line, "node_modules") || strings.Contains(line, "node:")}
+		if rest, ok := strings.CutPrefix(line, "at "); ok {
+			if open := strings.Index(rest, " ("); open >= 0 {
+				f.name = rest[:open]
+				loc := strings.TrimSuffix(rest[open+2:], ")")
+				parts := strings.Split(loc, ":")
+				if len(parts) >= 3 {
+					f.file = strings.Join(parts[:len(parts)-2], ":")
+					f.lineNo = parts[len(parts)-2]
+				}
+			}
+		}
+		if f.internal {
+			internal = append(internal, f)
+		} else {
+			app = append(app, f)
+		}
+	}
+	return errText, app, internal
+}
+
+// frameRow draws one of the app's own frames as a link that copies its
+// file:line, the desktop equivalent of the docs' link to the file.
+func frameRow(f frame) ui.Element {
+	title := f.name
+	if f.file != "" {
+		title = fmt.Sprintf("%s in %s:%s", f.name, f.file, f.lineNo)
+	}
+	loc := f.file
+	if loc != "" && f.lineNo != "" {
+		loc = f.file + ":" + f.lineNo
+	}
+	b := ui.ButtonBase().Style(
+		s.AlignSelf(s.Start), s.Justify(s.Start), s.MaxWidth(s.Percent(100)), s.MinWidth(0), s.Shrink(1),
+		s.Cursor(s.CursorPointer), s.Radius(theme.TokensOf().Radius),
+	).Role(ui.RoleLink).Label(title).Focusable().FocusRing(false)
+	b.Children(func() {
+		components.TraceLine(fileCodeIcon, title, "", components.TraceDone)
+	})
+	b.OnClick(func() {
+		if loc != "" {
+			ui.Current().WriteClipboard(loc)
+		}
+	})
+	return b
+}
+
+// stackContent draws a stack's frames: the error repeated at the top, the
+// app's own frames as links, and the framework frames folded below them.
+func stackContent(stack string, frameworkOpen *ui.Signal[bool]) {
+	tk := theme.TokensOf()
+	errText, app, internal := parseStack(stack)
+	ui.Column().Style(s.Gap(8), s.Width(s.Fill)).Children(func() {
+		ui.Text(errText).Style(
+			s.Font("Geist Mono"), s.FontSize(12), s.LineHeight(1.5), s.TextColor(tk.Destructive),
+		)
+		components.Trace(func() {
+			for _, f := range app {
+				frameRow(f)
+			}
+			if len(internal) > 0 {
+				lines := make([]string, len(internal))
+				for i, f := range internal {
+					lines[i] = f.line
+				}
+				components.TraceCollapsible(frameworkOpen, layersIcon,
+					fmt.Sprintf("%d framework frames", len(internal)), "", components.TraceDone, func() {
+						descriptionCode(lines, nil)
+					})
+			}
+		})
+	})
+}
+
+// StackTraceDemo plays the failing seed command: the reset succeeds, then the
+// seed call folds its stack frames.
+func StackTraceDemo() {
+	c := ui.Current()
+	stage := ui.NewSignal(3)
+	seedOpen := ui.NewSignal(true)
+	migrateOpen := ui.NewSignal(false)
+	frameworkOpen := ui.NewSignal(false)
+	gen := 0
+	replay := func() {
+		gen++
+		run := gen
+		stage.Set(1)
+		seedOpen.Set(true)
+		migrateOpen.Set(false)
+		frameworkOpen.Set(false)
+		c.After(900*time.Millisecond, func() {
+			if gen != run {
+				return
+			}
+			stage.Set(2)
+		})
+		c.After(1500*time.Millisecond, func() {
+			if gen != run {
+				return
+			}
+			stage.Set(3)
+		})
+	}
+	conversation().Children(func() {
+		userTurn(stackUser)
+		assistantTurn(func() {
+			ui.Dynamic(func() {
+				n := stage.Get()
+				components.Trace(func() {
+					switch n {
+					case 1, 2:
+						components.TraceLine(terminalIcon, "Running pnpm prisma migrate reset --skip-seed", "", components.TraceRunning)
+					case 3:
+						migrateRow(migrateOpen)
+					}
+					if n >= 2 {
+						if n == 2 {
+							components.TraceLine(terminalIcon, "Running pnpm prisma db seed", "", components.TraceRunning)
+						} else {
+							components.TraceCollapsible(seedOpen, terminalIcon,
+								"Failed: TypeError: Cannot read properties of undefined (reading 'email')",
+								"", components.TraceError, func() {
+									stackContent(stackDemo, frameworkOpen)
+								})
+						}
+					}
+				})
+				if n == 3 {
+					paragraph(stackReply)
+				}
+			})
+		})
+		ui.Dynamic(func() {
+			if stage.Get() == 1 || stage.Get() == 2 {
+				return
+			}
+			replayButton("Replay", replay)
+		})
+	})
+}
+
+// migrateRow draws the reset command's line with its stdout folded below.
+func migrateRow(open *ui.Signal[bool]) {
+	components.TraceCollapsible(open, terminalIcon, "Ran pnpm prisma migrate reset --skip-seed", "", components.TraceDone, func() {
+		codeSmall(migrateOutput)
+	})
+}
+
+func ExampleView() { StackTraceDemo() }
+`,"ai-elements/stack-trace-frames":`package example
+
+import (
+	fmt "fmt"
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	strings "strings"
+)
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var circleXIcon = svg(\`<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>\`)
+
+var fileCodeIcon = svg(\`<path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/>\`)
+
+var layersIcon = svg(\`<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+// descriptionCode is the muted monospace list the stack trace and framework
+// frames render their lines in.
+func descriptionCode(lines []string, dim func(i int) bool) ui.Element {
+	tk := theme.TokensOf()
+	e := ui.Column().Style(
+		s.Gap(4), s.Padding(12), s.Radius(tk.Radius-2), s.Background(tk.Muted),
+		s.Width(s.Fill), s.MinWidth(0), s.Overflow(s.ScrollX),
+	)
+	e.Children(func() {
+		for i, line := range lines {
+			fg := theme.Adaptive(func(t *theme.Tokens) s.Color {
+				if dim != nil && dim(i) {
+					return t.MutedForeground
+				}
+				return t.Foreground
+			})
+			ui.Text(line).Style(
+				s.Font("Geist Mono"), s.FontSize(12), s.LineHeight(1.5), s.SingleLine(true), s.Shrink(0), s.TextColor(fg),
+			)
+		}
+	})
+	return e
+}
+
+const stackFrames = \`TypeError: Cannot read properties of undefined (reading 'total')
+    at formatInvoice (app/lib/billing.ts:42:31)
+    at InvoiceRow (app/components/invoice-row.tsx:18:12)
+    at renderWithHooks (node_modules/react-dom/cjs/react-dom.development.js:14985:18)
+    at beginWork (node_modules/react-dom/cjs/react-dom.development.js:19049:16)
+    at performUnitOfWork (node_modules/react-dom/cjs/react-dom.development.js:22776:12)
+    at workLoopSync (node_modules/react-dom/cjs/react-dom.development.js:22707:5)\`
+
+type frame struct {
+	line     string
+	name     string
+	file     string
+	lineNo   string
+	internal bool
+}
+
+// parseStack splits a stack into its error line and frames. Frames from
+// node_modules or node: internals stay muted and fold under their own line.
+func parseStack(stack string) (errText string, app, internal []frame) {
+	lines := strings.Split(strings.TrimSpace(stack), "\\n")
+	for i, raw := range lines {
+		line := strings.TrimSpace(raw)
+		if i == 0 {
+			errText = line
+			continue
+		}
+		f := frame{line: line, internal: strings.Contains(line, "node_modules") || strings.Contains(line, "node:")}
+		if rest, ok := strings.CutPrefix(line, "at "); ok {
+			if open := strings.Index(rest, " ("); open >= 0 {
+				f.name = rest[:open]
+				loc := strings.TrimSuffix(rest[open+2:], ")")
+				parts := strings.Split(loc, ":")
+				if len(parts) >= 3 {
+					f.file = strings.Join(parts[:len(parts)-2], ":")
+					f.lineNo = parts[len(parts)-2]
+				}
+			}
+		}
+		if f.internal {
+			internal = append(internal, f)
+		} else {
+			app = append(app, f)
+		}
+	}
+	return errText, app, internal
+}
+
+// frameRow draws one of the app's own frames as a link that copies its
+// file:line, the desktop equivalent of the docs' link to the file.
+func frameRow(f frame) ui.Element {
+	title := f.name
+	if f.file != "" {
+		title = fmt.Sprintf("%s in %s:%s", f.name, f.file, f.lineNo)
+	}
+	loc := f.file
+	if loc != "" && f.lineNo != "" {
+		loc = f.file + ":" + f.lineNo
+	}
+	b := ui.ButtonBase().Style(
+		s.AlignSelf(s.Start), s.Justify(s.Start), s.MaxWidth(s.Percent(100)), s.MinWidth(0), s.Shrink(1),
+		s.Cursor(s.CursorPointer), s.Radius(theme.TokensOf().Radius),
+	).Role(ui.RoleLink).Label(title).Focusable().FocusRing(false)
+	b.Children(func() {
+		components.TraceLine(fileCodeIcon, title, "", components.TraceDone)
+	})
+	b.OnClick(func() {
+		if loc != "" {
+			ui.Current().WriteClipboard(loc)
+		}
+	})
+	return b
+}
+
+// stackContent draws a stack's frames: the error repeated at the top, the
+// app's own frames as links, and the framework frames folded below them.
+func stackContent(stack string, frameworkOpen *ui.Signal[bool]) {
+	tk := theme.TokensOf()
+	errText, app, internal := parseStack(stack)
+	ui.Column().Style(s.Gap(8), s.Width(s.Fill)).Children(func() {
+		ui.Text(errText).Style(
+			s.Font("Geist Mono"), s.FontSize(12), s.LineHeight(1.5), s.TextColor(tk.Destructive),
+		)
+		components.Trace(func() {
+			for _, f := range app {
+				frameRow(f)
+			}
+			if len(internal) > 0 {
+				lines := make([]string, len(internal))
+				for i, f := range internal {
+					lines[i] = f.line
+				}
+				components.TraceCollapsible(frameworkOpen, layersIcon,
+					fmt.Sprintf("%d framework frames", len(internal)), "", components.TraceDone, func() {
+						descriptionCode(lines, nil)
+					})
+			}
+		})
+	})
+}
+
+// StackTraceFrames is a settled stack: the app's own frames are links, and the
+// framework frames fold behind their own line.
+func StackTraceFrames() {
+	open := ui.NewSignal(true)
+	frameworkOpen := ui.NewSignal(false)
+	ui.Column().Style(s.Width(previewWidth(384)), s.PaddingY(24)).Children(func() {
+		components.Trace(func() {
+			components.TraceCollapsible(open, circleXIcon,
+				"Failed: TypeError: Cannot read properties of undefined (reading 'total')",
+				"", components.TraceError, func() {
+					stackContent(stackFrames, frameworkOpen)
+				})
+		})
+	})
+}
+
+func ExampleView() { StackTraceFrames() }
+`,"ai-elements/subagent-demo":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	time "time"
+)
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var circleCheck = svg(\`<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>\`)
+
+var circleAlert = svg(\`<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+// conversation is the docs' message column: max-w-sm, gap 4, vertical padding
+// and the min-height the preview leaves around the replay button.
+func conversation() ui.Element {
+	return ui.Column().Style(
+		s.Width(previewWidth(384)), s.Gap(16), s.PaddingY(24), s.MinHeight(288),
+	)
+}
+
+// userTurn draws the person's turn as an end-aligned muted bubble.
+func userTurn(text string) {
+	components.Message(components.MessageEnd, nil, func() {
+		components.MessageContent(components.MessageEnd, func() {
+			components.Bubble(components.BubbleProps{
+				Align: components.BubbleEnd, Variant: components.BubbleMuted,
+			}, text)
+		})
+	})
+}
+
+// assistantTurn draws the agent's turn with the docs' gap-4 content column.
+func assistantTurn(content func()) {
+	components.Message(components.MessageStart, nil, func() {
+		components.MessageContent(components.MessageStart, content).Style(s.Gap(16))
+	})
+}
+
+// replayButton is the outline sm button pinned to the foot of a scripted
+// conversation, as the docs' Replay. The docs' rhea buttons are rounded-2xl,
+// which reads as a pill at sm height.
+func replayButton(label string, action func()) ui.Element {
+	b := components.Button(label, components.ButtonProps{
+		Variant: components.ButtonOutline, Size: components.ButtonSizeSM,
+	}).Style(s.AlignSelf(s.Start), s.MarginTop(s.AutoMargin), s.Radius(999))
+	if action != nil {
+		b.OnClick(action)
+	}
+	return b
+}
+
+// statusGlyph picks a step's glyph from its status: the spinner while running
+// (a nil icon asks Trace for one), an alert on error, and settled otherwise.
+func statusGlyph(status components.TraceStatus, settled *ui.SVG) *ui.SVG {
+	switch status {
+	case components.TraceRunning:
+		return nil
+	case components.TraceError:
+		return circleAlert
+	}
+	return settled
+}
+
+func codeSmall(text string) {
+	components.CodeBlockWith(components.CodeBlockProps{Small: true}, func() {
+		components.CodeBlockContent(text, components.CodeBlockContentProps{Wrap: true, MaxHeight: 256})
+	})
+}
+
+const (
+	subagentUser   = "Why does image optimization rerun on every deploy?"
+	subagentReport = "The cache is keyed on the commit SHA, so every deploy misses it and optimizes all 1,240 images again."
+	subagentReply  = "Image optimization reruns because its cache is keyed on the commit SHA, which changes on every deploy. Key the cache on a hash of public/images instead, and unchanged images will be skipped."
+)
+
+var subagentSteps = []struct{ command, stdout string }{
+	{"grep -rn cacheKey scripts", "scripts/optimize-images.ts:14:  const cacheKey = process.env.COMMIT_SHA"},
+	{"sed -n 13,15p scripts/optimize-images.ts", "const cacheDir = \\".next/cache/images\\"\\nconst cacheKey = process.env.COMMIT_SHA\\nconst cached = await restoreCache(cacheDir, cacheKey)"},
+	{"ls public/images | wc -l", "1240"},
+}
+
+// subagentStepRow draws one tool call the subagent made: a finished call
+// folds its output, a running one shimmers with a spinner.
+func subagentStepRow(open *ui.Signal[bool], i int, done bool) {
+	step := subagentSteps[i]
+	if done {
+		components.TraceCollapsible(open, circleCheck, "Ran "+step.command, "", components.TraceDone, func() {
+			codeSmall(step.stdout)
+		})
+		return
+	}
+	components.TraceLine(nil, "Running "+step.command, "", components.TraceRunning)
+}
+
+// subagentBody draws a subagent run's inner trace and its report.
+func subagentBody(stage int, finished bool, stepOpen []*ui.Signal[bool]) {
+	done := 0
+	if finished {
+		done = len(subagentSteps)
+	} else if stage > 0 {
+		done = stage - 1
+	}
+	ui.Column().Style(s.Gap(12), s.Width(s.Fill)).Children(func() {
+		components.Trace(func() {
+			for i := range subagentSteps {
+				if i < done {
+					subagentStepRow(stepOpen[i], i, true)
+				} else if i == done && !finished && stage > 0 {
+					subagentStepRow(stepOpen[i], i, false)
+				}
+			}
+		})
+		if finished {
+			paragraph(subagentReport)
+		}
+	})
+}
+
+// SubagentDemo plays a research subagent run: the line stays open while the
+// tool calls stream in, then shows the report.
+func SubagentDemo() {
+	c := ui.Current()
+	stage := ui.NewSignal(len(subagentSteps) + 1)
+	finished := ui.NewSignal(true)
+	open := ui.NewSignal(true)
+	stepOpen := []*ui.Signal[bool]{ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)}
+	gen := 0
+	replay := func() {
+		gen++
+		run := gen
+		stage.Set(0)
+		finished.Set(false)
+		open.Set(true)
+		for _, s := range stepOpen {
+			s.Set(false)
+		}
+		for i := 1; i <= len(subagentSteps)+1; i++ {
+			i := i
+			c.After(time.Duration(800*i)*time.Millisecond, func() {
+				if gen != run {
+					return
+				}
+				stage.Set(i)
+				if i > len(subagentSteps) {
+					finished.Set(true)
+				}
+			})
+		}
+	}
+	conversation().Children(func() {
+		userTurn(subagentUser)
+		assistantTurn(func() {
+			ui.Dynamic(func() {
+				done := finished.Get()
+				status := components.TraceDone
+				title := "Ran the research subagent"
+				if !done {
+					status, title = components.TraceRunning, "Running the research subagent"
+				}
+				components.Trace(func() {
+					components.TraceCollapsible(open, statusGlyph(status, circleCheck), title, "", status, func() {
+						ui.Dynamic(func() {
+							subagentBody(stage.Get(), done, stepOpen)
+						})
+					})
+				})
+				if done {
+					paragraph(subagentReply)
+				}
+			})
+		})
+		ui.Dynamic(func() {
+			if !finished.Get() {
+				return
+			}
+			replayButton("Replay", replay)
+		})
+	})
+}
+
+func ExampleView() { SubagentDemo() }
+`,"ai-elements/subagent-details":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+)
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var circleCheck = svg(\`<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+// badges lays badges eight apart in a wrapping row, as flex flex-wrap gap-1.5.
+func badges(content func()) ui.Element {
+	e := ui.Row().Style(s.Gap(6), s.Wrap(true), s.Align(s.Center), s.Width(s.Fill))
+	e.Children(content)
+	return e
+}
+
+// SubagentDetails shows a finished run with what the subagent was given, its
+// model and tools as badges, and how long it took.
+func SubagentDetails() {
+	open := ui.NewSignal(true)
+	ui.Column().Style(s.Width(previewWidth(384)), s.PaddingY(24)).Children(func() {
+		components.Trace(func() {
+			components.TraceCollapsible(open, circleCheck, "Ran the research agent", "48s", components.TraceDone, func() {
+				ui.Column().Style(s.Gap(12), s.Width(s.Fill)).Children(func() {
+					badges(func() {
+						components.Badge("anthropic/claude-sonnet-4.5", components.BadgeProps{Variant: components.BadgeSecondary})
+						components.Badge("runCommand", components.BadgeProps{Variant: components.BadgeOutline}).
+							Style(s.Font("Geist Mono"))
+					})
+					paragraph("Find out why image optimization reruns on every deploy.")
+					components.Trace(func() {
+						components.TraceLine(circleCheck, "Ran grep -rn cacheKey scripts", "", components.TraceDone)
+						components.TraceLine(circleCheck, "Ran sed -n 13,15p scripts/optimize-images.ts", "", components.TraceDone)
+					})
+					paragraph("The cache is keyed on the commit SHA.")
+				})
+			})
+		})
+	})
+}
+
+func ExampleView() { SubagentDetails() }
+`,"ai-elements/subagent-running":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+)
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var circleCheck = svg(\`<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+// SubagentRunning shows a subagent at work: its line shimmers while the tool
+// calls it made so far sit underneath.
+func SubagentRunning() {
+	open := ui.NewSignal(true)
+	ui.Column().Style(s.Width(previewWidth(384)), s.PaddingY(24)).Children(func() {
+		components.Trace(func() {
+			components.TraceCollapsible(open, nil, "Running the research agent", "", components.TraceRunning, func() {
+				components.Trace(func() {
+					components.TraceLine(circleCheck, "Ran grep -rn cacheKey scripts", "", components.TraceDone)
+					components.TraceLine(nil, "Running sed -n 13,15p scripts/optimize-images.ts", "", components.TraceRunning)
+				})
+			})
+		})
+	})
+}
+
+func ExampleView() { SubagentRunning() }
+`,"ai-elements/suggestion-demo":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	group "github.com/mingslife/shadcn-mygo/components/inputgroup"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	strings "strings"
+)
+
+// composerTextarea is the borderless text area inside an InputGroup, sending
+// on plain Enter while Shift+Enter breaks the line. A positive pad gives it
+// uniform padding (p-3); zero keeps the field's 8/10 padding.
+func composerTextarea(text *ui.Signal[string], placeholder, label string, minHeight, pad float32, onEnter func()) ui.Element {
+	tk := theme.TokensOf()
+	ta := ui.TextAreaBase(text)
+	ta.Lines(3, 1<<20)
+	ta.Placeholder(placeholder)
+	ta.OnTextKey(func(k ui.TextKey) bool {
+		if k.Key == ui.KeyEnter && k.Mods == 0 {
+			if onEnter != nil {
+				onEnter()
+			}
+			return true
+		}
+		return false
+	})
+	attrs := []s.Attr{
+		s.MinHeight(minHeight), s.Width(s.Fill), s.FontSize(14), s.TextColor(tk.Foreground),
+		s.BorderWidth(0), s.BorderColor(s.Transparent), s.Background(s.Transparent),
+	}
+	if pad > 0 {
+		attrs = append(attrs, s.Padding(pad))
+	} else {
+		attrs = append(attrs, s.Padding(8, 10))
+	}
+	return ta.Style(attrs...).FocusRing(false).Label(label)
+}
+
+// composerGroup wraps InputGroup.Custom with the rhea radius and fill.
+func composerGroup(props group.Props, control func() ui.Element) ui.Element {
+	props.Radius = 16
+	e := group.Custom(props, control)
+	return e.Style(s.Background(theme.Adaptive(func(t *theme.Tokens) s.Color {
+		if t.Dark {
+			return theme.Over(t.Background, t.Input.Alpha(0.3))
+		}
+		return theme.Over(t.Background, t.Input.Alpha(0.5))
+	})))
+}
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var plusIcon = svg(\`<path d="M5 12h14"/><path d="M12 5v14"/>\`)
+
+var arrowUpIcon = svg(\`<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+// userTurn draws the person's turn as an end-aligned muted bubble.
+func userTurn(text string) {
+	components.Message(components.MessageEnd, nil, func() {
+		components.MessageContent(components.MessageEnd, func() {
+			components.Bubble(components.BubbleProps{
+				Align: components.BubbleEnd, Variant: components.BubbleMuted,
+			}, text)
+		})
+	})
+}
+
+// assistantTurn draws the agent's turn with the docs' gap-4 content column.
+func assistantTurn(content func()) {
+	components.Message(components.MessageStart, nil, func() {
+		components.MessageContent(components.MessageStart, content).Style(s.Gap(16))
+	})
+}
+
+var suggestionItems = []string{
+	"Add a dark mode toggle",
+	"Fix the failing build",
+	"Write tests for the form",
+	"Upgrade to Next.js 16",
+	"Add a loading state",
+	"Find unused dependencies",
+}
+
+var suggestionReplies = map[string]string{
+	"Add a dark mode toggle":   "Added a ModeToggle to the site header. It calls setTheme from next-themes.",
+	"Fix the failing build":    "The build failed on a missing import in app/page.tsx. I added it and the build passes.",
+	"Write tests for the form": "Added four tests in signup-form.test.tsx. They cover the empty, invalid and valid states.",
+	"Upgrade to Next.js 16":    "Ran the codemod and bumped next to 16. Two routes needed async params, so I updated them.",
+	"Add a loading state":      "Added a loading.tsx to the dashboard route. It shows skeletons while the data loads.",
+	"Find unused dependencies": "Three packages are not imported anywhere: lodash, moment and classnames. Should I remove them?",
+}
+
+const suggestionFallback = "This demo only knows the suggestions. Pick one."
+
+// suggestionRow draws the suggestions as a sideways row: each a rounded-full
+// outline button that never wraps, with the docs' scroll-fade-x fading the
+// edges that have more to show.
+func suggestionRow(send func(string)) ui.Element {
+	state := ui.NewScrollState()
+	row := ui.ScrollView().Style(
+		s.Direction(s.Horizontal), s.Overflow(s.ScrollX), s.Width(s.Fill), s.Gap(8),
+	).Scrollbars(false)
+	row.TrackScroll(state)
+	row.Children(func() {
+		for _, label := range suggestionItems {
+			label := label
+			components.Button(label, components.ButtonProps{
+				Variant: components.ButtonOutline, Size: components.ButtonSizeSM,
+			}).Style(s.NoShrink(true), s.Radius(999)).OnClick(func() { send(label) })
+		}
+	})
+
+	surface := theme.Adaptive(func(t *theme.Tokens) s.Color { return t.Background })
+	reveal := func(distance float32) float32 {
+		r := max(0, min(1, distance/96))
+		return r * r * (3 - 2*r)
+	}
+	row.DrawOver(func(pt *ui.Painter, r ui.Rect) {
+		w := min(0.12*r.W, 40)
+		if fs := reveal(state.X()); fs > 0 {
+			pt.FillGradient(ui.Rect{X: r.X, Y: r.Y, W: w * fs, H: r.H}, ui.LinearGradient{
+				From: surface, To: surface.Alpha(0), Angle: 90,
+			}, 0)
+		}
+		if fe := reveal(state.MaxX() - state.X()); fe > 0 {
+			pt.FillGradient(ui.Rect{X: r.X + r.W - w*fe, Y: r.Y, W: w * fe, H: r.H}, ui.LinearGradient{
+				From: surface.Alpha(0), To: surface, Angle: 90,
+			}, 0)
+		}
+	})
+	return row
+}
+
+// SuggestionDemo offers a row of suggested prompts above the composer; each
+// pick or send answers with the scripted reply.
+func SuggestionDemo() {
+	text := ui.NewSignal("")
+	hasTurn := ui.NewSignal(false)
+	prompt := ui.NewSignal("")
+	reply := ui.NewSignal("")
+	send := func(p string) {
+		p = strings.TrimSpace(p)
+		if p == "" {
+			return
+		}
+		r, ok := suggestionReplies[p]
+		if !ok {
+			r = suggestionFallback
+		}
+		prompt.Set(p)
+		reply.Set(r)
+		hasTurn.Set(true)
+		text.Set("")
+	}
+	ui.Column().Style(s.Width(previewWidth(512)), s.Gap(24), s.PaddingY(24)).Children(func() {
+		ui.Dynamic(func() {
+			if !hasTurn.Get() {
+				return
+			}
+			ui.Column().Style(s.Gap(16), s.Width(s.Fill)).Children(func() {
+				userTurn(prompt.Get())
+				assistantTurn(func() { paragraph(reply.Get()) })
+			})
+		})
+		ui.Column().Style(s.Gap(8), s.Width(s.Fill)).Children(func() {
+			suggestionRow(send)
+			suggestionComposer(text, send)
+		})
+	})
+}
+
+func suggestionComposer(text *ui.Signal[string], send func(string)) ui.Element {
+	submit := func() { send(text.Peek()) }
+	return composerGroup(group.Props{Textarea: true, BlockEnd: func() {
+		components.Button("", components.ButtonProps{
+			Variant: components.ButtonOutline, Size: components.ButtonSizeIconSM, Icon: plusIcon, Title: "Attach files",
+		}).Style(s.Radius(999))
+		ui.Box().Style(s.Grow(1), s.Height(1))
+		ui.Dynamic(func() {
+			can := strings.TrimSpace(text.Get()) != ""
+			components.Button("", components.ButtonProps{
+				Size: components.ButtonSizeIconSM, Icon: arrowUpIcon, Title: "Send", Disabled: !can,
+			}).Style(s.Radius(999)).OnClick(submit)
+		})
+	}}, func() ui.Element {
+		return composerTextarea(text, "Ask the agent to change your code...", "Prompt", 64, 12, submit)
+	})
+}
+
+func ExampleView() { SuggestionDemo() }
+`,"ai-elements/task-demo":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	time "time"
+)
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var circleCheck = svg(\`<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>\`)
+
+var circleAlert = svg(\`<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+// conversation is the docs' message column: max-w-sm, gap 4, vertical padding
+// and the min-height the preview leaves around the replay button.
+func conversation() ui.Element {
+	return ui.Column().Style(
+		s.Width(previewWidth(384)), s.Gap(16), s.PaddingY(24), s.MinHeight(288),
+	)
+}
+
+// userTurn draws the person's turn as an end-aligned muted bubble.
+func userTurn(text string) {
+	components.Message(components.MessageEnd, nil, func() {
+		components.MessageContent(components.MessageEnd, func() {
+			components.Bubble(components.BubbleProps{
+				Align: components.BubbleEnd, Variant: components.BubbleMuted,
+			}, text)
+		})
+	})
+}
+
+// assistantTurn draws the agent's turn with the docs' gap-4 content column.
+func assistantTurn(content func()) {
+	components.Message(components.MessageStart, nil, func() {
+		components.MessageContent(components.MessageStart, content).Style(s.Gap(16))
+	})
+}
+
+// replayButton is the outline sm button pinned to the foot of a scripted
+// conversation, as the docs' Replay. The docs' rhea buttons are rounded-2xl,
+// which reads as a pill at sm height.
+func replayButton(label string, action func()) ui.Element {
+	b := components.Button(label, components.ButtonProps{
+		Variant: components.ButtonOutline, Size: components.ButtonSizeSM,
+	}).Style(s.AlignSelf(s.Start), s.MarginTop(s.AutoMargin), s.Radius(999))
+	if action != nil {
+		b.OnClick(action)
+	}
+	return b
+}
+
+// statusGlyph picks a step's glyph from its status: the spinner while running
+// (a nil icon asks Trace for one), an alert on error, and settled otherwise.
+func statusGlyph(status components.TraceStatus, settled *ui.SVG) *ui.SVG {
+	switch status {
+	case components.TraceRunning:
+		return nil
+	case components.TraceError:
+		return circleAlert
+	}
+	return settled
+}
+
+const (
+	taskUser  = "Add Open Graph metadata to the home page."
+	taskReply = "Added Open Graph defaults to app/layout.tsx and a title, description and image for the home page in app/page.tsx."
+)
+
+var taskSpecs = []struct {
+	id           string
+	before, done string
+	steps        [][2]string // running, finished
+}{
+	{
+		"find", "Finding the project files", "Found the project files",
+		[][2]string{
+			{"Searching for generateMetadata", "Searched for generateMetadata"},
+			{"Reading app/layout.tsx", "Read app/layout.tsx"},
+			{"Reading app/page.tsx", "Read app/page.tsx"},
+		},
+	},
+	{
+		"update", "Updating the page metadata", "Updated the page metadata",
+		[][2]string{
+			{"Editing app/layout.tsx", "Edited app/layout.tsx"},
+			{"Editing app/page.tsx", "Edited app/page.tsx"},
+		},
+	},
+}
+
+var taskTimeline = [][2]int{
+	{0, 0},
+	{0, 1},
+	{0, 2},
+	{0, 3},
+	{1, 0},
+	{1, 1},
+	{1, 2},
+}
+
+type taskPhase int
+
+const (
+	taskHidden taskPhase = iota
+	taskRunning
+	taskSettled
+	taskFailed
+)
+
+// taskPhaseAt tells how a task row reads from how many of its steps are done.
+func taskPhaseAt(task, done int, streaming bool) taskPhase {
+	switch {
+	case done < 0:
+		return taskHidden
+	case done >= len(taskSpecs[task].steps):
+		return taskSettled
+	case streaming:
+		return taskRunning
+	default:
+		return taskFailed
+	}
+}
+
+// taskRow draws one task: its line closes once settled, and each step appears
+// under it when the agent takes it. The trigger is built from the task's phase
+// alone, so steps progressing inside the open panel keep its shimmer going.
+func taskRow(open *ui.Signal[bool], task int, phase taskPhase, done *ui.Signal[int], streaming *ui.Signal[bool]) {
+	spec := taskSpecs[task]
+	status := components.TraceDone
+	title := spec.done
+	switch phase {
+	case taskRunning:
+		status, title = components.TraceRunning, spec.before
+	case taskFailed:
+		status, title = components.TraceError, spec.before
+	}
+	components.TraceCollapsible(open, statusGlyph(status, circleCheck), title, "", status, func() {
+		ui.Dynamic(func() {
+			n := done.Get()
+			live := streaming.Get()
+			components.Trace(func() {
+				for i := 0; i <= n && i < len(spec.steps); i++ {
+					stepStatus := components.TraceDone
+					stepTitle := spec.steps[i][1]
+					if i == n && live {
+						stepStatus, stepTitle = components.TraceRunning, spec.steps[i][0]
+					}
+					components.TraceLine(statusGlyph(stepStatus, nil), stepTitle, "", stepStatus)
+				}
+			})
+		})
+	})
+}
+
+// TaskDemo plays two tasks: the first finds the project files, then the second
+// updates the page metadata. Each task closes once it is done.
+func TaskDemo() {
+	c := ui.Current()
+	findDone := ui.NewSignal(len(taskSpecs[0].steps))
+	updateDone := ui.NewSignal(len(taskSpecs[1].steps))
+	findPhase := ui.NewSignal(taskSettled)
+	updatePhase := ui.NewSignal(taskSettled)
+	streaming := ui.NewSignal(false)
+	answered := ui.NewSignal(true)
+	findOpen := ui.NewSignal(false)
+	updateOpen := ui.NewSignal(false)
+	gen := 0
+	replay := func() {
+		gen++
+		run := gen
+
+		findDone.Set(0)
+		findPhase.Set(taskPhaseAt(0, 0, true))
+		findOpen.Set(true)
+		updateDone.Set(-1)
+		updatePhase.Set(taskHidden)
+		updateOpen.Set(false)
+		streaming.Set(true)
+		answered.Set(false)
+		for i, step := range taskTimeline[1:] {
+			i, step := i, step
+			c.After(time.Duration(600*(i+1))*time.Millisecond, func() {
+				if gen != run {
+					return
+				}
+				if step[0] == 0 {
+					findDone.Set(step[1])
+					findOpen.Set(step[1] < len(taskSpecs[0].steps))
+					findPhase.Set(taskPhaseAt(0, step[1], true))
+				} else {
+					updateDone.Set(step[1])
+					updateOpen.Set(step[1] < len(taskSpecs[1].steps))
+					updatePhase.Set(taskPhaseAt(1, step[1], true))
+				}
+				if i == len(taskTimeline)-2 {
+					streaming.Set(false)
+					answered.Set(true)
+					findPhase.Set(taskPhaseAt(0, findDone.Peek(), false))
+					updatePhase.Set(taskPhaseAt(1, updateDone.Peek(), false))
+				}
+			})
+		}
+	}
+	conversation().Children(func() {
+		userTurn(taskUser)
+		assistantTurn(func() {
+			ui.Dynamic(func() {
+				components.Trace(func() {
+					if p := findPhase.Get(); p != taskHidden {
+						taskRow(findOpen, 0, p, findDone, streaming)
+					}
+					if p := updatePhase.Get(); p != taskHidden {
+						taskRow(updateOpen, 1, p, updateDone, streaming)
+					}
+				})
+				if answered.Get() {
+					paragraph(taskReply)
+				}
+			})
+		})
+		ui.Dynamic(func() {
+			if streaming.Get() {
+				return
+			}
+			replayButton("Replay", replay)
+		})
+	})
+}
+
+func ExampleView() { TaskDemo() }
+`,"ai-elements/terminal-demo":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	strings "strings"
+	time "time"
+)
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var terminalIcon = svg(\`<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+// conversation is the docs' message column: max-w-sm, gap 4, vertical padding
+// and the min-height the preview leaves around the replay button.
+func conversation() ui.Element {
+	return ui.Column().Style(
+		s.Width(previewWidth(384)), s.Gap(16), s.PaddingY(24), s.MinHeight(288),
+	)
+}
+
+// userTurn draws the person's turn as an end-aligned muted bubble.
+func userTurn(text string) {
+	components.Message(components.MessageEnd, nil, func() {
+		components.MessageContent(components.MessageEnd, func() {
+			components.Bubble(components.BubbleProps{
+				Align: components.BubbleEnd, Variant: components.BubbleMuted,
+			}, text)
+		})
+	})
+}
+
+// assistantTurn draws the agent's turn with the docs' gap-4 content column.
+func assistantTurn(content func()) {
+	components.Message(components.MessageStart, nil, func() {
+		components.MessageContent(components.MessageStart, content).Style(s.Gap(16))
+	})
+}
+
+// replayButton is the outline sm button pinned to the foot of a scripted
+// conversation, as the docs' Replay. The docs' rhea buttons are rounded-2xl,
+// which reads as a pill at sm height.
+func replayButton(label string, action func()) ui.Element {
+	b := components.Button(label, components.ButtonProps{
+		Variant: components.ButtonOutline, Size: components.ButtonSizeSM,
+	}).Style(s.AlignSelf(s.Start), s.MarginTop(s.AutoMargin), s.Radius(999))
+	if action != nil {
+		b.OnClick(action)
+	}
+	return b
+}
+
+func codeSmall(text string) {
+	components.CodeBlockWith(components.CodeBlockProps{Small: true}, func() {
+		components.CodeBlockContent(text, components.CodeBlockContentProps{Wrap: true, MaxHeight: 256})
+	})
+}
+
+const (
+	terminalUser  = "Run the checks, then build the app."
+	terminalReply = "Lint and tests pass, and the build compiled both routes."
+)
+
+type terminalCommand struct {
+	command string
+	output  []string
+}
+
+var terminalCommands = []terminalCommand{
+	{
+		"pnpm lint",
+		[]string{
+			"> acme-chat@0.1.0 lint",
+			"> eslint .",
+		},
+	},
+	{
+		"pnpm test",
+		[]string{
+			"> acme-chat@0.1.0 test",
+			"> vitest run",
+			"",
+			" ✓ lib/ai.test.ts (6 tests) 41ms",
+			" ✓ components/chat.test.tsx (9 tests) 212ms",
+			"",
+			" Test Files  2 passed (2)",
+			"      Tests  15 passed (15)",
+		},
+	},
+	{
+		"pnpm build",
+		[]string{
+			"> acme-chat@0.1.0 build",
+			"> next build",
+			"",
+			"   ▲ Next.js 16.3.0",
+			"   Creating an optimized production build ...",
+			" ✓ Compiled successfully in 4.2s",
+			" ✓ Generating static pages (12/12)",
+			"",
+			"Route (app)                Size  First Load JS",
+			"┌ ○ /                     1.9 kB       112 kB",
+			"└ ƒ /api/chat              141 B       102 kB",
+		},
+	},
+}
+
+// terminalRow draws a finished command: its output folds into a code block.
+func terminalRow(open *ui.Signal[bool], command string, output []string, status components.TraceStatus) {
+	components.TraceCollapsible(open, terminalIcon, command, "", status, func() {
+		codeSmall(strings.Join(output, "\\n"))
+	})
+}
+
+// runningTerminalRow draws a command that is still running: the trigger stays
+// put while lines stream into its panel, so the shimmer keeps its phase instead
+// of restarting on every line.
+func runningTerminalRow(open *ui.Signal[bool], cmd terminalCommand, streamed *ui.Signal[int]) {
+	components.TraceCollapsible(open, terminalIcon, "Running "+cmd.command, "", components.TraceRunning, func() {
+		ui.Dynamic(func() {
+			n := streamed.Get()
+			if n <= 0 {
+				return
+			}
+			codeSmall(strings.Join(cmd.output[:min(n, len(cmd.output))], "\\n"))
+		})
+	})
+}
+
+// TerminalDemo plays three commands: each line streams its output while it
+// runs, then folds the output into a code block.
+func TerminalDemo() {
+	c := ui.Current()
+	completed := ui.NewSignal(len(terminalCommands))
+	runningCmd := ui.NewSignal(-1)
+	streamed := ui.NewSignal(0)
+	streaming := ui.NewSignal(false)
+	answered := ui.NewSignal(true)
+	open := []*ui.Signal[bool]{ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(true)}
+	gen := 0
+	replay := func() {
+		gen++
+		run := gen
+		completed.Set(0)
+		runningCmd.Set(0)
+		streamed.Set(0)
+		streaming.Set(true)
+		answered.Set(false)
+		for _, block := range open {
+			block.Set(false)
+		}
+		at := 0
+		for ci, cmd := range terminalCommands {
+			ci, cmd := ci, cmd
+			if ci > 0 {
+				at += 200
+				c.After(time.Duration(at)*time.Millisecond, func() {
+					if gen != run {
+						return
+					}
+					runningCmd.Set(ci)
+					streamed.Set(0)
+				})
+			}
+			for li := range cmd.output {
+				lines := li + 1
+				at += 200
+				c.After(time.Duration(at)*time.Millisecond, func() {
+					if gen != run {
+						return
+					}
+					streamed.Set(lines)
+					open[ci].Set(true)
+				})
+			}
+			at += 200
+			c.After(time.Duration(at)*time.Millisecond, func() {
+				if gen != run {
+					return
+				}
+				completed.Set(ci + 1)
+				runningCmd.Set(-1)
+				open[ci].Set(false)
+			})
+		}
+		c.After(time.Duration(at+300)*time.Millisecond, func() {
+			if gen != run {
+				return
+			}
+			streaming.Set(false)
+			answered.Set(true)
+			open[len(open)-1].Set(true)
+		})
+	}
+	conversation().Children(func() {
+		userTurn(terminalUser)
+		assistantTurn(func() {
+			ui.Dynamic(func() {
+				done := completed.Get()
+				live := streaming.Get()
+				active := runningCmd.Get()
+				components.Trace(func() {
+					for i, cmd := range terminalCommands {
+						switch {
+						case i < done:
+							terminalRow(open[i], "Ran "+cmd.command, cmd.output, components.TraceDone)
+						case i == active && live:
+							runningTerminalRow(open[i], cmd, streamed)
+						}
+					}
+				})
+				if answered.Get() {
+					paragraph(terminalReply)
+				}
+			})
+		})
+		ui.Dynamic(func() {
+			if streaming.Get() {
+				return
+			}
+			replayButton("Replay", replay)
+		})
+	})
+}
+
+func ExampleView() { TerminalDemo() }
+`,"ai-elements/terminal-error":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+)
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var terminalIcon = svg(\`<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func codeSmall(text string) {
+	components.CodeBlockWith(components.CodeBlockProps{Small: true}, func() {
+		components.CodeBlockContent(text, components.CodeBlockContentProps{Wrap: true, MaxHeight: 256})
+	})
+}
+
+const terminalLintOutput = \`> acme-chat@0.1.0 lint
+> eslint .
+
+app/api/chat/route.ts
+  14:7  error  'model' is assigned a value but never used  no-unused-vars
+
+components/chat.tsx
+  42:5  error  React Hook useEffect has a missing dependency: 'messages'  react-hooks/exhaustive-deps
+
+✖ 2 problems (2 errors, 0 warnings)
+
+ ELIFECYCLE  Command failed with exit code 1.\`
+
+// TerminalError shows a command that exited with a non-zero code: the line
+// carries the error status and its output is folded below it.
+func TerminalError() {
+	open := ui.NewSignal(true)
+	ui.Column().Style(s.Width(previewWidth(384)), s.PaddingY(24)).Children(func() {
+		components.Trace(func() {
+			components.TraceLine(terminalIcon, "Ran pnpm install", "", components.TraceDone)
+			components.TraceCollapsible(open, terminalIcon, "pnpm lint exited with code 1", "", components.TraceError, func() {
+				codeSmall(terminalLintOutput)
+			})
+		})
+	})
+}
+
+func ExampleView() { TerminalError() }
+`,"ai-elements/test-results-demo":`package example
+
+import (
+	fmt "fmt"
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	strings "strings"
+	time "time"
+)
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var checkIcon = svg(\`<path d="M20 6 9 17l-5-5"/>\`)
+
+var xIcon = svg(\`<path d="M18 6 6 18"/><path d="m6 6 12 12"/>\`)
+
+var circleDashed = svg(\`<path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.72a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.28 17.61a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="m6.163 21.117-2.906.85a1 1 0 0 1-1.236-1.169l.965-2.98"/>\`)
+
+var fileCodeIcon = svg(\`<path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/>\`)
+
+var flaskIcon = svg(\`<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+// conversation is the docs' message column: max-w-sm, gap 4, vertical padding
+// and the min-height the preview leaves around the replay button.
+func conversation() ui.Element {
+	return ui.Column().Style(
+		s.Width(previewWidth(384)), s.Gap(16), s.PaddingY(24), s.MinHeight(288),
+	)
+}
+
+// userTurn draws the person's turn as an end-aligned muted bubble.
+func userTurn(text string) {
+	components.Message(components.MessageEnd, nil, func() {
+		components.MessageContent(components.MessageEnd, func() {
+			components.Bubble(components.BubbleProps{
+				Align: components.BubbleEnd, Variant: components.BubbleMuted,
+			}, text)
+		})
+	})
+}
+
+// assistantTurn draws the agent's turn with the docs' gap-4 content column.
+func assistantTurn(content func()) {
+	components.Message(components.MessageStart, nil, func() {
+		components.MessageContent(components.MessageStart, content).Style(s.Gap(16))
+	})
+}
+
+// replayButton is the outline sm button pinned to the foot of a scripted
+// conversation, as the docs' Replay. The docs' rhea buttons are rounded-2xl,
+// which reads as a pill at sm height.
+func replayButton(label string, action func()) ui.Element {
+	b := components.Button(label, components.ButtonProps{
+		Variant: components.ButtonOutline, Size: components.ButtonSizeSM,
+	}).Style(s.AlignSelf(s.Start), s.MarginTop(s.AutoMargin), s.Radius(999))
+	if action != nil {
+		b.OnClick(action)
+	}
+	return b
+}
+
+func codeSmall(text string) {
+	components.CodeBlockWith(components.CodeBlockProps{Small: true}, func() {
+		components.CodeBlockContent(text, components.CodeBlockContentProps{Wrap: true, MaxHeight: 256})
+	})
+}
+
+type testCase struct {
+	name   string
+	status string // passed, failed, skipped
+	err    string
+}
+
+type testSuite struct {
+	name  string
+	tests []testCase
+}
+
+const (
+	testUser  = "Run the checkout tests."
+	testRun   = "pnpm test checkout"
+	testReply = "One test failed. The payment client does not retry a declined card, so the second charge attempt never happens."
+)
+
+var demoSuites = []testSuite{
+	{
+		"cart.test.ts",
+		[]testCase{
+			{"adds an item", "passed", ""},
+			{"removes an item", "passed", ""},
+			{"applies a discount code", "passed", ""},
+		},
+	},
+	{
+		"payment.test.ts",
+		[]testCase{
+			{"charges the saved card", "passed", ""},
+			{"retries a declined card", "failed", "Expected 2 charge attempts, received 1\\n\\n  at Object.<anonymous> (src/payment.test.ts:58:22)"},
+		},
+	},
+}
+
+type testCounts struct {
+	total, failed, skipped int
+}
+
+func countTests(suites []testSuite) testCounts {
+	var c testCounts
+	for _, suite := range suites {
+		for _, test := range suite.tests {
+			c.total++
+			switch test.status {
+			case "failed":
+				c.failed++
+			case "skipped":
+				c.skipped++
+			}
+		}
+	}
+	return c
+}
+
+func formatCounts(c testCounts) string {
+	parts := []string{fmt.Sprintf("%d tests", c.total)}
+	if c.failed > 0 {
+		parts = append(parts, fmt.Sprintf("%d failed", c.failed))
+	}
+	if c.skipped > 0 {
+		parts = append(parts, fmt.Sprintf("%d skipped", c.skipped))
+	}
+	return strings.Join(parts, ", ")
+}
+
+type testOpens struct {
+	signals map[string]*ui.Signal[bool]
+	failed  *ui.Signal[bool]
+}
+
+func newTestOpens(failedOpen bool) *testOpens {
+	return &testOpens{signals: map[string]*ui.Signal[bool]{}, failed: ui.NewSignal(failedOpen)}
+}
+
+func (o *testOpens) get(suite testSuite, test testCase) *ui.Signal[bool] {
+	if test.status == "failed" {
+		return o.failed
+	}
+	key := suite.name + "|" + test.name
+	if s, ok := o.signals[key]; ok {
+		return s
+	}
+	s := ui.NewSignal(false)
+	o.signals[key] = s
+	return s
+}
+
+// testRow draws one test: a failed test folds its error, a passed one is a
+// plain line and a skipped one is prefixed with "Skipped".
+func testRow(test testCase, open *ui.Signal[bool]) {
+	switch test.status {
+	case "failed":
+		components.TraceCollapsible(open, xIcon, test.name, "", components.TraceError, func() {
+			codeSmall(test.err)
+		})
+	case "skipped":
+		components.TraceLine(circleDashed, "Skipped "+test.name, "", components.TraceDone)
+	default:
+		components.TraceLine(checkIcon, test.name, "", components.TraceDone)
+	}
+}
+
+// suiteRow draws one suite: its line counts the tests, and its failed tests
+// open while the others stay folded.
+func suiteRow(suite testSuite, open *ui.Signal[bool], opens *testOpens) {
+	counts := countTests([]testSuite{suite})
+	status := components.TraceDone
+	if counts.failed > 0 {
+		status = components.TraceError
+	}
+	components.TraceCollapsible(open, fileCodeIcon,
+		fmt.Sprintf("%s, %s", suite.name, formatCounts(counts)), "", status, func() {
+			components.Trace(func() {
+				for _, test := range suite.tests {
+					testRow(test, opens.get(suite, test))
+				}
+			})
+		})
+}
+
+// TestResultsDemo plays the test run: the summary counts what passed and
+// failed, and the failing suite and test open to show the error.
+func TestResultsDemo() {
+	c := ui.Current()
+	stage := ui.NewSignal(2)
+	summaryOpen := ui.NewSignal(true)
+	suiteOpen := []*ui.Signal[bool]{ui.NewSignal(false), ui.NewSignal(true)}
+	opens := newTestOpens(true)
+	gen := 0
+	replay := func() {
+		gen++
+		run := gen
+		stage.Set(1)
+		summaryOpen.Set(true)
+		suiteOpen[0].Set(false)
+		suiteOpen[1].Set(true)
+		opens.failed.Set(true)
+		c.After(900*time.Millisecond, func() {
+			if gen != run {
+				return
+			}
+			stage.Set(2)
+		})
+	}
+	conversation().Children(func() {
+		userTurn(testUser)
+		assistantTurn(func() {
+			ui.Dynamic(func() {
+				n := stage.Get()
+				components.Trace(func() {
+					if n == 1 {
+						components.TraceLine(flaskIcon, "Running "+testRun, "", components.TraceRunning)
+						return
+					}
+					summary := countTests(demoSuites)
+					status := components.TraceDone
+					if summary.failed > 0 {
+						status = components.TraceError
+					}
+					components.TraceCollapsible(summaryOpen, flaskIcon,
+						fmt.Sprintf("Ran %s", formatCounts(summary)), "", status, func() {
+							components.Trace(func() {
+								for si, suite := range demoSuites {
+									suiteRow(suite, suiteOpen[si], opens)
+								}
+							})
+						})
+				})
+				if n == 2 {
+					paragraph(testReply)
+				}
+			})
+		})
+		ui.Dynamic(func() {
+			if stage.Get() == 1 {
+				return
+			}
+			replayButton("Replay", replay)
+		})
+	})
+}
+
+func ExampleView() { TestResultsDemo() }
+`,"ai-elements/test-results-suites":`package example
+
+import (
+	fmt "fmt"
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	strings "strings"
+)
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var checkIcon = svg(\`<path d="M20 6 9 17l-5-5"/>\`)
+
+var xIcon = svg(\`<path d="M18 6 6 18"/><path d="m6 6 12 12"/>\`)
+
+var circleDashed = svg(\`<path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.72a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.28 17.61a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="m6.163 21.117-2.906.85a1 1 0 0 1-1.236-1.169l.965-2.98"/>\`)
+
+var fileCodeIcon = svg(\`<path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/>\`)
+
+var flaskIcon = svg(\`<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func codeSmall(text string) {
+	components.CodeBlockWith(components.CodeBlockProps{Small: true}, func() {
+		components.CodeBlockContent(text, components.CodeBlockContentProps{Wrap: true, MaxHeight: 256})
+	})
+}
+
+type testCase struct {
+	name   string
+	status string // passed, failed, skipped
+	err    string
+}
+
+type testSuite struct {
+	name  string
+	tests []testCase
+}
+
+var suiteDemoSuites = []testSuite{
+	{
+		"auth.test.ts",
+		[]testCase{
+			{"logs in with valid credentials", "passed", ""},
+			{"rejects an invalid password", "passed", ""},
+			{"refreshes an expired token", "passed", ""},
+		},
+	},
+	{
+		"user-api.test.ts",
+		[]testCase{
+			{"creates a user", "passed", ""},
+			{"updates a user profile", "failed", "Expected status 200, received 500\\n\\n  at Object.<anonymous> (src/user-api.test.ts:45:12)"},
+			{"deletes a user", "skipped", ""},
+		},
+	},
+	{
+		"db.test.ts",
+		[]testCase{
+			{"connects to the database", "passed", ""},
+			{"times out a slow query", "failed", "Exceeded timeout of 5000 ms for a test.\\n\\n  at Object.<anonymous> (src/db.test.ts:22:3)"},
+		},
+	},
+}
+
+type testCounts struct {
+	total, failed, skipped int
+}
+
+func countTests(suites []testSuite) testCounts {
+	var c testCounts
+	for _, suite := range suites {
+		for _, test := range suite.tests {
+			c.total++
+			switch test.status {
+			case "failed":
+				c.failed++
+			case "skipped":
+				c.skipped++
+			}
+		}
+	}
+	return c
+}
+
+func formatCounts(c testCounts) string {
+	parts := []string{fmt.Sprintf("%d tests", c.total)}
+	if c.failed > 0 {
+		parts = append(parts, fmt.Sprintf("%d failed", c.failed))
+	}
+	if c.skipped > 0 {
+		parts = append(parts, fmt.Sprintf("%d skipped", c.skipped))
+	}
+	return strings.Join(parts, ", ")
+}
+
+type testOpens struct {
+	signals map[string]*ui.Signal[bool]
+	failed  *ui.Signal[bool]
+}
+
+func newTestOpens(failedOpen bool) *testOpens {
+	return &testOpens{signals: map[string]*ui.Signal[bool]{}, failed: ui.NewSignal(failedOpen)}
+}
+
+func (o *testOpens) get(suite testSuite, test testCase) *ui.Signal[bool] {
+	if test.status == "failed" {
+		return o.failed
+	}
+	key := suite.name + "|" + test.name
+	if s, ok := o.signals[key]; ok {
+		return s
+	}
+	s := ui.NewSignal(false)
+	o.signals[key] = s
+	return s
+}
+
+// testRow draws one test: a failed test folds its error, a passed one is a
+// plain line and a skipped one is prefixed with "Skipped".
+func testRow(test testCase, open *ui.Signal[bool]) {
+	switch test.status {
+	case "failed":
+		components.TraceCollapsible(open, xIcon, test.name, "", components.TraceError, func() {
+			codeSmall(test.err)
+		})
+	case "skipped":
+		components.TraceLine(circleDashed, "Skipped "+test.name, "", components.TraceDone)
+	default:
+		components.TraceLine(checkIcon, test.name, "", components.TraceDone)
+	}
+}
+
+// suiteRow draws one suite: its line counts the tests, and its failed tests
+// open while the others stay folded.
+func suiteRow(suite testSuite, open *ui.Signal[bool], opens *testOpens) {
+	counts := countTests([]testSuite{suite})
+	status := components.TraceDone
+	if counts.failed > 0 {
+		status = components.TraceError
+	}
+	components.TraceCollapsible(open, fileCodeIcon,
+		fmt.Sprintf("%s, %s", suite.name, formatCounts(counts)), "", status, func() {
+			components.Trace(func() {
+				for _, test := range suite.tests {
+					testRow(test, opens.get(suite, test))
+				}
+			})
+		})
+}
+
+// TestResultsSuites is a settled run grouped by file: suites with a failure
+// are open, and each failed test folds its own error.
+func TestResultsSuites() {
+	summaryOpen := ui.NewSignal(true)
+	suiteOpen := make([]*ui.Signal[bool], len(suiteDemoSuites))
+	for i, suite := range suiteDemoSuites {
+		suiteOpen[i] = ui.NewSignal(countTests([]testSuite{suite}).failed > 0)
+	}
+	opens := newTestOpens(false)
+	ui.Column().Style(s.Width(previewWidth(384)), s.PaddingY(24)).Children(func() {
+		components.Trace(func() {
+			summary := countTests(suiteDemoSuites)
+			status := components.TraceDone
+			if summary.failed > 0 {
+				status = components.TraceError
+			}
+			components.TraceCollapsible(summaryOpen, flaskIcon,
+				fmt.Sprintf("Ran %s", formatCounts(summary)), "", status, func() {
+					components.Trace(func() {
+						for si, suite := range suiteDemoSuites {
+							suiteRow(suite, suiteOpen[si], opens)
+						}
+					})
+				})
+		})
+	})
+}
+
+func ExampleView() { TestResultsSuites() }
+`,"ai-elements/tool-approval":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	time "time"
+)
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var terminalIcon = svg(\`<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>\`)
+
+var circleCheck = svg(\`<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+// ToolApproval asks for confirmation before a destructive tool call, then
+// turns the call back into a trace line.
+func ToolApproval() {
+	c := ui.Current()
+	stage := ui.NewSignal(0)
+	approved := ui.NewSignal(false)
+	openReasoning := ui.NewSignal(false)
+	start := func() {
+		stage.Set(1)
+		openReasoning.Set(true)
+		c.After(600*time.Millisecond, func() {
+			if stage.Peek() == 1 {
+				openReasoning.Set(false)
+				stage.Set(2)
+			}
+		})
+	}
+	respond := func(ok bool) {
+		if stage.Peek() != 2 {
+			return
+		}
+		approved.Set(ok)
+		stage.Set(3)
+		c.After(600*time.Millisecond, func() {
+			if stage.Peek() == 3 {
+				stage.Set(4)
+			}
+		})
+	}
+	reset := func() {
+		stage.Set(0)
+		approved.Set(false)
+		openReasoning.Set(false)
+	}
+	ui.Column().Style(s.Width(previewWidth(384)), s.Gap(16), s.PaddingY(24), s.MinHeight(288)).Children(func() {
+		ui.Dynamic(func() {
+			n := stage.Get()
+			if n == 0 {
+				return
+			}
+			components.Message(components.MessageEnd, nil, func() {
+				components.MessageContent(components.MessageEnd, func() {
+					components.Bubble(components.BubbleProps{Align: components.BubbleEnd, Variant: components.BubbleMuted}, "Clean up the build folder.")
+				})
+			})
+			components.Message(components.MessageStart, nil, func() {
+				components.MessageContent(components.MessageStart, func() {
+					components.Trace(func() {
+						status := components.TraceRunning
+						title := "Thinking"
+						reasoningIcon := circleCheck
+						if n >= 2 {
+							status, title = components.TraceDone, "Thought"
+						} else {
+							reasoningIcon = nil
+						}
+						components.TraceCollapsible(openReasoning, reasoningIcon, title, "", status, func() {
+							paragraph("The build output lives in dist. Deleting it cannot be undone, so I should ask before I run the command.")
+						})
+					})
+					if n == 2 {
+						components.Item(components.ItemProps{Variant: components.ItemOutline, Size: components.ItemSizeSM}, func() {
+							components.ItemMediaWith(components.ItemMediaProps{Variant: components.ItemMediaIcon}, func() {
+								ui.Icon(terminalIcon).Style(s.FontSize(16))
+							})
+							components.ItemContent(func() {
+								components.ItemTitle("Run rm -rf dist?")
+								components.ItemDescription("The command runs in this project.")
+							})
+							components.ItemActions(func() {
+								components.Button("Deny", components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeSM}).
+									Style(s.Radius(999)).OnClick(func() { respond(false) })
+								components.Button("Approve", components.ButtonProps{Size: components.ButtonSizeSM}).
+									Style(s.Radius(999)).OnClick(func() { respond(true) })
+							})
+						})
+					}
+					if n >= 3 {
+						components.Trace(func() {
+							title := "Denied rm -rf dist"
+							if approved.Get() {
+								title = "Ran rm -rf dist"
+							}
+							components.TraceLine(terminalIcon, title, "", components.TraceDone)
+						})
+					}
+					if n >= 4 {
+						reply := "Okay, I left the dist folder in place."
+						if approved.Get() {
+							reply = "Removed the dist folder."
+						}
+						paragraph(reply)
+					}
+				}).Style(s.Gap(16))
+			})
+		})
+		ui.Dynamic(func() {
+			n := stage.Get()
+			if n == 1 || n == 2 || n == 3 {
+				return
+			}
+			label := "Send message"
+			action := start
+			if n == 4 {
+				label = "Reset"
+				action = reset
+			}
+			components.Button(label, components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeSM}).
+				Style(s.AlignSelf(s.Start), s.MarginTop(s.AutoMargin), s.Radius(999)).OnClick(action)
+		})
+	})
+}
+
+func ExampleView() { ToolApproval() }
+`,"ai-elements/tool-demo":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	time "time"
+)
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var terminalIcon = svg(\`<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+func codeSmall(text string) {
+	components.CodeBlockWith(components.CodeBlockProps{Small: true}, func() {
+		components.CodeBlockContent(text, components.CodeBlockContentProps{Wrap: true, MaxHeight: 256})
+	})
+}
+
+func toolRow(open *ui.Signal[bool], status components.TraceStatus, title, output string) {
+	if output == "" {
+		components.TraceLine(terminalIcon, title, "", status)
+		return
+	}
+	components.TraceCollapsible(open, terminalIcon, title, "", status, func() {
+		codeSmall(output)
+	})
+}
+
+// ToolDemo plays the scripted package-manager tool calls: each step runs as
+// a plain line, then folds its output into a code block when it settles.
+func ToolDemo() {
+	c := ui.Current()
+	step := ui.NewSignal(0)
+	openNode := ui.NewSignal(false)
+	openNpm := ui.NewSignal(false)
+	openErr := ui.NewSignal(true)
+	replay := func() {
+		step.Set(1)
+		openErr.Set(false)
+		c.After(700*time.Millisecond, func() {
+			if step.Peek() == 1 {
+				step.Set(2)
+			}
+		})
+		c.After(1400*time.Millisecond, func() {
+			if step.Peek() == 2 {
+				step.Set(3)
+			}
+		})
+		c.After(2100*time.Millisecond, func() {
+			if step.Peek() == 3 {
+				openErr.Set(true)
+				step.Set(4)
+			}
+		})
+	}
+	ui.Column().Style(s.Width(previewWidth(384)), s.Gap(16), s.PaddingY(24), s.MinHeight(288)).Children(func() {
+		components.Message(components.MessageEnd, nil, func() {
+			components.MessageContent(components.MessageEnd, func() {
+				components.Bubble(components.BubbleProps{Align: components.BubbleEnd, Variant: components.BubbleMuted}, "Which package managers are installed?")
+			})
+		})
+		components.Message(components.MessageStart, nil, func() {
+			components.MessageContent(components.MessageStart, func() {
+				ui.Dynamic(func() {
+					n := step.Get()
+					components.Trace(func() {
+						switch n {
+						case 0:
+							toolRow(openNode, components.TraceDone, "Ran node --version", "v24.18.0")
+							toolRow(openNpm, components.TraceDone, "Ran npm --version", "11.6.2")
+							toolRow(openErr, components.TraceError, "Failed to run pnpm --version", "command not found: pnpm")
+						case 1:
+							components.TraceLine(terminalIcon, "Running node --version", "", components.TraceRunning)
+						case 2:
+							toolRow(openNode, components.TraceDone, "Ran node --version", "v24.18.0")
+							components.TraceLine(terminalIcon, "Running npm --version", "", components.TraceRunning)
+						case 3:
+							toolRow(openNode, components.TraceDone, "Ran node --version", "v24.18.0")
+							toolRow(openNpm, components.TraceDone, "Ran npm --version", "11.6.2")
+							components.TraceLine(terminalIcon, "Running pnpm --version", "", components.TraceRunning)
+						default:
+							toolRow(openNode, components.TraceDone, "Ran node --version", "v24.18.0")
+							toolRow(openNpm, components.TraceDone, "Ran npm --version", "11.6.2")
+							toolRow(openErr, components.TraceError, "Failed to run pnpm --version", "command not found: pnpm")
+						}
+					})
+					if n == 0 || n == 4 {
+						paragraph("Node 24 and npm 11 are installed. pnpm is not.")
+					}
+				})
+			}).Style(s.Gap(16))
+		})
+		ui.Dynamic(func() {
+			if n := step.Get(); n != 0 && n != 4 {
+				return
+			}
+			components.Button("Replay", components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeSM}).
+				Style(s.Radius(999)).OnClick(replay)
+		})
+	})
+}
+
+func ExampleView() { ToolDemo() }
+`,"ai-elements/tool-sheet":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+	theme "github.com/mingslife/shadcn-mygo/theme"
+	time "time"
+)
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var fileTextIcon = svg(\`<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func paragraph(text string) {
+	tk := theme.TokensOf()
+	ui.Text(text).Style(s.FontSize(14), s.LineHeight(1.625), s.TextColor(tk.Foreground))
+}
+
+// traceButton wraps a trace line in a button, as SheetTrigger around a
+// TraceLine.
+func traceButton(icon *ui.SVG, title string, action func()) ui.Element {
+	b := ui.ButtonBase().Style(
+		s.AlignSelf(s.Start), s.Justify(s.Start), s.MaxWidth(s.Percent(100)), s.MinWidth(0), s.Shrink(1),
+		s.Cursor(s.CursorPointer), s.Radius(theme.TokensOf().Radius),
+	).Label(title).Focusable().FocusRing(false)
+	b.Children(func() {
+		components.TraceLine(icon, title, "›", components.TraceDone)
+	})
+	b.OnClick(action)
+	return b
+}
+
+const goMod = \`module acme-chat
+
+go 1.27.3
+
+require (
+    github.com/egoist/mygo v1.0.0-beta.14
+    github.com/mingslife/shadcn-mygo v0.2.0
+)\`
+
+// ToolSheet opens a sheet holding the tool's long output from the trace line.
+func ToolSheet() {
+	c := ui.Current()
+	phase := ui.NewSignal(0)
+	sheetOpen := ui.NewSignal(false)
+	send := func() {
+		phase.Set(1)
+		c.After(800*time.Millisecond, func() {
+			if phase.Peek() == 1 {
+				phase.Set(2)
+			}
+		})
+	}
+	reset := func() {
+		sheetOpen.Set(false)
+		phase.Set(0)
+	}
+	ui.Column().Style(s.Width(previewWidth(384)), s.Gap(16), s.PaddingY(24), s.MinHeight(288)).Children(func() {
+		ui.Dynamic(func() {
+			p := phase.Get()
+			if p >= 1 {
+				components.Message(components.MessageEnd, nil, func() {
+					components.MessageContent(components.MessageEnd, func() {
+						components.Bubble(components.BubbleProps{Align: components.BubbleEnd, Variant: components.BubbleMuted}, "Which mygo version does this app use?")
+					})
+				})
+				components.Message(components.MessageStart, nil, func() {
+					components.MessageContent(components.MessageStart, func() {
+						if p == 1 {
+							components.Trace(func() {
+								components.TraceLine(fileTextIcon, "Reading go.mod", "", components.TraceRunning)
+							})
+							return
+						}
+						components.Trace(func() {
+							traceButton(fileTextIcon, "Read go.mod", func() { sheetOpen.Set(true) })
+						})
+						paragraph("It uses mygo v1.0.0-beta.14 and shadcn-mygo v0.2.0.")
+					}).Style(s.Gap(16))
+				})
+			}
+		})
+		ui.Dynamic(func() {
+			p := phase.Get()
+			if p == 1 {
+				return
+			}
+			label := "Send message"
+			action := send
+			if p == 2 {
+				label = "Reset"
+				action = reset
+			}
+			components.Button(label, components.ButtonProps{Variant: components.ButtonOutline, Size: components.ButtonSizeSM}).
+				Style(s.AlignSelf(s.Start), s.MarginTop(s.AutoMargin), s.Radius(999)).OnClick(action)
+		})
+	})
+	components.Sheet(sheetOpen, components.SheetProps{Side: components.SheetRight, Title: "go.mod"}, func() {
+		tk := theme.TokensOf()
+		ui.Column().Style(s.Gap(6)).Children(func() {
+			ui.Text("go.mod").Style(s.Font("monospace"), s.FontSize(16), s.FontWeight(500), s.TextColor(tk.Foreground))
+			ui.Text("8 lines").Style(s.FontSize(14), s.TextColor(tk.MutedForeground))
+		})
+		components.CodeBlockWith(components.CodeBlockProps{}, func() {
+			components.CodeBlockContent(goMod, components.CodeBlockContentProps{LineNumbers: true})
+		})
+	})
+}
+
+func ExampleView() { ToolSheet() }
+`,"ai-elements/tool-states":`package example
+
+import (
+	s "github.com/egoist/mygo/style"
+	ui "github.com/egoist/mygo/ui"
+	components "github.com/mingslife/shadcn-mygo/components"
+)
+
+func svg(paths string) *ui.SVG {
+	return ui.MustParseSVG([]byte(\`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">\` + paths + \`</svg>\`))
+}
+
+var terminalIcon = svg(\`<path d="m4 17 6-6-6-6"/><path d="M12 19h8"/>\`)
+
+// previewWidth is the docs' max-width, capped to the preview canvas.
+func previewWidth(limit float32) float32 {
+	w := ui.Current().Size().Get().Width - 40
+	return min(limit, max(1, w))
+}
+
+func codeSmall(text string) {
+	components.CodeBlockWith(components.CodeBlockProps{Small: true}, func() {
+		components.CodeBlockContent(text, components.CodeBlockContentProps{Wrap: true, MaxHeight: 256})
+	})
+}
+
+// ToolStates shows a settled run, an error, a denied call and a call still
+// running.
+func ToolStates() {
+	open1 := ui.NewSignal(false)
+	open2 := ui.NewSignal(false)
+	ui.Column().Style(s.Width(previewWidth(384)), s.PaddingY(24)).Children(func() {
+		components.Trace(func() {
+			components.TraceCollapsible(open1, terminalIcon, "Ran git status --short", "", components.TraceDone, func() {
+				codeSmall(" M app/api/chat/route.ts\\n M components/chat.tsx")
+			})
+			components.TraceCollapsible(open2, terminalIcon, "Failed to run pnpm dev", "", components.TraceError, func() {
+				codeSmall("Command timed out after 120 seconds.")
+			})
+			components.TraceLine(terminalIcon, "Denied rm -rf dist", "", components.TraceDone)
+			components.TraceLine(terminalIcon, "Running pnpm test", "", components.TraceRunning)
+		})
+	})
+}
+
+func ExampleView() { ToolStates() }
 `,"alert-dialog/basic":`package example
 
 import (

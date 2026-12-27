@@ -10,7 +10,7 @@
         font-family: "Geist Variable";
         font-style: normal;
         font-weight: 100 900;
-        src: url("/mygo/geist-latin.woff2") format("woff2");
+        src: url("/mygo/geist-latin.19f9c92546.woff2") format("woff2");
       }
       :root { color-scheme: light dark; }
       html, body { margin: 0; height: 100%; background: transparent; }
@@ -45,7 +45,7 @@
         }
       } catch {}
     </script>
-    <script src="/mygo/wasm_exec.js"></script>
+    <script src="/mygo/wasm_exec.0c949f4996.js"></script>
     <script>
       const params = new URLSearchParams(location.search)
       const initial = params.get("demo") || ""
@@ -75,7 +75,7 @@
         }
       })
       observer.observe(document.body, { childList: true, subtree: true })
-      const url = "/mygo/catalog.wasm"
+      const url = "/mygo/catalog.9650f961e1.wasm"
       const host = (() => {
         try {
           return parent !== window && parent.location.origin === location.origin ? parent : null
