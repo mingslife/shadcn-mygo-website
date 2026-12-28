@@ -4,10 +4,8 @@ go 1.27.3
 
 require (
 	github.com/egoist/mygo v1.0.0-beta.17
-	github.com/mingslife/shadcn-mygo v0.2.0
+	github.com/mingslife/shadcn-mygo v0.3.0
 )
-
-replace github.com/mingslife/shadcn-mygo => ../../shadcn-mygo
 
 require (
 	github.com/cloudflare/circl v1.6.5 // indirect
