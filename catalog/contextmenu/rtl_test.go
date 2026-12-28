@@ -31,7 +31,9 @@ func TestRTLSubMenus(t *testing.T) {
 		tt.Advance(150 * time.Millisecond)
 	}
 
-	tt.RightClickAt(ui.Point{X: 300, Y: 160})
+	// Right to left the menu opens left of the pointer, so click where the
+	// submenu has room on the left.
+	tt.RightClickAt(ui.Point{X: 450, Y: 160})
 	tt.Frame()
 	for _, label := range []string{"التنقل", "المزيد من الأدوات", "إظهار الإشارات المرجعية", "إظهار عناوين URL الكاملة", "الأشخاص", "Pedro Duarte", "Colm Tuite"} {
 		find(label)
