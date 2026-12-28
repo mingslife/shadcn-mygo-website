@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom"
 import {
   DocsPage,
   DocHeading,
@@ -27,6 +28,12 @@ export function IntroductionPage() {
       prev={{ title: "Typography", to: "/docs/components/typography" }}
       next={{ title: "Installation", to: "/docs/installation" }}
     >
+      <p>
+        <strong>
+          This is not only a component library, but also a way to build your component library.
+        </strong>
+      </p>
+
       <p>
         <strong>shadcn-mygo is the open-source MyGo port of shadcn/ui.</strong> It brings
         shadcn/ui&apos;s components and design language to Go: every component follows the{" "}
@@ -109,7 +116,9 @@ export function IntroductionPage() {
         </li>
         <li>
           <strong>Easy customization:</strong> modify a component package, or wrap it in your own
-          function, without fighting cascade or specificity.
+          function, without fighting cascade or specificity. The{" "}
+          <Link to="/docs/installation">CLI</Link> can copy a component and its dependencies
+          straight into your project&apos;s <code>pkg/</code> directory to edit.
         </li>
         <li>
           <strong>Two import styles:</strong> import the single <code>components</code> facade to

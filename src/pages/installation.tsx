@@ -7,6 +7,7 @@ import { DocsPage, DocHeading, type TocItem } from "@/components/docs-page"
 
 const toc: TocItem[] = [
   ["use-go-modules", "Use Go Modules"],
+  ["use-cli", "Use the CLI"],
   ["use-catalog", "Use the Catalog"],
   ["existing-project", "Existing Project"],
 ]
@@ -30,11 +31,17 @@ export function InstallationPage() {
 
       <p>Choose the setup that matches your starting point.</p>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-3 sm:gap-6">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
         <LinkedCard href="#use-go-modules" className="items-start gap-1 p-6 text-sm md:p-6">
           <div className="font-medium">Use Go Modules</div>
           <div className="leading-relaxed text-muted-foreground">
             Add shadcn-mygo to your app with one go get command.
+          </div>
+        </LinkedCard>
+        <LinkedCard href="#use-cli" className="items-start gap-1 p-6 text-sm md:p-6">
+          <div className="font-medium">Use the CLI</div>
+          <div className="leading-relaxed text-muted-foreground">
+            Copy individual components into your project with one command.
           </div>
         </LinkedCard>
         <LinkedCard href="#use-catalog" className="items-start gap-1 p-6 text-sm md:p-6">
@@ -60,6 +67,40 @@ export function InstallationPage() {
       <p>
         Available for macOS, Linux, Windows, iOS, and Android, plus the web through
         WebAssembly.
+      </p>
+
+      <DocHeading id="use-cli">Use the CLI</DocHeading>
+      <p>
+        Instead of depending on the whole library, copy individual components into your project
+        under <code>pkg/</code> and customize them freely:
+      </p>
+      <CodeBlock
+        lang="bash"
+        code={`go install github.com/mingslife/shadcn-mygo/cmd/shadcn-mygo@latest
+shadcn-mygo add buttongroup`}
+      />
+      <p>
+        Or run it without installing:
+      </p>
+      <CodeBlock
+        lang="bash"
+        code="go run github.com/mingslife/shadcn-mygo/cmd/shadcn-mygo@latest add buttongroup"
+      />
+      <p>
+        Sources are downloaded from the repository&apos;s <code>main</code> branch, together with
+        the packages they depend on:
+      </p>
+      <CodeBlock
+        lang="text"
+        code={`pkg/components/buttongroup/
+pkg/components/button/          # pulled in as a dependency of buttongroup
+pkg/theme/
+pkg/viewport/`}
+      />
+      <p>
+        Imports are rewritten to your module&apos;s <code>pkg/</code> path, and the copied files
+        are plain Go source you can edit in place. Existing files are left untouched unless you
+        confirm overwriting.
       </p>
 
       <DocHeading id="use-catalog">Use the Catalog</DocHeading>
